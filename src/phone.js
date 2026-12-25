@@ -47,6 +47,7 @@ function setCancelZone(on){
  const target=byId('cancelCast');
  target.hidden=!on;target.classList.remove('armed');
  if(on){
+   padEditor.placeCancel(target);
    const rect=target.getBoundingClientRect();
    skillContact.cancel={x:rect.left+rect.width/2,y:rect.top+rect.height/2,r:rect.width/2+6};
  }
@@ -97,6 +98,7 @@ function phoneRadar(){
 }
 function initPhone(){
  if(!phoneMode)return;
+ padEditor.init();
  const opacity=byId('padOpacity'),speed=byId('aimSpeed');
  const mirrorSpeed=()=>{speed.value=byId('sens').value;setText(byId('aimValue'),speed.value+'%')};
  speed.oninput=()=>{byId('sens').value=speed.value;updateSensitivity();mirrorSpeed()};
@@ -104,6 +106,7 @@ function initPhone(){
  const applyOpacity=()=>{
    document.body.style.setProperty('--pad-alpha',String(+opacity.value/100));
    setText(byId('opacityValue'),opacity.value+'%');
+   padEditor.apply();
  };
  try{opacity.value=localStorage.getItem('tidewatch.padOpacity')||90}catch{}
  applyOpacity();

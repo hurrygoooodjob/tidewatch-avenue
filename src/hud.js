@@ -58,6 +58,7 @@ function setupBar(slot){
  const i=team[slot].job;
  byId('skills').innerHTML=keys4.map((k,j)=>'<button class="cw-button" data-tip="'+descriptions[i][j]+'">'+icon(i*4+j)+'<kbd class="'+(skillKey(j).length>1?'longKey':'')+'">'+skillKey(j)+'</kbd><span class="cd"></span><span class="rank"></span><span class="spell">'+kitNames[i][j+1]+'</span><b class="level"></b></button>').join('');
  Array.from(byId('party').children).forEach((el,j)=>el.classList.toggle('chosen',slot===j));
+ if(phoneMode)padEditor.bindSkills();
 }
 function setText(el,v){if(el.textContent!==String(v))el.textContent=v}
 function drawBar(g,players,selected,topView,first){

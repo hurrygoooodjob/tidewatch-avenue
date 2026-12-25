@@ -146,9 +146,14 @@ body.phone{
  .phone #top{top:calc(var(--inset) + 49px);left:calc(var(--left) + 144px);transform:none;max-width:calc(100% - 247px);padding:4px;font-size:12px}
  .phone #hudLayer #top .row{white-space:normal}
  .phone #orders,.phone #call{top:calc(var(--inset) + 99px)}
- .phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + 3.85*var(--pitch))}
+ .phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + 3.85*var(--pitch) + min(48px,5.6vh) + 6px)}
  .phone #hint,.phone #shortHelp,.phone #sight,.phone #orders,.phone #call{max-width:90vw}
  .phone #hudLayer #elevation{top:calc(var(--inset) + 142px)}
+}
+/* Short portrait screens need the space below the reticle for the combo cue. */
+@media(max-width:600px) and (orientation:portrait) and (max-height:735px){
+ .phone #hint,.phone #shortHelp,.phone #sight{top:calc(var(--inset) + 104px);bottom:auto}
+ .phone:has(:is(#orders,#call):not([hidden]):not(:empty)) :is(#hint,#shortHelp,#sight){top:calc(var(--inset) + 140px);left:calc(50% + 48px);max-width:calc(100vw - 110px)}
 }
 @media(max-width:345px){
  .phone:not(.maplook) #hudLayer #brand>svg{display:none}

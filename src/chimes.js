@@ -5,6 +5,7 @@ function installTideFeedback(){
  const pointerButtons=new Set(['step','jumpButton','survey',...(phoneMode?['fire','dodgeButton']:[])]);
  const commands={
    brand:'uiOpen',dismiss:'uiClose',showKeys:'uiOpen',editKeys:'uiOpen',
+   editLayout:'uiOpen',layoutCancel:'uiClose',layoutSave:'uiRaise',layoutUndo:'uiView',layoutDefault:'uiMap',layoutReset:'uiView',
    returnMenu:'uiClose',other:'uiClose',resume:'uiClose',pause:'uiOpen',
    begin:'uiStart',nextWave:'uiStart',reset:'uiStart',
    doorView:'uiMap',hallView:'uiMap',windowView:'uiMap',reform:'uiMap',

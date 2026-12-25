@@ -746,9 +746,14 @@ body.phone{
  .phone #top{top:calc(var(--inset) + 49px);left:calc(var(--left) + 144px);transform:none;max-width:calc(100% - 247px);padding:4px;font-size:12px}
  .phone #hudLayer #top .row{white-space:normal}
  .phone #orders,.phone #call{top:calc(var(--inset) + 99px)}
- .phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + 3.85*var(--pitch))}
+ .phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + 3.85*var(--pitch) + min(48px,5.6vh) + 6px)}
  .phone #hint,.phone #shortHelp,.phone #sight,.phone #orders,.phone #call{max-width:90vw}
  .phone #hudLayer #elevation{top:calc(var(--inset) + 142px)}
+}
+/* Short portrait screens need the space below the reticle for the combo cue. */
+@media(max-width:600px) and (orientation:portrait) and (max-height:735px){
+ .phone #hint,.phone #shortHelp,.phone #sight{top:calc(var(--inset) + 104px);bottom:auto}
+ .phone:has(:is(#orders,#call):not([hidden]):not(:empty)) :is(#hint,#shortHelp,#sight){top:calc(var(--inset) + 140px);left:calc(50% + 48px);max-width:calc(100vw - 110px)}
 }
 @media(max-width:345px){
  .phone:not(.maplook) #hudLayer #brand>svg{display:none}
@@ -945,6 +950,140 @@ body.phone #styleToggle{display:block;font-size:14px;line-height:2}
  body.phone #summary{display:none}
  body.phone #sheet{padding:6px}
  body.phone #styleToggle{line-height:1.4}
+}
+
+/* Layout coordinates use the screen's safe frame, in CSS pixels. */
+#editLayout,#padBounds{display:none}
+.phone #padBounds{display:block;position:fixed;inset:var(--inset) var(--right) var(--base) var(--left);pointer-events:none;visibility:hidden}
+#padBounds i,#padBounds b{display:block;width:var(--s);height:var(--pad)}
+#padBounds b{width:var(--radar);height:0}
+.phone #sheet #editLayout{
+ display:flex;align-items:center;gap:8px;margin:0 0 6px;width:100%;padding:6px 10px;font-size:15px;
+ --plate-fill:linear-gradient(115deg,#276062b0,#12273bab);--plate-edge:#81e7d487;color:#c1ffed
+}
+#editLayout svg{width:25px;height:22px;color:#8cffde}
+#editLayout span:last-child{font-size:22px}
+#layoutStatus{margin-left:auto;font-size:12px;color:#f9dd9f}
+@media(max-width:370px){
+ .phone #sheet #editLayout{gap:4px;font-size:14px;padding:5px}
+ #layoutStatus{font-size:11px}
+}
+@media(max-height:360px){
+ .phone #sheet #keyConfig{padding:0}
+ .phone #sheet #touchPrefs input[type=range]{height:30px}
+ .phone #keyConfig #touchPrefs{gap:1px 12px;padding:0 6px}
+ .phone #sheet #editLayout{min-height:33px;margin:0;padding:3px 8px}
+ .phone #sheet #keyConfig #styleToggle{margin:3px 0}
+}
+/* A fixed hit box follows every visible key. The thumb's inner movement remains
+   a separate transform so apparent joystick travel matches the saved radius. */
+.phone #hudLayer :is(#step,#fire,#jumpButton,#snapAim,#dodgeButton,#cancelCast,#skills button){
+ position:fixed!important;left:var(--px)!important;top:var(--py)!important;
+ right:auto!important;bottom:auto!important;width:var(--pd)!important;height:var(--pd)!important
+}
+.phone #hudLayer :is(#step,#fire,#jumpButton,#snapAim,#dodgeButton,#skills button):not(:active):not(.pressed):not(.aiming){
+ opacity:var(--pa)!important
+}
+.phone.quiet #hudLayer :is(#step,#fire,#jumpButton,#snapAim,#dodgeButton,#skills button):not(:active):not(.pressed):not(.aiming){
+ opacity:min(.62,var(--pa))!important
+}
+.phone #hudLayer #skills button .spell,.phone #hudLayer #mobile :is(#jumpButton,#fire,#snapAim) span,
+.phone #hudLayer #dodgeButton .rollLabel{font-size:var(--pf);line-height:1.12}
+.phone #hudLayer #skills button{border-radius:calc(var(--pd)*.21)}
+.phone #hudLayer #skills button svg{margin-bottom:calc(var(--pf)*.55)}
+.phone #hudLayer #skills .level{font-size:clamp(5px,var(--pd)*.12,8px)}
+.phone #hudLayer #step span{font-size:clamp(11px,var(--pf),15px)}
+.phone #hudLayer #cancelCast{z-index:5}
+.phone #hudLayer #mobile #fire span{font-size:clamp(11px,var(--pd)*.18,15px)}
+.phone #hudLayer #skills button.aiming{translate:0 -1px}
+.phone.layingOut #veil{display:none}
+#layoutEditor{
+ position:fixed;inset:0;z-index:10;isolation:isolate;touch-action:none;user-select:none;
+ background:linear-gradient(#05122192,#0a1a3044 55%,#040d20a6);
+ color:#ffefcf;font-size:14px;line-height:1.2;text-shadow:0 1px 3px #020b1c;
+ --mint:#8dffe5;--chrome:linear-gradient(125deg,#1c384af5,#0a1a30e8);--keyline:#b9d8e946
+}
+#layoutField{position:absolute;inset:0;touch-action:none}
+#layoutField:before{
+ content:'';position:absolute;inset:calc(var(--inset) + 47px) var(--right) var(--base) var(--left);
+ background:linear-gradient(90deg,#d6fffc12 1px,transparent 1px) center/28px 28px,
+ linear-gradient(#d6fffc12 1px,transparent 1px) center/28px 28px;
+ border:1px dashed #bcf7eb36;pointer-events:none
+}
+#layoutHeader,#layoutPanel{
+ position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;
+ top:var(--inset);left:var(--left);right:var(--right);width:fit-content;max-width:calc(100vw - var(--left) - var(--right));
+ margin:auto;border:1px solid #beddd45c;background:var(--chrome);border-radius:10px;
+ box-shadow:0 7px 25px #01112648,inset 0 1px #d5fafa16;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+#layoutHeader{padding:2px;gap:2px;white-space:nowrap}
+#layoutHeader button,#layoutReset{display:flex;align-items:center;justify-content:center;flex-shrink:0;min-height:38px;background:none;border-radius:6px;padding:0 13px;line-height:1}
+#layoutHeader button:active,#layoutReset:active{background:#8ae4da2b}
+#layoutHeader button:disabled,#layoutReset:disabled{opacity:.38}
+#layoutHeader #layoutToggle{gap:5px;color:var(--mint);font-size:15px}
+#layoutToggle[aria-expanded=false] svg{rotate:180deg}
+#layoutHeader #layoutUndo{padding:0;width:40px}
+#layoutCancel{color:#d1deed}
+#layoutHeader #layoutSave{color:#05242a;text-shadow:none;background:linear-gradient(135deg,#adffe7,#5cdec7);padding-inline:19px}
+#layoutHeader #layoutSave:active{background:#6ae8c7}
+#layoutPanel{top:calc(var(--inset) + 51px);padding:7px 16px;gap:18px;transition:opacity .12s}
+#layoutPanel .padInfo{display:grid;gap:3px;text-align:center;min-width:91px}
+#layoutSelected{color:var(--gold);font-size:14px;line-height:1.25}
+#layoutPanel #layoutReset{font-size:12px;min-height:25px;color:var(--mint);padding:0 6px;background:#9ce6ee0e;border:1px solid #afe8dc38}
+#layoutPanel label{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;font-size:13px}
+#layoutPanel label output{color:var(--mint);font-variant-numeric:tabular-nums}
+#layoutPanel input{grid-column:1/-1;width:clamp(110px,19vw,205px);height:32px;margin:0;accent-color:var(--mint);touch-action:none}
+#layoutInfo{
+ position:absolute;bottom:var(--base);left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff3d5;pointer-events:none;
+ padding:6px 13px;font-size:13px;background:#051425bd;border-radius:6px
+}
+#layoutInfo:empty{display:none}
+#layoutField [data-pad]{
+ position:absolute;left:var(--px);top:var(--py);width:var(--pd);height:var(--pd);opacity:var(--pa);
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;
+ border:1.5px solid #fce9bbbe;border-radius:50%;background:linear-gradient(145deg,#1b465e91,#061327cf);
+ cursor:grab;touch-action:none;font-size:var(--pf);line-height:1.08;box-shadow:0 2px 6px #07122379,inset 0 0 0 2px #ffefc00d
+}
+#layoutField button>*{pointer-events:none}
+#layoutField [data-pad] svg{width:52%;height:52%}
+#layoutField [data-pad^=skill]{border-radius:21%;gap:0}
+#layoutField [data-pad^=skill] svg{width:62%;height:62%}
+#layoutField [data-pad=skill3],#layoutField [data-pad=fire]{background:linear-gradient(140deg,#885735ac,#442538bd);border-color:#ffdda2;color:#ffe5aa}
+#layoutField [data-pad=step]{background:#0c1c3669;box-shadow:inset 0 0 0 5px #cce5ff1a;font-size:clamp(11px,var(--pf),15px)}
+#layoutField [data-pad=step] span{display:grid;place-items:center;position:absolute;inset:30%;border-radius:50%;background:#18364cd4;border:1px solid #ffedbcbf}
+#layoutField [data-pad=step]:before{content:'';position:absolute;inset:7%;background:#ffefc7;clip-path:polygon(50% 0,56% 7%,44% 7%,50% 0,50% 100%,44% 93%,56% 93%,50% 100%)}
+#layoutField [data-pad=dodgeButton],#layoutField [data-pad=snapAim]{color:#a5ffeb;border-color:#92f4ecd4}
+#layoutField [data-pad][aria-pressed=true]{
+ z-index:1;outline:2px solid var(--mint);outline-offset:3px;box-shadow:0 0 16px #62ffe58c,inset 0 0 12px #80ffe73b
+}
+#layoutField [data-pad][aria-pressed=true]:after{
+ content:'';position:absolute;inset:-7px;border:2px solid var(--mint);
+ clip-path:polygon(0 0,12px 0,12px 12px,calc(100% - 12px) 12px,calc(100% - 12px) 0,100% 0,100% 12px,calc(100% - 12px) 12px,calc(100% - 12px) calc(100% - 12px),100% calc(100% - 12px),100% 100%,calc(100% - 12px) 100%,calc(100% - 12px) calc(100% - 12px),12px calc(100% - 12px),12px 100%,0 100%,0 calc(100% - 12px),12px calc(100% - 12px),12px 12px,0 12px)
+}
+#layoutEditor.moving #layoutPanel{opacity:0;pointer-events:none}
+#layoutEditor.moving [aria-pressed=true]{cursor:grabbing;translate:none}
+@media(max-width:650px){
+ #layoutPanel{gap:10px;padding:7px 10px}
+ #layoutPanel input{width:clamp(105px,23vw,150px)}
+}
+@media(max-width:520px){
+ #layoutHeader{font-size:13px;gap:0}
+ #layoutHeader button,#layoutHeader #layoutSave{padding:0 9px}
+ #layoutHeader #layoutUndo{width:34px}
+ #layoutPanel{width:min(365px, 100vw - var(--left) - var(--right));display:grid;grid-template-columns:1fr 1fr;gap:8px 15px;padding:9px 14px}
+ #layoutPanel .padInfo{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1}
+ #layoutPanel input{width:100%}
+ #layoutPanel label{min-width:0}
+ #layoutPanel #layoutReset{min-height:31px;padding-inline:12px}
+}
+@media(max-width:365px){
+ #layoutHeader button,#layoutHeader #layoutSave{padding:0 6px}
+ #layoutHeader #layoutToggle{font-size:14px;gap:1px}
+}
+@media(max-height:355px){
+ #layoutPanel{padding-block:4px;top:calc(var(--inset) + 46px)}
+ #layoutHeader button{min-height:34px}
 }
 </style><!--
 MIT License
@@ -1472,6 +1611,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="mappings"></div>
   <p id="keyStatus" aria-live="polite"></p>
   <div id="fixedKeys"><span id="lookKeys"><kbd>方向键</kbd> 转向</span><span><kbd id="moveKeys">WASD</kbd> 移动</span><span><kbd id="fireKeys">I / 左键</kbd> 攻击</span><span><kbd>1 / 2 / 3</kbd> 换人</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Tab</kbd> 俯瞰</span><span><kbd>V / Z</kbd> 视角</span><span><kbd>F</kbd> 对敌</span><span><kbd>U + 技能</kbd> 升级</span><span><kbd>N</kbd> 精简界面</span><span><kbd>O</kbd> 战前菜单</span></div>
+  <button id="editLayout" class="cw-button" aria-haspopup="dialog"><svg viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="22" height="18" rx="3"/><path d="M6 12h6m-3-3v6M15 7h2m2 3h2m-5 4h2"/></svg>自定义按键布局 <span id="layoutStatus"></span><span aria-hidden="true">›</span></button>
   <div id="touchPrefs">
    <label for="padOpacity">战斗按钮不透明度 <output id="opacityValue" for="padOpacity"></output></label>
    <input type="range" id="padOpacity" min="45" max="100" step="5" value="90">
@@ -1483,6 +1623,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </section>
  <div class="row" id="options"><button class="cw-button" id="other">返回选关</button><button class="cw-button" id="nextWave" hidden>下一波</button><button id="returnMenu" class="cw-button" hidden>操作说明</button><button id="editKeys" class="cw-button">键位设置</button><button class="cw-button" id="resume">继续守塔</button><button class="cw-button" id="reset">重新开始</button></div>
 </div></div>
+<div id="padBounds" aria-hidden="true"><i></i><b></b></div>
+<section id="layoutEditor" hidden role="dialog" aria-modal="true" aria-labelledby="layoutName">
+ <div id="layoutField"></div>
+ <div id="layoutHeader">
+  <button id="layoutCancel">取消</button>
+  <button id="layoutToggle" aria-expanded="true" aria-controls="layoutPanel"><strong id="layoutName">横屏布局</strong><svg viewBox="0 0 18 18" width="16" aria-hidden="true"><path d="m4 11 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <button id="layoutUndo" aria-label="撤销上一步"><svg viewBox="0 0 24 24" width="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4 3 9l5 5M4 9h10a6 6 0 0 1 0 12h-4"/></svg></button>
+  <button id="layoutDefault">恢复默认</button>
+  <button id="layoutSave">保存</button>
+ </div>
+ <div id="layoutPanel">
+  <div class="padInfo"><strong id="layoutSelected"></strong><button id="layoutReset">单键复位</button></div>
+  <label>大小 <output id="layoutSizeText" for="layoutScale"></output><input aria-label="按键大小" type="range" id="layoutScale" min="70" max="160" step="5"></label>
+  <label>不透明度 <output id="layoutOpacityText" for="layoutOpacity"></output><input aria-label="按键不透明度" type="range" id="layoutOpacity" min="20" max="100" step="5"></label>
+ </div>
+ <div id="layoutInfo" role="status"></div>
+</section>
 <div id="error" hidden></div>
 <script>window.addEventListener("error",e=>{let d=document.getElementById("error");d.hidden=false;d.textContent='画面载入出错，请使用支持 WebGL 2 的新版浏览器。 '+e.message})</script>
 <script>var THREE=(function(){/**
@@ -4991,6 +5148,7 @@ function setupBar(slot){
  const i=team[slot].job;
  byId('skills').innerHTML=keys4.map((k,j)=>'<button class="cw-button" data-tip="'+descriptions[i][j]+'">'+icon(i*4+j)+'<kbd class="'+(skillKey(j).length>1?'longKey':'')+'">'+skillKey(j)+'</kbd><span class="cd"></span><span class="rank"></span><span class="spell">'+kitNames[i][j+1]+'</span><b class="level"></b></button>').join('');
  Array.from(byId('party').children).forEach((el,j)=>el.classList.toggle('chosen',slot===j));
+ if(phoneMode)padEditor.bindSkills();
 }
 function setText(el,v){if(el.textContent!==String(v))el.textContent=v}
 function drawBar(g,players,selected,topView,first){
@@ -7853,6 +8011,7 @@ function installTideFeedback(){
  const pointerButtons=new Set(['step','jumpButton','survey',...(phoneMode?['fire','dodgeButton']:[])]);
  const commands={
    brand:'uiOpen',dismiss:'uiClose',showKeys:'uiOpen',editKeys:'uiOpen',
+   editLayout:'uiOpen',layoutCancel:'uiClose',layoutSave:'uiRaise',layoutUndo:'uiView',layoutDefault:'uiMap',layoutReset:'uiView',
    returnMenu:'uiClose',other:'uiClose',resume:'uiClose',pause:'uiOpen',
    begin:'uiStart',nextWave:'uiStart',reset:'uiStart',
    doorView:'uiMap',hallView:'uiMap',windowView:'uiMap',reform:'uiMap',
@@ -15311,19 +15470,20 @@ function paintHelp(){
  if(phoneMode){
    const castHelp=pressCast?'轻点立即施放':'按住拖动预瞄，松手施放，滑到「取消」再松手可撤回';
    byId('help').innerHTML=helpPage==='kit'?
-     '<h2>'+kitNames[role][0]+'　·　技能从左到右</h2>'+
+     '<h2>'+kitNames[role][0]+'　·　角色技能</h2>'+
      descriptions[role].map((d,i)=>line(kitNames[role][i+1],d)).join('')+
      line('协同集火','亲手命中后队友伤害提高 25%，母机本体除外')+
      line('金币旁的 ＋','点一下，再点亮起的技能升级。点空白处退出')+
      line('精准闪避','在提示变金的 0.24 秒内闪避，反击伤害提高 50%'):
-     line('左下摇杆','轻推慢走，推远加速，松手停下')+
+     line('移动摇杆','轻推慢走，推远加速，松手停下')+
      line('右侧滑动','环顾四周，点「对敌」找目标')+
      line('射击 / 近战','按住连续攻击，同时拖动可跟枪')+
-     line('下方四技能',castHelp)+
+     line('四个技能',castHelp)+
      line('跳跃 / 闪避','靠窗跳出，推摇杆指定闪避方向')+
      line('队员 / 冰援','点头像切人，点冰援请求冷冻弹')+
      line('俯瞰 / 视角','按住右上小地图俯瞰，点相机切换视角')+
-     line('技能升级','点金币旁的 ＋，再点技能');
+     line('技能升级','点金币旁的 ＋，再点技能')+
+     line('按键布局','在触控设置中拖动按键、调整大小与不透明度');
    return;
  }
  const help=keys?line('W A S D','跟随视角移动，松开停止')+line('方向键 / 右键拖动','环顾，开战后也可直接移动鼠标')+line('I / 左键','按住射击'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
@@ -15467,6 +15627,7 @@ function setCancelZone(on){
  const target=byId('cancelCast');
  target.hidden=!on;target.classList.remove('armed');
  if(on){
+   padEditor.placeCancel(target);
    const rect=target.getBoundingClientRect();
    skillContact.cancel={x:rect.left+rect.width/2,y:rect.top+rect.height/2,r:rect.width/2+6};
  }
@@ -15517,6 +15678,7 @@ function phoneRadar(){
 }
 function initPhone(){
  if(!phoneMode)return;
+ padEditor.init();
  const opacity=byId('padOpacity'),speed=byId('aimSpeed');
  const mirrorSpeed=()=>{speed.value=byId('sens').value;setText(byId('aimValue'),speed.value+'%')};
  speed.oninput=()=>{byId('sens').value=speed.value;updateSensitivity();mirrorSpeed()};
@@ -15524,6 +15686,7 @@ function initPhone(){
  const applyOpacity=()=>{
    document.body.style.setProperty('--pad-alpha',String(+opacity.value/100));
    setText(byId('opacityValue'),opacity.value+'%');
+   padEditor.apply();
  };
  try{opacity.value=localStorage.getItem('tidewatch.padOpacity')||90}catch{}
  applyOpacity();
@@ -15601,6 +15764,298 @@ function initPhone(){
  });
  addEventListener('pagehide',clearInputs);
 }
+
+// One geometry calculation for the live controls and their inert editing copies.
+// A skill is identified by slot, not by the hero's current spell or keyboard key.
+const padEditor=(()=>{
+ const ids=['step','fire','jumpButton','dodgeButton','snapAim','skill0','skill1','skill2','skill3'];
+ const names={step:'移动摇杆',fire:'射击 / 近战',jumpButton:'跳跃 / 翻窗',dodgeButton:'闪避',snapAim:'对敌'};
+ const storeKey='tidewatch.layout.v1';
+ const blank=()=>({portrait:{},landscape:{}});
+ const clone=v=>JSON.parse(JSON.stringify(v));
+ const root=byId('layoutEditor'),panel=byId('layoutPanel'),field=byId('layoutField');
+ const scale=byId('layoutScale'),alpha=byId('layoutOpacity');
+ const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
+ const number=(v,lo,hi)=>Number.isFinite(v)&&lo<=v&&v<=hi;
+ const portrait=()=>innerWidth<=innerHeight;
+ const side=()=>portrait()?'portrait':'landscape';
+ const label=()=>portrait()?'竖屏':'横屏';
+ const globalAlpha=()=>Number(byId('padOpacity').value);
+ const live=id=>id.startsWith('skill')?byId('skills').children[+id.slice(-1)]:byId(id);
+ const copies=new Map();
+ let saved=blank(),draft=null,selected='skill3',gesture=null,history=[],geometry,preview,sliderStart=null;
+ let stored=true,orientation='',noticeTimer;
+ const current=()=>draft[side()];
+ function read(){
+   const data=blank();
+   try{
+     const raw=JSON.parse(localStorage.getItem(storeKey)||'{}');
+     for(const k of Object.keys(data))for(const id of ids){
+       const v=raw?.[k]?.[id];
+       if(!v||typeof v!=='object')continue;
+       const item={};
+       if(number(v.x,0,1)&&number(v.y,0,1)){item.x=v.x;item.y=v.y}
+       if(number(v.scale,70,160))item.scale=v.scale;
+       if(number(v.alpha,20,100))item.alpha=v.alpha;
+       if(Object.keys(item).length)data[k][id]=item;
+     }
+   }catch{/* Use the safe preset if a browser blocks storage or a value is damaged. */}
+   return data;
+ }
+ function status(){
+   const changed=Object.keys(saved[side()]).length;
+   setText(byId('layoutStatus'),!stored?'仅本次有效':label()+(changed?' · 自定义':' · 默认'));
+ }
+ // The same CSS variables provide notch insets and the reference sizes. Nothing
+ // is measured from the gameplay buttons, which may be hidden in the map view.
+ function measure(){
+   const box=byId('padBounds'),r=box.getBoundingClientRect();
+   const {width:s,height:pad}=box.firstElementChild.getBoundingClientRect();
+   const radar=box.lastElementChild.getBoundingClientRect().width;
+   const {left:l,right:b,top:t,bottom:h,width:w,height:a}=r;
+   const narrow=innerWidth<=555&&!portrait(),upright=innerWidth<=600&&portrait();
+   const gap=s+7,d=1.48*s;
+   const lift=upright?Math.min(48,a*.056):limit((a-255)*.26,12,40);
+   // Keep the jump button below the radar even on short landscape displays.
+   const bottom=h-Math.max(0,Math.min(lift,a-54-radar-2*gap-s));
+   const small=innerWidth<=740;
+   const sx=l+pad/2+(upright?5:small?7:22);
+   const sy=h-pad/2-(upright?gap+14:narrow?52:innerHeight<=365?7:20);
+   const buttons={
+     step:[sx,sy,pad],
+     fire:[b-gap-3-d/2,bottom-gap*1.28-d/2,d],
+     jumpButton:[b-s/2,bottom-2*gap-s/2,s],
+     dodgeButton:[b-s/2,bottom-gap-s/2,s],
+     snapAim:upright||narrow?[b-1.2*gap-s/2,bottom-gap*2.79-s/2,s]:[b-gap-d-12-s/2,bottom-gap*1.1-s/2,s]
+   };
+   for(let i=0;i<4;i++)buttons['skill'+i]=[b-(3-i)*gap-s/2,bottom-s/2,s];
+   const fieldX=upright||narrow?l:l+pad+(small?16:35);
+   const fieldWidth=upright?Math.min(w-4*gap,159):160;
+   // Keep the pause toolbar, teammates, radar and route interactions usable.
+   const blocks=[
+     [l,t,b,t+42],[l,t+42,l+131,t+86],[b-radar-2,t+43,b,t+radar+51],
+     [fieldX,h-43,fieldX+fieldWidth,h],
+     [l,t+(upright?140:89),l+125,t+(upright?217:innerHeight<=365?130:163)]
+   ];
+   return {l,b,t,h,w,a,s,buttons,blocks};
+ }
+ function restricted(x,y,d){
+   const {l,t,b,h}=geometry,r=d/2;
+   return [limit(x,l+r,b-r),limit(y,t+r,h-r)];
+ }
+ // Candidate centres lie on an obstacle edge or at the desired coordinate.
+ // Pick the nearest clear spot, allowing a free drag without a grid snap.
+ function place(x,y,d,blocks){
+   const r=d/2,p=r+3;
+   [x,y]=restricted(x,y,d);
+   const clear=(u,v)=>blocks.every(([x0,y0,x1,y1])=>u+p<=x0+.01||v+p<=y0+.01||u-p>=x1-.01||v-p>=y1-.01);
+   if(clear(x,y))return [x,y];
+   const xs=[x],ys=[y];
+   for(const [x0,y0,x1,y1] of blocks){xs.push(x0-p,x1+p);ys.push(y0-p,y1+p)}
+   let best=null,cost=Infinity;
+   for(const u of xs)for(const v of ys){
+     const score=(x-u)**2+(y-v)**2;
+     if(score>=cost||u-r<geometry.l-.01||v-r<geometry.t-.01||u+r>geometry.b+.01||v+r>geometry.h+.01||!clear(u,v))continue;
+     best=[u,v];cost=score;
+   }
+   return best;
+ }
+ function rectangle({x,y,d}){return [x-d/2,y-d/2,x+d/2,y+d/2]}
+ function resolve(values){
+   const {l,t,w,a,buttons,blocks}=geometry;
+   const taken=blocks.slice(),out={};
+   // Reserve explicit positions before snapping the remaining preset keys.
+   // Growing one key should nudge its neighbours instead of jumping across them.
+   const rank=id=>values[id]?.x!=null?2:values[id]?.scale&&values[id].scale!==100?1:0;
+   const order=ids.slice().sort((a,b)=>rank(b)-rank(a));
+   for(const id of order){
+     const q=values[id]||{},[dx,dy,size]=buttons[id];
+     const x=q.x==null?dx:l+w*q.x,y=q.y==null?dy:t+a*q.y;
+     let d=Math.round(size*(q.scale||100)/100),pos=place(x,y,d,taken);
+     // Reflow a saved layout on a much shorter screen without overwriting it.
+     while(!pos&&d>32){d=Math.max(32,d-4);pos=place(x,y,d,taken)}
+     const [cx,cy]=pos||restricted(x,y,d);
+     const result=out[id]={x:cx,y:cy,d,alpha:q.alpha??globalAlpha()};
+     taken.push(rectangle(result));
+   }
+   return out;
+ }
+ function paint(el,v){
+   if(!el)return;
+   const s=el.style;
+   s.setProperty('--px',(v.x-v.d/2)+'px');
+   s.setProperty('--py',(v.y-v.d/2)+'px');
+   s.setProperty('--pd',v.d+'px');
+   s.setProperty('--pa',String(v.alpha/100));
+   s.setProperty('--pf',limit(Math.round(v.d*.224),10,15)+'px');
+ }
+ let applied={};
+ function bindSkills(){
+   for(let i=0;i<4;i++){
+     const id='skill'+i;
+     if(applied[id])paint(live(id),applied[id]);
+   }
+ }
+ function apply(){
+   // Notch insets can change after the native orientation resize event.
+   radarPosition=null;
+   geometry=measure();applied=resolve(saved[side()]);
+   for(const id of ids)paint(live(id),applied[id]);
+   status();
+ }
+ function placeCancel(el){
+   if(!geometry)return;
+   const {s,b,h}=geometry;
+   const v=applied['skill'+(primed?.j??3)];
+   // A moved skill must never start inside its own cancellation target.
+   const right=(v?.x??b)>innerWidth/2;
+   const x=right?b-3.35*s:geometry.l+3.35*s,y=h-s*3.5;
+   const zone=place(x,y,s,[...geometry.blocks,...Object.values(applied).map(rectangle)])||restricted(x,y,s);
+   paint(el,{x:zone[0],y:zone[1],d:s,alpha:100});
+ }
+ function info(text,timeout=0){
+   clearTimeout(noticeTimer);setText(byId('layoutInfo'),text);
+   if(timeout)noticeTimer=setTimeout(()=>info(''),timeout);
+ }
+ function controls(){
+   const value=current()[selected]||{};
+   const slot=Number(selected.slice(-1));
+   const title=names[selected]||('技能 '+(slot+1)+' · '+kitNames[player().job][slot+1]);
+   setText(byId('layoutSelected'),title);
+   scale.value=value.scale??100;alpha.value=value.alpha??globalAlpha();
+   setText(byId('layoutSizeText'),scale.value+'%');setText(byId('layoutOpacityText'),alpha.value+'%');
+   byId('layoutReset').disabled=!current()[selected];byId('layoutUndo').disabled=!history.length;
+   for(const [id,node] of copies)node.setAttribute('aria-pressed',String(id===selected));
+ }
+ function renderDraft(){
+   preview=resolve(current());
+   for(const [id,node] of copies)paint(node,preview[id]);
+   controls();
+ }
+ function remember(){
+   history.push(clone(current()));if(history.length>25)history.shift();
+ }
+ function restore(snapshot){
+   draft[side()]=snapshot;sliderStart=null;renderDraft();
+ }
+ function fold(on){
+   panel.hidden=on;byId('layoutToggle').setAttribute('aria-expanded',String(!on));
+ }
+ function stopDrag(cancelled){
+   if(!gesture)return;
+   const {id,el,ptr,moved,x,y}=gesture;gesture=null;
+   root.classList.remove('moving');
+   if(el.hasPointerCapture(ptr))el.releasePointerCapture(ptr);
+   if(!moved||cancelled){renderDraft();return}
+   remember();
+   const {l,t,w,a}=geometry;
+   current()[id]={...current()[id],x:(x-l)/w,y:(y-t)/a};
+   renderDraft();
+   const q=preview[id];
+   if(Math.hypot(q.x-x,q.y-y)>3)info('已避开其他按键',1150);
+ }
+ function startDrag(e){
+   const el=e.target.closest('[data-pad]');
+   if(!el||e.button!==0||gesture)return;
+   e.preventDefault();selected=el.dataset.pad;sliderStart=null;
+   const {x,y}=preview[selected];
+   gesture={id:selected,el,ptr:e.pointerId,dx:e.clientX-x,dy:e.clientY-y,x,y,moved:false};
+   el.setPointerCapture(e.pointerId);controls();info('');
+ }
+ function moveDrag(e){
+   const p=gesture;
+   if(!p||p.ptr!==e.pointerId)return;
+   if(!p.moved&&Math.hypot(e.clientX-p.dx-p.x,e.clientY-p.dy-p.y)<3)return;
+   p.moved=true;root.classList.add('moving');
+   const v=preview[p.id];[p.x,p.y]=restricted(e.clientX-p.dx,e.clientY-p.dy,v.d);
+   paint(p.el,{...v,x:p.x,y:p.y});
+ }
+ function makeCopies(){
+   field.replaceChildren();copies.clear();
+   for(const id of ids){
+     const original=live(id),el=document.createElement('button');
+     el.dataset.pad=id;
+     const skill=id.startsWith('skill'),index=Number(id.slice(-1));
+     const name=skill?kitNames[player().job][index+1]:id==='step'?'移动':id==='fire'&&player().job>=2?'近战':id==='jumpButton'?'跳跃':id==='fire'?'射击':names[id];
+     el.setAttribute('aria-label',name);
+     const icon=original.querySelector('svg');
+     if(icon)el.append(icon.cloneNode(true));
+     const tag=document.createElement('span');tag.textContent=name;el.append(tag);
+     copies.set(id,el);field.append(el);
+   }
+ }
+ function open(){
+   if(!paused||draft||g.end)return;
+   clearInputs();draft=clone(saved);orientation=side();history=[];sliderStart=null;
+   root.hidden=false;document.body.classList.add('layingOut');
+   byId('veil').inert=true;setText(byId('layoutName'),label()+'布局');
+   geometry=measure();makeCopies();fold(false);renderDraft();
+   info('拖动摆放 · 点按调整单键',3200);
+   byId('layoutToggle').focus({preventScroll:true});
+ }
+ function close(commit){
+   if(!draft)return;
+   stopDrag(true);
+   if(commit){
+     saved=draft;
+     try{localStorage.setItem(storeKey,JSON.stringify(saved));stored=true}
+     catch{stored=false}
+   }
+   draft=null;root.hidden=true;document.body.classList.remove('layingOut');
+   byId('veil').inert=false;apply();info('');
+   byId('editLayout').focus({preventScroll:true});
+   if(commit)setText(byId('layoutStatus'),stored?'已保存 · '+label():'存储不可用 · 仅本次有效');
+ }
+ function resize(){
+   if(gesture)stopDrag(true);
+   apply();
+   if(!draft)return;
+   if(orientation!==side()){
+     history=[];orientation=side();sliderStart=null;
+     setText(byId('layoutName'),label()+'布局');info('横竖屏分开记忆，保存时一起生效',2100);
+   }
+   renderDraft();
+ }
+ function init(){
+   saved=read();
+   byId('editLayout').onclick=open;
+   byId('layoutCancel').onclick=()=>close(false);
+   byId('layoutSave').onclick=()=>close(true);
+   byId('layoutToggle').onclick=()=>fold(!panel.hidden);
+   byId('layoutUndo').onclick=()=>{if(history.length)restore(history.pop())};
+   byId('layoutReset').onclick=()=>{
+     remember();delete current()[selected];renderDraft();info('已复位选中按键',1100);
+   };
+   byId('layoutDefault').onclick=()=>{
+     remember();restore({});info(label()+'已恢复默认 · 保存后生效',1600);
+   };
+   for(const range of [scale,alpha]){
+     range.oninput=()=>{
+       if(gesture)return;
+       if(sliderStart!==range){remember();sliderStart=range}
+       const key=range===scale?'scale':'alpha';
+       current()[selected]={...current()[selected],[key]:Number(range.value)};renderDraft();
+     };
+     range.onchange=range.onblur=()=>{sliderStart=null};
+   }
+   field.onpointerdown=startDrag;field.onpointermove=moveDrag;
+   field.onpointerup=e=>{if(e.pointerId===gesture?.ptr)stopDrag(false)};
+   field.onpointercancel=field.onlostpointercapture=e=>{if(e.pointerId===gesture?.ptr)stopDrag(true)};
+   field.onclick=e=>{
+     const key=e.target.closest('[data-pad]')?.dataset.pad;
+     if(key&&e.detail===0){selected=key;controls()}
+   };
+   window.addEventListener('keydown',e=>{
+     if(!draft)return;
+     e.stopPropagation();
+     if(e.code==='Escape'){e.preventDefault();close(false)}
+   },true);
+   window.addEventListener('blur',()=>stopDrag(true));
+   window.addEventListener('resize',resize);
+   new ResizeObserver(resize).observe(byId('padBounds'));
+ }
+ return {init,apply,bindSkills,placeCancel};
+})();
 
 // Projection is a view of the simulation. Only switchHero changes control ownership.
 const T=THREE,V=T.Vector3,canvas=byId('gl'),clamp=T.MathUtils.clamp;
