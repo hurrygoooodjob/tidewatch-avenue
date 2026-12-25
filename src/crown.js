@@ -129,7 +129,9 @@ function sculptRoof(k,w,d,room,landmarkFace){
      line(side(face,bias+u,-.096,-.016),p(u,y,.58),.082,metal);
      line(side(face,bias+u,-.068,.054),p(u,y,.28),.092,roof);
    };
-   if(w===1){
+   if(room&&venueCrown(d.name,{span,H,panel,beam,lathe,triangle,p,hanger,metal,light,flash,top,roof,dark})){
+     // Fitted to the same opening and occlusion bounds as the base crown.
+   }else if(w===1){
      // Curved Art Deco corner pavilion with a stepped parapet.
      const r=min(span*.71,1.57),rise=(id===0||id===1?1.97:1.35)*H;
      for(const e of S)hanger(e*r*.61,.45);
@@ -244,7 +246,7 @@ function sculptRoof(k,w,d,room,landmarkFace){
  if(room){
    const A=half[0],B=half[1],flight=room.flights[room.flights.length-1];
    const lo=flight.u-room.sw/2-.05,hi=flight.u+room.sw/2+.05;
-   const material=[0,0x746173,0x535f79,0x1d484e,0x493945,0x91624b,0xd4e5ef,0x3b4561,0x393952][w];
+   const material=room.roofPaint??[0,0x746173,0x535f79,0x1d484e,0x493945,0x91624b,0xd4e5ef,0x3b4561,0x393952][w];
    const paint=(u,v,b,l,c,angle=0,y=.009,lit=false)=>{
      const a=room.at(u,h+y,v);
      k.box(a.x,a.y,a.z,b,.006,l,c,lit,0,turn+angle);
@@ -272,6 +274,34 @@ function sculptRoof(k,w,d,room,landmarkFace){
        mark(rad*sin(a),rad*cos(a),rad*tau/n*.967,.061,col,a,glow);
      }
    };
+   const silhouette=venueStyles[d.name]?.[0];
+   // Flat roof fittings replace repeated landing circles and stay entirely
+   // on the slab opposite the last stairwell.
+   if(['glass','hotel','tank','lookout','tower','tanks','stacks','portal','truss','steel','vault'].includes(silhouette)){
+     // Twin photovoltaic arrays, divided into rows with copper rails.
+     for(const e of [-1,1]){
+       mark(.48*e,0,.81,1.73,dark);
+       for(let i=-2;i<=2;i++)mark(.48*e,i*.323,.744,.284,(i+id)%3?0x25527a:0x378a9c,0,false,.028);
+       mark(.96*e,0,.055,1.84,metal);
+     }
+   }else if(['camera','piano','tram','gable','rollers','bridge','wings','gantry'].includes(silhouette)){
+     mark(0,0,1.94,1.41,dark);
+     for(let j=-4;j<=4;j++){
+       mark(j*.201,0,.172,.96,silhouette==='piano'?0xfff0ca:top,0,false,.028);
+       if(silhouette==='piano'){
+         if(j%3&&j!==4)mark(j*.201+.098,-.204,.099,.593,dark,0,false,.038);
+       }else for(const side of [-1,1])mark(j*.201,side*.6,.1,.093,trim,0,false,.029);
+     }
+   }else if(['moon','fish','cup','bell','sail','peaks','bamboo','arc','gate'].includes(silhouette)){
+     // Diagonal ceramic inlay, bordered by four folded corners.
+     mark(0,0,1.44,1.44,trim,PI*.25);
+     mark(0,0,1.29,1.29,dark,PI*.25,false,.029);
+     for(const e of [-1,1])for(const s of [-1,1]){
+       mark(e*.25,s*.25,.29,.29,s===e?top:light,PI*.25,false,.04);
+       mark(e*.73,s*.89,.36,.052,trim);
+       mark(e*.89,s*.73,.052,.36,trim);
+     }
+   }else{
    ring(1,24,w===3?trim:w===6?roof:metal);
    if(w===1){
      for(let i=-2;i<5;i++)mark(0,-i*.14,1.14*sqrt(1-(i/5)**2),.112,i<0?light:i>2?flash:top);
@@ -297,6 +327,7 @@ function sculptRoof(k,w,d,room,landmarkFace){
    }else{
      for(const e of [-1,1])mark(e*.124,e*.36,.226,.865,light,-.584,true);
      mark(0,0,.87,.178,light,0,true,.025);
+   }
    }
  }
  // Add at most two draw calls per lot regardless of facet or light count.

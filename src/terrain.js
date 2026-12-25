@@ -35,7 +35,7 @@ function buildSceneryKit(wave,root){
  let seed=8179+wave*73;
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),range=(a,b)=>a+rnd()*(b-a);
  function geometry(key){
-   if(!geos.has(key))geos.set(key,key==='cube'?new T.BoxGeometry():key==='gem'?new T.IcosahedronGeometry(.5):new T.CylinderGeometry(...key.split(',').map(Number),1,12));
+   if(!geos.has(key))geos.set(key,key==='cube'?new T.BoxGeometry():key==='gem'?new T.IcosahedronGeometry(.5):new T.CylinderGeometry(...key.split(',').map(Number)));
    return geos.get(key);
  }
  function add(parent,shape,x,y,z,w,h,d,color,lit,rx=0,ry=0,rz=0){
@@ -53,7 +53,11 @@ function buildSceneryKit(wave,root){
  const ball=(x,y,z,w,h,d,c,l=false,p=root)=>add(p,'gem',x,y,z,w,h,d,c,l);
  function cyl(x,y,z,a,b,h,c,l=false,rx=0,ry=0,rz=0,p=root){
    const r=Math.max(a,b,.0001);
-   add(p,[+(a/r).toFixed(2),+(b/r).toFixed(2)].join(','),x,y,z,r,h,r,c,l,rx,ry,rz);
+   // Keep round tanks and domes. Slim rails, pipework and tiny details
+   // share a handful of low-poly profiles instead of one batch per taper.
+   const count=r<.22?6:r<.72?8:12,steps=r<.22?6:24;
+   const ratio=v=>Math.round(v/r*steps)/steps;
+   add(p,[ratio(a),ratio(b),1,count].join(','),x,y,z,r,h,r,c,l,rx,ry,rz);
  }
  function rod(x,y,z,u,v,s,r,c,l=false,p=root){
    const dir=new V(u-x,v-y,s-z),h=dir.length();
@@ -124,7 +128,8 @@ function buildSceneryKit(wave,root){
          const x=m.elements[12],z=m.elements[14];
          if(lit&&parent===root&&Math.abs(x)<10&&Math.abs(z)<23)fixtures.push({inst,i,col,x,z});
        });
-       inst.castShadow=inst.receiveShadow=!lit;parent.add(inst);
+       inst.receiveShadow=!lit;inst.castShadow=!lit&&!parent.userData.skipSun;
+       inst.matrixAutoUpdate=false;parent.add(inst);
      }
    }
    for(const [i,buf] of paving.entries())if(buf.pos.length){

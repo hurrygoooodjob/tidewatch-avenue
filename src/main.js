@@ -16,6 +16,22 @@ try{
  if(Number.isFinite(saved?.turn))byId('sens').value=saved.turn;
 }catch{}
 renderer.shadowMap.enabled=nice;
+renderer.shadowMap.autoUpdate=false;
+let nextShadow=0,shadowView=null,shadowWave=0,lightFrame=false,pressureTime=0;
+// The actor blobs and muzzle responses refresh every frame. The sun is
+// fixed, so cache its expensive district-wide depth map between updates.
+function lightingFrame(t,dt){
+ if(dt>0){
+   if(dt>.022)pressureTime=Math.min(1,pressureTime+Math.min(dt,.04));
+   else pressureTime=Math.max(0,pressureTime-dt*(lightFrame?.3:1));
+   if(pressureTime>.8)lightFrame=true;
+   if(pressureTime<.08)lightFrame=false;
+ }
+ if(nice&&(t>=nextShadow||shadowView!==view||shadowWave!==episode||t<nextShadow-.24)){
+   renderer.shadowMap.needsUpdate=true;
+   shadowView=view;shadowWave=episode;nextShadow=t+(inAtlas()?.22:lightFrame?.12:.063);
+ }
+}
 setText(byId('quality'),nice?'精细画质':'流畅画质');
 function saveView(){
  try{localStorage.setItem(viewSettings,JSON.stringify({nice,turn:+byId('sens').value}))}catch{}
@@ -26,7 +42,7 @@ function resize(){
  renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
  cam.aspect=ratio;cam.fov=56+clamp(21*(1.55/ratio-1),0,21);cam.updateProjectionMatrix();
  const h=Math.max(32,29/ratio);high.top=h;high.bottom=-h;high.left=-h*ratio;high.right=h*ratio;high.updateProjectionMatrix();
- const scale=phoneMode?Math.min(2,Math.sqrt(2000000/(width*height))):2;
+ const scale=Math.min(2,Math.sqrt((phoneMode?2000000:3000000)/(width*height)));
  marks.width=width*scale;marks.height=height*scale;ctx.setTransform(scale,0,0,scale,0,0);
 }
 resize();
@@ -93,7 +109,9 @@ function spawn(type,x,z,dummy=false){
  setupSpecial(m);assignRoute(m,x);mobs.push(m);return m;
 }
 function removeMob(m){
- if(m.dead)return;m.dead=true;scene.remove(m.body.root);
+ if(m.dead)return;
+ if(pickedUnit?.m===m)pickedUnit=null;
+ m.dead=true;scene.remove(m.body.root);
  if(m.type==='boss')return;
  if(!pool.has(m.type))pool.set(m.type,[]);pool.get(m.type).push(m.body);m.p=m.p.clone();
 }
@@ -132,8 +150,12 @@ function eyePos(){
  const h=player(),soften=(eye?.18:.4)*Math.min(1.25,Math.max(0,h.p.y-h.floor));
  return h.p.clone().add(new V(0,1.68-soften-(h.roll?Math.sin(h.roll.phase*Math.PI)*.32:0)-.065*Math.sin(Math.PI*h.land),0));
 }
+let cameraDirty=false;
 function cameraAt(){
+ cameraDirty=false;
  const base=eyePos(),dir=direction(),a=player();
+ // Movement, muzzle placement and both views use one heading.
+ if(mousePilot()&&!inAtlas()){a.dir=yaw;a.body.root.rotation.y=-yaw}
  cam.position.copy(base);
  if(!eye){
    const u=clamp((g.t-slideAt)/.23,0,1);
@@ -162,7 +184,10 @@ function cameraAt(){
    h.hands.root.visible=h.id===active&&eye&&!topView&&!inAtlas()&&!h.dead;
  }
 }
-function aim(ray=cam.getWorldDirection(new V())){
+function aim(ray=null){
+ if(cameraDirty)cameraAt();
+ const prefer=!ray&&pickedUnit;
+ ray??=cam.getWorldDirection(new V());
  const origin=cam.position,d=ray.y<-.001?Math.max(0,(origin.y+1.45)/-ray.y):999;
  let best=null,metric=1e5,part=2;
  for(const m of mobs){
@@ -176,6 +201,17 @@ function aim(ray=cam.getWorldDirection(new V())){
    const miss=diff.addScaledVector(ray,-len).length(),radius=m.type==='boss'?1.58:Math.max(.79,m.size*.93);
    if(miss<=radius+Math.min(.42,len*.023)&&miss+.007*len<metric&&clearLine(origin,mid(m))&&canTarget(player(),m)){best=m;part=2;metric=miss+.007*len}
  }
+ // A small margin helps hold a moving target near the crosshair. A
+ // different target under the crosshair always wins. Never turn the camera.
+ if(prefer&&!best){
+   const target=pickedTarget();
+   if(target){
+     const delta=target.p.clone().sub(origin),depth=delta.dot(ray);
+     const radius=target.m.type==='boss'?(target.part<2?.91:1.31):Math.max(.79,target.m.size*.93);
+     if(depth>0&&delta.addScaledVector(ray,-depth).length()<=radius+Math.min(1.35,depth*.06))
+       return {...target,grounded:true};
+   }
+ }
  const end=origin.clone().addScaledVector(ray,Math.min(d,32));
  const p=best?(best.type==='boss'?partPos(best,part):mid(best)):clipLine(origin,end);
  return {p,m:best,part,grounded:d<34||!!best||p.distanceToSquared(end)>.001};
@@ -184,6 +220,8 @@ function pointAt(p){
  const v=p.clone().sub(eyePos());focus=Math.max(1,v.length());yaw=Math.atan2(v.x,-v.z);pitch=clamp(Math.atan2(v.y,Math.hypot(v.x,v.z)),-1.12,.68);
 }
 function center(){
+ const picked=pickedTarget();
+ if(picked){pointAt(picked.p);cameraAt();return}
  if(lookInside())return;
  if(g.running||player().floor>.1){
    const h=player(),combo=g.ice?.m||(g.launched?.until>g.t?g.launched.m:null);
@@ -225,7 +263,7 @@ function redrawActors(t,dt){
 }
 let focalDistance=10;
 function render(t,dt){
- relay.update(t);cameraAt();updateLodgeLighting();redrawActors(t,dt);
+ relay.update(t);cameraAt();magic.protectView(view);updateLodgeLighting();redrawActors(t,dt);
  if(encounter){
    const {s,m}=encounter;s.lowFlash=lowFlash;s.frozen=m.freeze>0;
    m.body.update(t,dt,s);
@@ -238,7 +276,7 @@ function render(t,dt){
  const distance=focalDistance+(eye?0:3.65);
  renderSight(loc);showThreat();
  atmosphere.update(t,dt);devices.update(t,dt,Math.max(0,g.gridUntil-g.t),lowFlash);atlas.update(t,dt);
- lens(view,t,topView||inAtlas(),eye,nice,distance);
+ lightingFrame(t,dt);lens(view,t,topView||inAtlas(),eye,nice,distance);
  drawBar(g,team,active,topView,eye);
 }
 
@@ -502,7 +540,7 @@ function switchHero(i){
  if(drill&&i!==active){exitPractice();leaveAtlas()}
  const h=team[i];if(!h||h.id===active)return;
  if(h.dead){say('队友正在归队');return}
- cancelSight();dropCanvasHold();held.KeyI=false;player().stairTrip=null;player().queued=null;const old=aim();active=i;travel=chase=null;
+ cancelSight();dropCanvasHold();held.KeyI=false;player().stairTrip=null;player().queued=null;const old=aim();pickedUnit=null;active=i;travel=chase=null;
  if(h.job===1)g.ice=g.priority=null;
  sfx('switch',null,.67);pointAt(canTarget(h,old.m)?old.p:nearest(h.p,50,true,h)?mid(nearest(h.p,50,true,h)):new V(0,.9,-14));cameraAt();redrawActors(g.t,0);setupBar(i);
  stats.changes++;say(kitNames[h.job][0]+'  已接管',1);
@@ -515,7 +553,7 @@ function pause(flag){
  showConfig(false);
  if(document.activeElement?.tagName==='BUTTON')document.activeElement.blur();
  if(!flag)panel(g,active,false);
- if(flag&&document.pointerLockElement===canvas){hadLock=false;document.exitPointerLock()}
+ if(flag)releaseLook();
  if(!paused)lock();
 }
 function project(p){
@@ -588,6 +626,7 @@ function overlay(){
    const age=g.t-f.t,v=project(f.pos);if(!v)continue;
    ctx.globalAlpha=clamp((.78-age)*3,0,1);label(f.s,v.x+f.ox+27,v.y-26-69*age,f.color,18);ctx.globalAlpha=1;
  }
+ drawPicked();
  const h=player(),bar=byId('call');
  let line='';
  if(h.dead)line='归队倒计时  '+Math.ceil(h.dead);
@@ -603,15 +642,16 @@ function overlay(){
  syncUI();
 }
 let drag=null,sensitivity=+byId('sens').value*.000022,shotPointer=null,touchAxis=null,stickPointer=null,surveyPointer=null;
-function turn(dx,dy){
+function turn(dx,dy,deferCamera=false){
  if(topView||paused)return;
  if(!dx&&!dy)return;
  if(player().stairTrip)player().stairTrip.manualLook=true;
- feedback.pan(dx,dy);focus=null;yaw+=clamp(dx,-150,150)*sensitivity;pitch=clamp(pitch-dy*sensitivity,-1.12,.69);cameraAt();
-}
-function lock(){
- if(!g.running||!walking()||document.pointerLockElement===canvas||!canvas.requestPointerLock||phoneMode)return;
- try{const result=canvas.requestPointerLock();result?.catch(()=>say('右键拖动或方向键转向，F 对敌',2.2))}catch{say('右键拖动或方向键转向，F 对敌',2.2)}
+ feedback.pan(dx,dy);focus=null;yaw+=clamp(dx,-150,150)*sensitivity;pitch=clamp(pitch-dy*sensitivity,-1.12,.69);
+ // High-polling mice may deliver dozens of deltas per frame. Apply all
+ // deltas immediately, solving the shoulder boom only once before use.
+ if(deferCamera){
+   const h=player();h.dir=yaw;h.body.root.rotation.y=-yaw;cameraDirty=true;
+ }else cameraAt();
 }
 function rightClick(e){
  const h=player();
@@ -640,6 +680,7 @@ function enterOverview(){
  resetStick();dropCanvasHold();cancelSight();held.KeyI=false;atlasDrag=null;topView=true;
 }
 function clearInputs(){
+ freeCursor=false;
  cancelSight();dropCanvasHold();resetStick();
  topView=false;travel=chase=atlasDrag=null;surveyPointer=null;
  for(const k in held)held[k]=false;
@@ -655,12 +696,10 @@ canvas.addEventListener('pointerdown',e=>{
    return;
  }
  if(e.button===1){e.preventDefault();rollNow();return}
+ if(mousePilot()&&e.pointerType==='mouse')return; // Per-button handling in initMouse.
  if(drag||shotPointer!==null)return;
  if(e.button===2){
-   if(!walking()){rightClick(e);return}
-   if(!document.pointerLockElement){
-     drag={id,x:e.clientX,y:e.clientY,lookOnly:true};canvas.setPointerCapture(id);
-   }
+   if(!walking())rightClick(e);
    return;
  }
  if(e.button!==0)return;
@@ -674,9 +713,6 @@ canvas.addEventListener('pointerdown',e=>{
  }
  shotPointer=id;mouseDown=true;shootOnce();
 });
-document.addEventListener('mousemove',e=>{
- if(!inAtlas()&&(document.pointerLockElement===canvas||primed&&primed.key!=='touch'&&!drag&&e.target===canvas))turn(e.movementX,e.movementY)
-});
 canvas.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId||document.pointerLockElement)return;
  const x=e.clientX-drag.x,y=e.clientY-drag.y;
@@ -688,21 +724,13 @@ document.addEventListener('pointerup',e=>{
  }else if(shotPointer===e.pointerId)dropCanvasHold();
 });
 canvas.addEventListener('pointercancel',e=>{
- if(drag?.id===e.pointerId||shotPointer===e.pointerId)dropCanvasHold();
+ if(mousePilot()&&e.pointerType==='mouse'||drag?.id===e.pointerId||shotPointer===e.pointerId)dropCanvasHold();
 });
 canvas.addEventListener('lostpointercapture',e=>{
  if(drag?.id===e.pointerId)dropCanvasHold();
  if(atlasDrag?.id===e.pointerId)atlasDrag=null;
 });
-let hadLock=false;
-document.addEventListener('pointerlockchange',()=>{
- // A delayed grant must never keep the result or pause menu under a captured cursor.
- if(document.pointerLockElement===canvas&&(paused||!g.running)){
-   hadLock=false;drag=null;document.exitPointerLock();return;
- }
- if(hadLock&&!document.pointerLockElement&&!paused&&g.running)pause(true);
- hadLock=document.pointerLockElement===canvas;drag=null;
-});
+initMouse();
 initUI();initControls();initTargeting();initSortie();
 initSurvey();initRoomUI();
 function loseFocus(){
@@ -716,12 +744,19 @@ byId('dodgeButton').onclick=()=>{leaveAtlas();rollNow()};byId('practiceDodge').o
 byId('party').addEventListener('click',e=>{
  const btn=e.target.closest('button');if(btn&&!paused&&!topView){leaveAtlas();switchHero([...byId('party').children].indexOf(btn))}
 });
-byId('practice').onclick=repeatCombo;byId('cam').onclick=swap;byId('begin').onclick=run;byId('pause').onclick=()=>pause(true);byId('resume').onclick=()=>pause(false);
+byId('practice').onclick=repeatCombo;byId('cam').onclick=swap;
+byId('begin').onclick=e=>{
+ // The trip to the bottom-right Start button is UI navigation. Starting
+ // via Enter or while holding Alt preserves the player's deliberate aim.
+ if(mousePilot()&&inField()&&!freeCursor&&e.detail>0&&!g.running)center();
+ run();
+};
+byId('pause').onclick=()=>pause(true);byId('resume').onclick=()=>pause(false);
 byId('reset').onclick=retryEpisode;
 function updateSensitivity(){sensitivity=+byId('sens').value*.000022;saveView()}
 byId('sens').oninput=updateSensitivity;
 byId('quality').onclick=()=>{
- nice=!nice;renderer.shadowMap.enabled=nice;redrawSize();saveView();setText(byId('quality'),nice?'精细画质':'流畅画质')
+ nice=!nice;renderer.shadowMap.enabled=nice;shadowWave=0;redrawSize();saveView();setText(byId('quality'),nice?'精细画质':'流畅画质')
 };
 // The movement, overview and skill pointers are independent. Releasing
 // the second finger must not stop the first or cause it to fire.

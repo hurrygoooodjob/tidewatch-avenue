@@ -28,7 +28,7 @@ function retryPractice(){
  if(dodgePractice)beginPractice('dodge');else if(drill)repeatCombo();
 }
 function clearShot(){
- practiceOrigin=null;
+ pickedUnit=null;practiceOrigin=null;
  if(typeof clearInputs==='function')clearInputs();
  resetHunt();
  // The atlas skips per-target UI updates. Clear the previous encounter's
@@ -117,7 +117,7 @@ function syncPractice(){
  document.body.classList.toggle('training',training);
  byId('intro').hidden=g.running||waiting;
  setText(byId('again'),training?'再试一次':'冰光练习');
- const roomTip=!g.running&&walking()&&doorRoom(player())?(roomAt(player().p)?'WASD 走动  ·  方向键或右键拖动转向':'WASD 走动  ·  方向键看四周  ·  L 上楼'):'';
+ const roomTip=!g.running&&walking()&&doorRoom(player())?(roomAt(player().p)?'WASD 走动  ·  移动鼠标转向':'WASD 走动  ·  移动鼠标环顾  ·  L 上楼'):'';
  setText(byId('mapHelp'),training?'T 重试  ·  B 返回部署':roomTip?roomTip:episode>1?chapter().tip:active===1?'瞄准红眼  ·  '+skillKey(3)+' 发射冷冻弹  ·  按 1 切回星灯':active===2?'向前逼近  ·  空格起跳后左键重击':'等准星提示变亮  ·  '+(pressCast?'按下':'松开')+' '+skillKey(3)+' 接住冷冻弹');
  if(training){
    setText(byId('wave'),'冰光练习');

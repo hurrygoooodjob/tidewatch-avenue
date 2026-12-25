@@ -51,7 +51,7 @@ function tideStreet(scene,cam,renderer,glow,blob,world,base) {
    lamps.push({sprite:glow(scene,x,y,z,c,size,opacity),opacity,color:new T.Color(c)});
  }
  // A mirrored offscreen view only updates on a camera change or every few frames.
- const reflection=new T.WebGLRenderTarget(720,432,{depthBuffer:true});
+ const reflection=new T.WebGLRenderTarget(phoneMode?384:576,phoneMode?224:340,{depthBuffer:true});
  const mirror=new T.PerspectiveCamera(),vp=new T.Matrix4();
  const road=new T.Mesh(base.geometry,new T.ShaderMaterial({
    transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,uniforms:{vp:{value:vp},ref:{value:reflection.texture}},
@@ -144,7 +144,8 @@ function tideStreet(scene,cam,renderer,glow,blob,world,base) {
  const update=t=>{
    sky.position.copy(cam.position);
    for(const c of vehicles)c.update(t);
-   if(t>=last&&(t-last<(nice?.055:.16)||t-last<.115&&pose.distanceTo(cam.position)<.002))return;
+   if(topView||inAtlas()||roomAt(player().p)||pitch>.48)return;
+   if(t>=last&&(t-last<(nice&&!lightFrame?.082:.17)||t-last<.16&&pose.distanceTo(cam.position)<.002))return;
    const dir=cam.getWorldDirection(new V());dir.y*=-1;
    pose.copy(cam.position);mirror.copy(cam,false);mirror.position.y*=-1;mirror.up.set(0,-1,0);mirror.lookAt(mirror.position.clone().add(dir));
    mirror.updateMatrixWorld();vp.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);

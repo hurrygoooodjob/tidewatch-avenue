@@ -700,6 +700,7 @@ function sceneSkyline(k,w,platforms){
    const lot={...p,id,cx,cz,W,D,low};
    const toward=8-cz,front=Math.abs(toward)>Math.abs(cx)?toward>0?0:2:cx<0?1:3;
    const style={front,wall:body,fascia:trim,stripe:trim,lamp:id%2?ice:warm};
+   addArchitecture(k,w,p,houseOf(p),landmarks[id]);
    sculptRoof(k,w,p,houseOf(p),landmarks[id]);
    if(p.room){
      buildStoreys(k,w,p,p.room);

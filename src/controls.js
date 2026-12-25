@@ -34,7 +34,7 @@ function updateLabels(){
 function paintControls(message='选择技能后按新键，可用数字 4–9。按另一技能的键会交换两者'){
  const h=player();
  for(const id of ['action','classic'])byId('mode-'+id).setAttribute('aria-pressed',String(keyboard.mode===id));
- setText(byId('styleInfo'),walking()?'WASD 移动，方向键转向和抬头。右键拖动看四周，左键或 I 射击。':'右键点地移动或追击，方向键也可走动。左键按住攻击并拖动转向。');
+ setText(byId('styleInfo'),walking()?'移动鼠标转向，右键选中准星下的敌人，左键攻击。按住 Alt 操作界面，B 取消预瞄。':'右键点地移动或追击，方向键也可走动。左键按住攻击并拖动转向。');
  setText(byId('keyStatus'),message);
  Array.from(byId('mappings').children).forEach((el,j)=>{
    el.classList.toggle('listening',j===captureSlot);
@@ -43,6 +43,7 @@ function paintControls(message='选择技能后按新键，可用数字 4–9。
  });
 }
 function setKeys(mode,codes,swapped=false){
+ if(mode!==keyboard.mode)pickedUnit=null;
  savedSchemes[mode]=codes.slice();keyboard={mode,codes:codes.slice()};captureSlot=-1;
  let ok=true;try{localStorage.setItem(prefsKey,JSON.stringify({...keyboard,saved:savedSchemes}))}catch{ok=false}
  updateLabels();setupBar(active);drawBar(g,team,active,false,eye);
@@ -97,6 +98,7 @@ function keyDown(e){
  // Do not replay a gameplay command held while peeking at the tactical map.
  if(topView&&c!=='Tab'||g.ending||e.repeat||held[c])return;
  held[c]=true;
+ if(c==='KeyB'&&primed&&mousePilot()){cancelSight();say('已取消瞄准',.55);return}
  if(c==='KeyL'||c==='KeyK'){startTrip(c==='KeyL');return}
  if(c==='KeyY'){tryHunter();return}
  if(c==='KeyJ'){startJump(true);return}

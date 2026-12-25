@@ -4,6 +4,7 @@ const roomStudios=new WeakMap();
 function roomStudio(k,w){
  if(roomStudios.has(k))return roomStudios.get(k);
  const {T}=k,batch=new T.Group();
+ batch.userData.skipSun=true;
  batch.name='巷战 · 室内陈设与门窗';k.root.add(batch);
  const studio={batch,art:null};roomStudios.set(k,studio);
  if(typeof document==='undefined')return studio;

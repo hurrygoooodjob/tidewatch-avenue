@@ -17,8 +17,8 @@ const firstRaid=[
 const cellFull=()=>g.gridUntil>g.t;
 function newSession(wave,carry=null){
  clearRockets();checkpoint=carry;battleStart=null;
- if(document.pointerLockElement===canvas)document.exitPointerLock();
- hadLock=false;paused=false;g.running=false;g.end='';showConfig(false);panel(g,active,false);
+ releaseLook();
+ paused=false;g.running=false;g.end='';showConfig(false);panel(g,active,false);
  episode=validWave(wave);atlas.load(episode);
  Object.assign(g,{life:12,wave:episode,gold:chapter().gold,deviceHits:0,hatched:0,rockets:[],escaped:0,combos:0,assists:0,interrupts:0,kills:0,rest:0,next:0,sent:0,tower:0,elapsed:0,
    ending:0,gridUntil:0,gridAt:0,gridUsed:0,priority:null,until:0,warning:0});
@@ -195,7 +195,7 @@ function celebrate(){
 }
 function requestFrost(){
  if(!g.running||paused||g.ending||topView)return;
- const h=team[1],m=aim().m;
+ const h=team[1],m=pickedTarget()?.m||aim().m;
  if(h===player()){say('你已接管霜弦  ·  '+skillKey(3)+' 发射冷冻弹');return}
  if(!m||m.dead){say(phoneMode?'先对准目标，再点冰援':'准星对准目标再按 G');return}
  if(h.dead){say('霜弦正在归队');return}

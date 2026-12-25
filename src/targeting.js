@@ -40,7 +40,7 @@ function renderSight(loc){
  box.classList.toggle('unready',!valid&&!h.roll);
  setText(byId('castTitle'),kitNames[h.job][j+1]);
  setText(byId('castInfo'),h.roll?'翻滚结束后出手':note);
- setText(byId('castKeys'),primed.key==='touch'?'松手施放':('松开 '+skillKey(j)+' 施放  ·  右键取消'));
+ setText(byId('castKeys'),primed.key==='touch'?'松手施放':('松开 '+skillKey(j)+' 施放  ·  '+(mousePilot()?'B':'右键')+' 取消'));
 }
 function initTargeting(){
  const pref=byId('instant'),styleKey=phoneMode?'tidewatch.phone.castStyle':'tidewatch.castStyle';
@@ -85,7 +85,7 @@ function initTargeting(){
    if(b&&!paused&&!topView&&!g.ending&&e.detail===0){leaveAtlas();cancelSight();manualCast(slot(b))}
  });
  function cancelAim(e){
-   if(e.button===2&&primed){
+   if(e.button===2&&primed&&!mousePilot()){
      e.preventDefault();e.stopPropagation();cancelSight();say('已取消瞄准',.55);
    }
  }

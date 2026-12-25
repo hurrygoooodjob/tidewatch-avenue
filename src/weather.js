@@ -76,21 +76,39 @@ function localSky(k,i){
  // Use actual geometry instead of a screen-space weather overlay. Precipitation remains
  // behind the rifle and moves in world coordinates when the camera turns.
  function scatter(count,color,alpha,w,h,d,velocity,wind,spin=0,depth=42){
-   const m=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color,transparent:true,opacity:alpha,depthWrite:false,fog:true}),count);
-   m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   const o=new T.Object3D(),q=Array.from({length:count},()=>[range(-16,16),range(0,14),range(-depth*.61,depth*.39),range(.6,1.32)]);
-   root.add(m);
-   const wrap=(a,b)=>a-b*Math.floor(a/b);
+   // Keep the world-space flakes and their individual spins. Store their
+   // seeds once. Only the clock and the emitter move between frames.
+   const geo=new T.InstancedBufferGeometry().copy(new T.BoxGeometry());
+   const seeds=new Float32Array(count*4);
+   for(let j=0;j<count;j++){
+     const n=j*4;
+     seeds[n]=range(-16,16);seeds[n+1]=range(0,14);
+     seeds[n+2]=range(-depth*.61,depth*.39);seeds[n+3]=range(.6,1.32);
+   }
+   geo.setAttribute('fallSeed',new T.InstancedBufferAttribute(seeds,4));geo.instanceCount=count;
+   const mat=new T.MeshBasicMaterial({color,transparent:true,opacity:alpha,depthWrite:false,fog:true});
+   const clock={value:0};
+   mat.onBeforeCompile=shader=>{
+     Object.assign(shader.uniforms,{fallTime:clock,fallSize:{value:new V(w,h,d)},
+       fallMotion:{value:new T.Vector4(velocity,wind,spin,Math.atan(wind/(velocity||.001)))}});
+     shader.vertexShader='attribute vec4 fallSeed; uniform float fallTime; uniform vec3 fallSize; uniform vec4 fallMotion;\n'+
+       shader.vertexShader.replace('#include <begin_vertex>',`
+        float speed=fallSeed.w, phase=fallTime*(.73+.3*speed)+float(gl_InstanceID), spin=fallMotion.z;
+        vec3 q=position*fallSize*speed;
+        float a=fallMotion.w+spin*sin(phase*2.);
+        q.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*q.xy;
+        a=spin*cos(phase);
+        q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz;
+        a=spin*phase;
+        q.yz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.yz;
+        vec3 transformed=q+vec3(mod(fallSeed.x+fallMotion.y*fallTime*speed+sin(phase)*spin,32.)-16.,
+           mod(fallSeed.y-fallMotion.x*fallTime*speed,14.),fallSeed.z+spin*cos(.8*phase));
+       `);
+   };
+   const m=new T.Mesh(geo,mat);m.frustumCulled=false;root.add(m);
    anim(t=>{
-     m.count=nice?count:Math.ceil(count*.53);
-     for(let j=0;j<m.count;j++){
-       const [x,y,z,s]=q[j],a=t*(.73+.3*s)+j;
-       const px=wrap(x+wind*t*s+Math.sin(a)*spin,32)-16,py=wrap(y-velocity*t*s,14),pz=z+spin*Math.cos(a*.8);
-       o.position.set(px+(player()?.p.x||0),py+(player()?.floor||0),pz+(player()?.p.z||0));o.scale.set(w*s,h*s,d*s);
-       o.rotation.set(spin*a,spin*Math.cos(a),Math.atan(wind/(velocity||.001))+spin*Math.sin(2*a));
-       o.updateMatrix();m.setMatrixAt(j,o.matrix);
-     }
-     m.instanceMatrix.needsUpdate=true;
+     geo.instanceCount=nice&&!lightFrame?count:Math.ceil(count*.53);
+     const h=player();m.position.set(h?.p.x||0,h?.floor||0,h?.p.z||0);clock.value=t;
    });
  }
  if(i===2)scatter(105,0xe1ffff,.44,.016,.32,.018,.4,5.4,.04);
@@ -141,7 +159,7 @@ function makeAtlas(){
      for(const s of detail.surfaces)s.bounds.applyMatrix4(town.matrix);
      for(const f of detail.fixtures){f.x*=town.scale.x;f.z=f.z*town.scale.z+town.position.z}
      const roofs=buildSceneryKit(i,root);
-     sceneSkyline(roofs,i,decks(i));districtEdge(roofs,i);localProps(roofs,i);roofs.bake();
+     sceneSkyline(roofs,i,decks(i));districtEdge(roofs,i);localProps(roofs,i);districtHorizon(roofs,i);roofs.bake();
      const oldTick=tick;
      tick=(t,dt,on)=>{oldTick(t,dt,on);roofs.tick(t,dt,on)};
      const effects=makeAtmosphere(root,glow,detail,road);

@@ -89,16 +89,16 @@ function paintHelp(){
      line('按键布局','在触控设置中拖动按键、调整大小与不透明度');
    return;
  }
- const help=keys?line('W A S D','跟随视角移动，松开停止')+line('方向键 / 右键拖动','环顾，开战后也可直接移动鼠标')+line('I / 左键','按住射击'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
+ const help=keys?line('W A S D','跟随视角移动，松开停止')+line('移动鼠标','人物和视角一起转向，按住 Alt 操作界面')+line('右键','选中准星下的敌人，对空处按右键取消')+line('左键 / I','按住连续攻击，移动鼠标跟枪'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
  byId('help').innerHTML=helpPage==='kit'?
-  '<h2>'+kitNames[role][0]+'　'+(pressCast?'按下施法':'按住预瞄，松开施法，右键取消')+'</h2>'+
+  '<h2>'+kitNames[role][0]+'　'+(pressCast?'按下施法':keys?'按住预瞄，松开施法，B 取消':'按住预瞄，松开施法，右键取消')+'</h2>'+
   descriptions[role].map((d,i)=>line(skillKey(i)+'　'+kitNames[role][i+1],d)).join('')+
   line('协同集火','亲手命中后，敌人血条两端亮起青光，队友对它的伤害提高 25%。母机本体除外')+
   line('U + 技能键','消耗金币升级，也可以点击技能上的加号')+
   line('G / X','请求冷冻弹 / 启动'+chapter().tool)+
   line('C / 鼠标中键','受击前 0.24 秒内翻滚，伤害提高 50%，持续 2.5 秒')+
   line('空中',role>=2?'攻击触发落地重击，冷却 2.4 秒':'可以施法，光束蓄力时方向锁定'):
-  help+line('1 2 3 / F','切换队员 / 对准可见敌人')+line('V / Z','切换视角 / 越肩时调整人物位置')+
+  help+line('1 2 3 / F',keys?'切换队员 / 优先对准选中目标':'切换队员 / 对准可见敌人')+line('V / Z','切换视角 / 越肩时调整人物位置')+
   line('空格 / J / C','跳跃或翻窗 / 跳到推荐屋顶 / 翻滚')+line('L / K','上楼 / 下楼或出门，移动可中断')+
   line('Tab / N / M','按住俯瞰 / 精简界面 / 静音')+line('O / B','战前选关与部署 / 归位或退出练习')+
   line('T / H / Y','冰光练习 / 闪避练习 / 楼内包抄')+line('Enter / Esc','开始战斗 / 暂停或返回');
@@ -177,6 +177,6 @@ function syncUI(){
  if(shownTip&&(!shownTip.isConnected||primed||topView||document.pointerLockElement))hideFieldTip();
  const hint=byId('shortHelp');
  hint.hidden=bird||training||playing||topView||quietMode||menuOpen||g.t>welcomeEnd||!!primed||!!byId('hint').textContent;
- if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'WASD 移动　·　方向键或右键拖动转向':'右键点地移动　·　方向键移动');
+ if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'移动鼠标转向　·　右键选敌　·　左键攻击':'右键点地移动　·　方向键移动');
  if(bird)setText(byId('mapHelp'),phoneMode?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
 }

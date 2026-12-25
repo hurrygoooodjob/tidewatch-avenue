@@ -33,6 +33,7 @@ uniform mat4 uInvVP; uniform vec3 uEyePosition; uniform vec3 uCamDir; uniform ve
 uniform vec3 uLightPos[${R.NL}]; uniform vec3 uLightCol[${R.NL}];
 uniform vec3 uMistAmb; uniform vec4 uMist;
 uniform vec3 uAO;
+uniform float uLean;
 uniform vec2 uDither; uniform vec2 uWind;
 ${GLSL_BAYER}
 vec3 wpos(vec2 uv, float d){ vec4 p = uInvVP * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
@@ -50,13 +51,14 @@ void main(){
     vec3 N = normalize(cross(ddx, ddy)); if (dot(N, uCamDir) > 0.0) N = -N;
     float occ = 0.0, ang = bayer4(gl_FragCoord.xy + uDither) * 6.2831853;
     for (int i = 0; i < 10; i++) {
-      float fi = (float(i) + 0.5) / 10.0, a = ang + float(i) * 2.39996;
+      if(float(i)>=10.-uLean*5.)break;
+      float fi = (float(i) + 0.5) / (10.-uLean*5.), a = ang + float(i) * 2.39996;
       vec2 suv = vUv + vec2(cos(a), sin(a)) * uAO.y * sqrt(fi) * uPx;
       vec3 V = wpos(suv, texture2D(tDepth, suv).x) - P;
       float vv = dot(V, V);
       occ += max(0.0, dot(V, N) - 0.035) / (vv + 0.03) * step(vv, uAO.z);
     }
-    float ao = clamp(1.0 - occ * uAO.x * 0.1, 0.0, 1.0);
+    float ao = clamp(1.0 - occ * uAO.x * (0.1+0.1*uLean), 0.0, 1.0);
     col *= ao;
     float n = vn(P.xz * 0.16 + uWind) * 0.65 + vn(P.xz * 0.47 - uWind * 1.7) * 0.35;
     float tau = min(uMist.z * exp(-(max(P.y, -1.0) - uMist.x) / uMist.y), 1.25) * smoothstep(0.34, 0.86, n) * smoothstep(-2.4, -1.1, P.y);
@@ -85,14 +87,14 @@ void main(){
 }`, {
     tColor: { value: null }, tDepth: { value: null }, uEyePosition:{value:new THREE.Vector3()},uInvVP: { value: new THREE.Matrix4() }, uCamDir: { value: new THREE.Vector3() }, uPx: { value: new THREE.Vector2() }, uTime: SH.uTime,
     uLightPos: { value: R.lightPos }, uLightCol: { value: R.lightCol }, uMistAmb: { value: new THREE.Vector3(0.05, 0.08, 0.14) }, uMist: { value: new THREE.Vector4(-0.3, 0.42, 0.75, 0.1) },
-    uAO: { value: new THREE.Vector3(1.0, 18, 0.7) }, uDither: { value: R.ditherOfs }, uWind: { value: new THREE.Vector2() },
+    uLean:{value:0},uAO: { value: new THREE.Vector3(1.0, 18, 0.7) }, uDither: { value: R.ditherOfs }, uWind: { value: new THREE.Vector2() },
   });
 
   M.dof = fsMat(`
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uPx;
-uniform vec4 uDof; uniform vec4 uNear; uniform vec3 uLens;
+uniform vec4 uDof; uniform vec4 uNear; uniform vec3 uLens; uniform float uLean;
 uniform vec2 uDither;
 ${GLSL_BAYER}
 float cocAt(float d){
@@ -131,10 +133,10 @@ void main(){
     if (sd > dc) sc = clamp(sc, 0.0, cc * 2.0);
     float m = smoothstep(rad - 0.5, rad + 0.5, sc);
     col += mix(col / tot, texture2D(tColor, tc).rgb, m); tot += 1.0;
-    rad += 1.35 / rad; if (rad > uDof.w) break;
+    rad += (1.35+1.1*uLean) / rad; if (rad > uDof.w) break;
   }
   gl_FragColor = vec4(col / tot, 1.0);
-}`, { tColor: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uDof: { value: new THREE.Vector4(0.3, 0.02, 0.06, 9) }, uLens:{value:new THREE.Vector3()},uNear: { value: new THREE.Vector4(0.05, 0.04, 0.5, 0.25) }, uDither: { value: R.ditherOfs } });
+}`, { tColor: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uLean:{value:0}, uDof: { value: new THREE.Vector4(0.3, 0.02, 0.06, 9) }, uLens:{value:new THREE.Vector3()},uNear: { value: new THREE.Vector4(0.05, 0.04, 0.5, 0.25) }, uDither: { value: R.ditherOfs } });
 
   M.bright = fsMat(`
 precision highp float; varying vec2 vUv; uniform sampler2D tColor; uniform vec2 uPx; uniform vec2 uThr;
@@ -249,6 +251,10 @@ function paint(cam,t,top,eye,nice,depth){
   u.tColor.value = T.scene.texture; u.tDepth.value = T.scene.depthTexture;
   _ivp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert(); u.uInvVP.value.copy(_ivp);
   cam.getWorldDirection(u.uCamDir.value); u.uEyePosition.value.copy(cam.position);
+  // Preserve focus, fog and output size. Scale sample count only after
+  // sustained pressure, without reallocating the render targets mid-fight.
+  const lean=lightFrame||!nice;
+  u.uLean.value=M.dof.uniforms.uLean.value=lean?1:0;
   u.uAO.value.set(top?1.1:.94,top?14.:11.,.77);
   u.uWind.value.set(SH.uTime.value * 0.05, SH.uTime.value * 0.021);
   fsPass(M.atmo, T.atmo);
@@ -264,8 +270,10 @@ function paint(cam,t,top,eye,nice,depth){
   u.tColor.value = T.bA2.texture; u.uDir.value.set(0, 1 / T.bA.height); fsPass(M.blur, T.bA);
   u.tColor.value = T.bA.texture; u.uDir.value.set(1 / T.bB.width, 0); fsPass(M.blur, T.bB2);
   u.tColor.value = T.bB2.texture; u.uDir.value.set(0, 1 / T.bB.height); fsPass(M.blur, T.bB);
-  u.tColor.value = T.bB.texture; u.uDir.value.set(1.6 / T.bB.width, 0); fsPass(M.blur, T.bB2);
-  u.tColor.value = T.bB2.texture; u.uDir.value.set(0, 1.6 / T.bB.height); fsPass(M.blur, T.bB);
+  if(!lean){
+    u.tColor.value = T.bB.texture; u.uDir.value.set(1.6 / T.bB.width, 0); fsPass(M.blur, T.bB2);
+    u.tColor.value = T.bB2.texture; u.uDir.value.set(0, 1.6 / T.bB.height); fsPass(M.blur, T.bB);
+  }
   u = M.comp.uniforms; u.tColor.value = T.dof.texture; u.tBloomA.value = T.bA.texture; u.tBloomB.value = T.bB.texture;
   u.uGrade.value.x = R.exposure; u.uGrade.value.w = R.fade; u.uRes.value.set(R.iw, R.ih);
   fsPass(M.comp, T.final);

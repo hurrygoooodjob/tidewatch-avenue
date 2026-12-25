@@ -134,6 +134,11 @@ function makeMagic(scene,glow){
       else f.animate(f.time/f.life,f.time);
     }
   }
+  // A relay shot can pass straight through the player camera. Fade its
+  // head and the full swept tail near the camera, without changing damage.
+  function protectView(camera){
+    for(const f of alive)if(f.root.fadeNear)f.root.fadeNear(camera.position);
+  }
   function clear(){for(const f of alive)destroy(f);}
   function dispose(){
     clear();
@@ -161,11 +166,26 @@ function makeMagic(scene,glow){
       const tail=part(head,'tail',a,.54),wake=part(head,'tail',b,.26);
       tail.rotation.y=wake.rotation.y=pi;
       const orbit=heavy?part(head,'star',a,.91,ice?6:4):null;
+      let brightness=0;
+      if(kind==='tower'){
+        const local=new V(),inverse=root.quaternion.clone().invert();
+        root.fadeNear=eye=>{
+          local.copy(eye).sub(root.position).applyQuaternion(inverse);
+          const z=head.position.z;
+          local.z-=Math.min(z,Math.max(z-tail.scale.z,local.z));
+          const alpha=clamp((local.length()-.44)/.64);
+          head.visible=alpha>0;
+          core.material.opacity=.94*alpha;
+          mist.material.opacity=brightness*alpha;
+          tail.material.opacity=.54*alpha;
+          wake.material.opacity=.26*alpha;
+        };
+      }
       return (f,t)=>{
         head.position.z=f*L;
         if(tint)head.position.y=.68*sin(f*pi);
         core.rotation.z=t*7;
-        mist.material.opacity=(lowFlash?.28:.64)+.09*sin(27*t);
+        mist.material.opacity=brightness=(lowFlash?.28:.64)+.09*sin(27*t);
         const dist=Math.min(f*L,heavy?1.85:1.12);
         tail.scale.set(r*.8,r*.8,dist);
         wake.scale.set(r*1.7,r*1.7,dist*.95);
@@ -353,5 +373,5 @@ function makeMagic(scene,glow){
       };
     });
   }
-  return {update,bolt,line,burst,field,charge,clear,dispose};
+  return {update,protectView,bolt,line,burst,field,charge,clear,dispose};
 }

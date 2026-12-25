@@ -46,7 +46,7 @@ function installTideFeedback(){
  let activeRange=null;
  window.addEventListener('pointerdown',e=>{
    activeRange=e.target.type==='range'?e.target:null;
-   if(e.button===2&&primed){cue('uiClose',.83);return}
+   if(e.button===2&&primed&&!mousePilot()){cue('uiClose',.83);return}
    if(e.target===canvas){
      if(menuOpen){cue('uiClose');return}
      if(paused||topView||g.ending)return;
@@ -60,7 +60,7 @@ function installTideFeedback(){
    if(btn&&(btn.parentNode===byId('skills')||pointerButtons.has(btn.id)))button(btn,e);
  },true);
  window.addEventListener('mousedown',e=>{
-   if(e.button===2&&primed)cue('uiClose',.83);
+   if(e.button===2&&primed&&!mousePilot())cue('uiClose',.83);
  },true);
  // An atlas press becomes a rotation after five pixels. The game already
  // plays a switch sound on a stationary roof selection at pointerup.
@@ -106,7 +106,7 @@ function installTideFeedback(){
    if(c==='Enter'){if(!g.running)press('begin');return}
    if(c==='KeyF'){cue('uiHold',.68);return}
    if(/^Digit[123]$/.test(c)){cue(team[+c[5]-1].dead?'uiNo':'uiMap');return}
-   if(c==='KeyB'){if(!g.running)press(onDrill()?'leavePractice':'reform');return}
+   if(c==='KeyB'){if(primed&&mousePilot())cue('uiClose',.83);else if(!g.running)press(onDrill()?'leavePractice':'reform');return}
    if(g.running&&['KeyT','KeyH','KeyY','KeyO','BracketLeft','BracketRight'].includes(c))return;
    if(!g.running&&(c==='KeyX'||c==='KeyG'))return;
    if(shortcuts[c])press(shortcuts[c]);
