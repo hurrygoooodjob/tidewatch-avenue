@@ -1,0 +1,25 @@
+:root {
+  --cw-bg: rgba(9,11,17,.86); --cw-bg2:rgba(24,27,38,.94); --cw-bd:#5d4c35;
+  --cw-amber:#e8b04a; --cw-ember:#ff8a3c; --cw-tx:#efe4cd; --cw-dim:#a79e8a;
+  --cw-red:#e5553c; --cw-ok:#9fd08a; --cw-cold:#8fc7ff; --cw-dark:#0b0d14;
+  --cw-font:CinderHUD,FusionHUD,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+* {box-sizing:border-box}
+html,body {width:100%;height:100%;margin:0;background:var(--cw-dark);color:var(--cw-tx);font:16px/1.4 var(--cw-font);font-synthesis:none}
+#gl,#duo-effects {position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#gl {z-index:0} #duo-effects {z-index:1;pointer-events:none} #hud,#safe {display:none}
+.duo-in-battle #gl {cursor:crosshair}
+#duo-ui {position:fixed;inset:0;z-index:20;pointer-events:none;user-select:none}
+[hidden] {display:none!important}
+h1,h2,p {margin:0} kbd,button {font:inherit} b,strong,h1,h2 {font-weight:normal}
+button {appearance:none;border:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled {cursor:default}
+button:focus-visible {outline:2px solid #ffe2a0;outline-offset:3px}
+/* Keep borders out of the tinted fill so their alpha is independent. */
+.cw-plate,.cw-button {
+  --notch:2px;
+  border:var(--notch) solid var(--plate-edge,var(--cw-bd));
+  border-radius:var(--radius);
+  background:var(--plate-fill,var(--cw-bg)) padding-box;
+  box-shadow:var(--lift);
+}

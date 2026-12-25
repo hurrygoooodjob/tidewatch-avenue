@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 1 30 17 17 33 4 17Z' fill='%2383f7cc' stroke='%23234238'/%3E%3C/svg%3E"><title>潮汐大道 · 潮线告急</title><style>STYLE_HERE</style></head>
+<body>
+<canvas id="gl"></canvas><div id="shade"></div><canvas id="markers"></canvas>
+<div id="hudLayer">
+  <button id="brand" title="战场与练习 (O)" aria-controls="planner" aria-expanded="false" aria-keyshortcuts="O"><svg viewBox="0 0 28 22" width="35" shape-rendering="crispEdges"><path fill="#ff9572" d="M4 12V8h2V5h3V3h3V1h5v2h4v2h2v3h2v4Z"/><path fill="#ffdc85" d="M4 9h21v2H4zM9 5h11v2H9Z"/><path fill="#74e0e1" d="M1 13h15v2H1zm17 0h9v2h-9zM5 17h18v2H5zm5 4h8v1h-8z"/></svg><span id="scenery">潮汐大道</span><span id="forecast"></span><em><span data-fn="choose">选关</span><span data-fn="more">练习</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M6 9L12 15L18 9"/></svg></em></button>
+  <aside id="elevation">
+    <div id="levelText"><b id="altitude"></b><span id="highHint"></span></div>
+    <div id="floors"><button class="cw-button" id="upstairs">L 上楼</button><button class="cw-button" id="downstairs">K 下楼</button></div>
+    <div id="doorActions"><button class="cw-button" id="lure">Y 包抄练习</button><button class="cw-button" id="vault" hidden>空格 ↗ 翻窗</button></div>
+  <button class="cw-button" id="linkJump"><kbd>J</kbd> <span id="nextRoof"></span></button></aside>
+  <section id="planner" aria-label="战场与练习">
+   <div class="menuHeading">选择战场<button id="dismiss" aria-label="收起菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
+  <nav id="sorties" aria-label="自由选择战场" class="row"></nav>
+
+   <div id="deploy"><span>出发点</span>
+    <div id="perches" role="group" aria-label="开战位置">
+      <button class="cw-button" id="perch-1">鸟瞰</button>
+      <button class="cw-button" id="perch0">街面</button>
+      <button class="cw-button" id="perch1">推荐屋顶</button>
+    </div>
+    <div id="visit"><button class="cw-button" id="doorView">门前</button><button class="cw-button" id="hallView">室内</button><button class="cw-button" id="windowView">二楼窗边</button></div>
+   </div>
+   <div id="extras">
+    <div id="brief"></div>
+    <div class="auxRow"><button id="reform" class="cw-button">归位 <kbd>B</kbd></button> <button id="practice" class="cw-button"><span id="again">冰光练习</span> <kbd>T</kbd></button><button class="cw-button" id="practiceDodge"><span id="drillDodge">闪避练习</span> <kbd>H</kbd></button><button class="cw-button" id="showKeys" aria-label="键位设置"><kbd id="currentInput">WASD</kbd>键位</button></div>
+   </div>
+  </section>
+  <div id="practiceTools" hidden><button id="leavePractice">退出练习 <kbd>B</kbd></button><button id="againPractice">再试一次</button></div>
+  <div id="fieldTip" role="tooltip" hidden></div>
+  <div id="shortHelp" hidden></div>
+  <header id="status" class="cw-plate row"><span id="lifeIcon"></span><b id="life">12</b><em></em><span id="goldIcon"></span><b id="gold">0</b></header>
+  <section id="top" class="cw-plate"><div class="row"><span id="place">潮汐大道</span><em></em><span id="wave">第 1 / 8 波</span></div><div id="track"></div><div id="missionBar"><i></i></div></section>
+  <div id="tools" class="row">  <section id="framing" class="cw-plate" role="group" aria-label="第三人称人物位置" hidden>
+   <span><kbd>Z</kbd> 人物</span>
+   <button aria-label="人物靠左" title="人物靠左 · 右肩镜头" data-side="-1">左</button>
+   <button aria-label="人物居中" title="人物居中 · 正后方" data-side="0">中</button>
+   <button aria-label="人物靠右" title="人物靠右 · 左肩镜头" data-side="1">右</button>
+  </section>
+<button id="speaker" class="cw-button" aria-label="音效开关" title="音效开关 (M)"><svg viewBox="0 0 24 22" width="21"><path fill="currentColor" d="M1 8h4l7-6v18l-7-6H1z"/><g stroke="currentColor" fill="none" stroke-width="2.2"><path d="M15 6q5 5 0 10m3-14q9 9 0 18"/><path d="m15 7 8 8m0-8-8 8"/></g></svg></button><button class="cw-button" id="quiet" aria-pressed="false" aria-keyshortcuts="N" title="精简界面 (N)" aria-label="精简界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 10V4H8M16 4H22V10M22 14V20H16M8 20H2V14M9 12H15M12 9V15"/></svg></button><button id="cam" class="cw-button" title="切换视角 (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6H14V18H3ZM14 10L21 6V18L14 14"/></svg><kbd>V</kbd><span id="mode">第三人称</span></button><button id="pause" class="cw-button" aria-label="暂停与操作说明" title="暂停与操作说明 (Esc)">Ⅱ</button></div>
+  <div id="orders" hidden></div><div id="frostcue" hidden><b id="frostLabel"></b></div><div id="rangeNote" hidden>超出攻击距离</div>
+  <div id="field" hidden><button id="mark" class="cw-button"><kbd>G</kbd> 请求冻结</button><button id="grid" class="cw-button"><kbd>X</kbd> <span id="gridLabel">路口电网</span></button></div>
+  <div id="call" hidden></div>
+  <div id="reticle"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="hit"></div><div id="load" hidden><div id="hold"></div></div>
+  <div id="hint"></div>
+  <div id="sight" hidden><div><b id="castTitle"></b><span id="castInfo"></span></div><small id="castKeys"></small></div>
+  <div id="dangerGauge" hidden><b id="dangerText"></b><div><i id="perfectBand"></i><em id="dangerClock"></em></div></div>
+  <div id="reward" hidden></div>
+  <div id="party"></div>
+  <div id="action"><div id="intro"><button id="begin" class="cw-button"><span id="startTitle">开始战斗</span> <kbd>↵</kbd></button><div id="tip"><span id="strain"></span><span id="mapHelp"></span></div></div>
+  <div id="hotrow" class="row"><div id="skills" class="row"></div>
+   <button class="cw-button" id="dodgeButton" aria-label="C 翻滚" title="C 或鼠标中键，按移动方向翻滚">
+    <svg viewBox="0 0 48 42" fill="none" stroke="currentColor" stroke-width="2"><path fill="#49e6ba32" d="M25 3L45 21L25 39L5 21Z" stroke="#52887e"/>
+     <path d="M12 35L28 20L13 6L24 9L39 21L24 32Z" fill="#7af4ce"/><path d="M10 14L18 21L10 28M2 17L7 21L2 25" stroke-width="2.8"/></svg>
+    <kbd>C</kbd><span id="rollTime"></span><span class="spell">翻滚</span>
+   </button></div></div>
+  <div id="mobile"><button class="cw-button" id="step" aria-label="移动摇杆"><span>移动</span></button><button class="cw-button" id="jumpButton">跳跃</button><button class="cw-button" id="survey">全局</button></div>
+</div>
+<div id="veil" role="dialog" aria-modal="true" aria-labelledby="title" hidden><div class="cw-plate" id="sheet">
+ <div id="summary"></div><h1 id="title">守塔暂停</h1><div id="normalPause"><div id="helpTabs" class="row"><button data-page="moves">操作</button><button data-page="kit">角色技能</button><button data-page="prefs">画面与声音</button></div><div id="help"></div>
+ <div class="row" id="tweak"><label for="sens">转向灵敏度</label><input type="range" min="25" max="175" value="85" id="sens"><button id="quality" class="cw-button">精细画质</button></div>
+ </div>
+ <div id="mix" class="row"><label for="volume">音效</label><input id="volume" type="range" min="0" max="100" step="1"><label><input id="soft" type="checkbox"> 减少闪光</label></div>
+ <div id="report" hidden></div>
+ <section id="keyConfig" hidden>
+  <div class="row" id="presets"><button id="mode-action" class="cw-button">WASD 移动</button><button id="mode-classic" class="cw-button">经典点地</button></div>
+  <p id="styleInfo"></p>
+  <div id="mappings"></div>
+  <p id="keyStatus" aria-live="polite"></p>
+  <div id="fixedKeys"><span id="lookKeys"><kbd>方向键</kbd> 转向</span><span><kbd id="moveKeys">WASD</kbd> 移动</span><span><kbd id="fireKeys">I / 左键</kbd> 攻击</span><span><kbd>1 / 2 / 3</kbd> 换人</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Tab</kbd> 俯瞰</span><span><kbd>V / Z</kbd> 视角</span><span><kbd>F</kbd> 对敌</span><span><kbd>U + 技能</kbd> 升级</span><span><kbd>N</kbd> 精简界面</span><span><kbd>O</kbd> 战前菜单</span></div>
+  <label id="styleToggle"><input type="checkbox" id="instant"> 按下立即施法，关闭按住预瞄</label>
+  <button class="cw-button" id="restoreKeys">恢复此方案默认键位</button>
+ </section>
+ <div class="row" id="options"><button class="cw-button" id="other">返回选关</button><button class="cw-button" id="nextWave" hidden>下一波</button><button id="returnMenu" class="cw-button" hidden>操作说明</button><button id="editKeys" class="cw-button">键位设置</button><button class="cw-button" id="resume">继续守塔</button><button class="cw-button" id="reset">重新开始</button></div>
+</div></div>
+<div id="error" hidden></div>
+<script>window.addEventListener("error",e=>{let d=document.getElementById("error");d.hidden=false;d.textContent='画面载入出错，请使用支持 WebGL 2 的新版浏览器。 '+e.message})</script>
+<script>GAME_HERE</script></body></html>

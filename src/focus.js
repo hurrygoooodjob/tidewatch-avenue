@@ -1,0 +1,161 @@
+// UI state is independent from the camera and the physics simulation.
+// Buttons keep their original handlers in every layout, including touch.
+let menuOpen=false,quietMode=false,helpPage='moves',shownTip=null;
+let lastScreen='',welcomeEnd=0;
+const touchScreen=matchMedia('(pointer:coarse)');
+const onDrill=()=>!!(drill||dodgePractice);
+function setMenu(open){
+ menuOpen=!!open&&!g.running&&!paused&&!topView&&!onDrill();
+ if(menuOpen){clearInputs();if(quietMode)setQuiet(false)}
+ document.body.classList.toggle('menuOpen',menuOpen);
+ byId('brand').setAttribute('aria-expanded',String(menuOpen));
+ if(menuOpen)byId('planner').scrollTop=0;
+ hideFieldTip();
+}
+function setQuiet(on){
+ if(on&&menuOpen)setMenu(false);
+ quietMode=on;
+ document.body.classList.toggle('quiet',on);
+ byId('quiet').setAttribute('aria-pressed',String(on));
+ const msg=on?'显示界面':'精简界面';
+ byId('quiet').title=msg+' (N)';
+ byId('quiet').setAttribute('aria-label',msg);
+ hideFieldTip();
+}
+// Match the DOM plates on the independent marker canvas.
+const solidPlates=matchMedia('(prefers-reduced-transparency:reduce)');
+function mapPlate(x,y,w,h){
+ ctx.save();
+ const fill=ctx.createLinearGradient(x,y,x+w,y+h);
+ fill.addColorStop(0,'#1a344ab0');fill.addColorStop(1,'#061425a4');
+ ctx.fillStyle=solidPlates.matches?'#0b1627f7':fill;
+ ctx.shadowColor='#03091c60';ctx.shadowBlur=9;ctx.shadowOffsetY=4;
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(x+.5,y+.5,w-1,h-1,5);
+ else ctx.rect(x+.5,y+.5,w-1,h-1);
+ ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='#ffeac369';ctx.lineWidth=1;ctx.stroke();
+ ctx.restore();
+}
+function radarBox(indoor){
+ if(topView||inAtlas()||paused||quietMode||menuOpen||onDrill()||g.ending||height<334)return null;
+ // A single corner is shared by the outdoor radar and the floor plan.
+ const h=player();
+ if(indoor!==!!(!h.jump&&roomAt(h.p)))return null;
+ const small=width<720||height<545;
+ const s=small?Math.min(90,Math.max(72,Math.round(width*.21))):Math.min(120,Math.round(width*.118));
+ const margin=small?10:Math.max(14,Math.min(23,width*.016));
+ const lower=!eye&&width<=700&&height>480;
+ return {s,x:width-s-margin,y:lower?92:small?54:margin+46};
+}
+function hideFieldTip(){
+ byId('fieldTip').hidden=true;shownTip=null;
+}
+function describeSkill(el){
+ const j=[...byId('skills').children].indexOf(el);
+ if(j<0)return;
+ const h=player(),level=h.ranks[j]+1;
+ const fee=level>=4?'已满级':'U + '+skillKey(j)+' 升级 · '+level*6+' 金币';
+ const msg=byId('fieldTip');
+ msg.innerHTML='<b>'+kitNames[h.job][j+1]+'　'+level+' 级</b><span>'+descriptions[h.job][j]+'</span><small>'+fee+'</small>';
+ shownTip=el;msg.hidden=false;
+}
+function paintHelp(){
+ const role=player().job,keys=walking();
+ for(const b of byId('helpTabs').children)b.setAttribute('aria-pressed',String(b.dataset.page===helpPage));
+ const prefs=helpPage==='prefs';
+ byId('tweak').hidden=!prefs;
+ byId('mix').hidden=!prefs||configOpen||!!g.end;
+ byId('help').hidden=prefs;
+ if(prefs)return;
+ const line=(key,title)=>'<p><b>'+key+'</b><span>'+title+'</span></p>';
+ const mobileHelp=line('左侧摇杆','按住前进，拖动控制行走方向')+line('滑动画面','环顾四周，轻点射击，按住连射')+line('按住技能','拖动瞄准，松手施放，点加号升级');
+ const help=touchScreen.matches?mobileHelp:keys?line('W A S D','跟随视角移动，松开停止')+line('方向键 / 右键拖动','环顾，开战后也可直接移动鼠标')+line('I / 左键','按住射击'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
+ byId('help').innerHTML=helpPage==='kit'?
+  '<h2>'+kitNames[role][0]+'　'+(pressCast?'按下施法':'按住预瞄，松开施法，右键取消')+'</h2>'+
+  descriptions[role].map((d,i)=>line(skillKey(i)+'　'+kitNames[role][i+1],d)).join('')+
+  line('协同集火','亲手命中后，敌人血条两端亮起青光，队友对它的伤害提高 25%。母机本体除外')+
+  line('U + 技能键','消耗金币升级，也可以点击技能上的加号')+
+  line('G / X','请求冷冻弹 / 启动'+chapter().tool)+
+  line('C / 鼠标中键','受击前 0.24 秒内翻滚，伤害提高 50%，持续 2.5 秒')+
+  line('空中',role>=2?'攻击触发落地重击，冷却 2.4 秒':'可以施法，光束蓄力时方向锁定'):
+  help+line('1 2 3 / F','切换队员 / 对准可见敌人')+line('V / Z','切换视角 / 越肩时调整人物位置')+
+  line('空格 / J / C','跳跃或翻窗 / 跳到推荐屋顶 / 翻滚')+line('L / K','上楼 / 下楼或出门，移动可中断')+
+  line('Tab / N / M','按住俯瞰 / 精简界面 / 静音')+line('O / B','战前选关与部署 / 归位或退出练习')+
+  line('T / H / Y','冰光练习 / 闪避练习 / 楼内包抄')+line('Enter / Esc','开始战斗 / 暂停或返回');
+}
+function initUI(){
+ const bind=(id,fn)=>byId(id).addEventListener('click',fn);
+ bind('brand',()=>setMenu(!menuOpen));
+ bind('dismiss',()=>setMenu(false));
+ bind('quiet',()=>setQuiet(!quietMode));
+ bind('leavePractice',()=>exitPractice());
+ bind('againPractice',()=>retryPractice());
+ bind('helpTabs',e=>{
+   const page=e.target.closest('button')?.dataset.page;
+   if(page){helpPage=page;paintHelp()}
+ });
+ bind('planner',e=>{if(e.target.closest('button'))setMenu(false)});
+ document.addEventListener('pointerdown',e=>{
+   if(!menuOpen||e.target.closest('#brand,#planner'))return;
+   setMenu(false);
+   if(e.target===canvas){e.preventDefault();e.stopPropagation()}
+ },true);
+ document.addEventListener('keydown',e=>{
+   if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey)return;
+   if(paused){
+     if(e.code==='Tab'){
+       const items=[...byId('sheet').querySelectorAll('button,input')].filter(el=>!el.disabled&&el.getClientRects().length);
+       if(!items.length)return;
+       const i=items.indexOf(document.activeElement);
+       if(i<0||(!e.shiftKey&&i===items.length-1)||(e.shiftKey&&i===0)){
+         e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus()
+       }
+     }
+     return;
+   }
+   if(menuOpen&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();setMenu(false);return}
+   if(e.code==='KeyN'||e.code==='KeyO'){
+     e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+     if(e.code==='KeyN')setQuiet(!quietMode);
+     else if(!g.running&&!onDrill())setMenu(!menuOpen);
+     return;
+   }
+   if(menuOpen&&!e.repeat)setMenu(false);
+   if(!inAtlas()&&['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','KeyI','KeyL'].includes(e.code))welcomeEnd=0;
+   hideFieldTip();
+ },true);
+ byId('skills').addEventListener('pointerover',e=>{
+   const el=e.target.closest('button');
+   if(el&&e.pointerType==='mouse'&&!document.pointerLockElement&&!primed)describeSkill(el);
+ });
+ for(const ev of ['pointerout','pointerdown'])byId('skills').addEventListener(ev,hideFieldTip);
+ window.addEventListener('blur',()=>{setMenu(false);hideFieldTip()});
+}
+function syncUI(){
+ const bird=inAtlas(),training=onDrill(),playing=g.running;
+ const screen=episode+'-'+(playing?'battle':training?'practice':bird?'map':'walk');
+ if(screen!==lastScreen){
+   setMenu(false);lastScreen=screen;
+   welcomeEnd=g.t+4.2;
+   helpPage='moves';
+   setText(byId('brief'),'强度 '+episode+'/8　·　'+chapter().name+'　·　'+chapter().tool);
+   byId('begin').title='第 '+episode+' 波　'+chapter().tip;
+   const gauge=byId('strain');
+   gauge.style.setProperty('--risk',episode<=2?'#84ffe5':episode<=5?'#ffdb86':'#ff9879');
+   gauge.setAttribute('aria-label','强度 '+episode+'/8');
+   gauge.innerHTML='<b>强度</b>'+Array.from({length:8},(_,i)=>'<i style="height:'+(6+i)+'px" class="'+(i<episode?'lit':'')+'"></i>').join('');
+ }
+ const body=document.body.classList;
+ body.toggle('practising',training);
+ body.toggle('compactGround',!bird&&byId('floors').hidden&&byId('altitude').textContent==='地面');
+ body.toggle('inAction',!!(primed||player().charge||mouseDown||held.KeyI));
+ byId('practiceTools').hidden=!training||playing||topView;
+ byId('againPractice').hidden=!!drill&&!drill.result;
+ byId('planner').hidden=playing||topView||training;
+ if(menuOpen&&(playing||training||topView))setMenu(false);
+ if(shownTip&&(!shownTip.isConnected||primed||topView||document.pointerLockElement))hideFieldTip();
+ const hint=byId('shortHelp');
+ hint.hidden=bird||training||playing||topView||quietMode||menuOpen||g.t>welcomeEnd||!!primed||!!byId('hint').textContent;
+ if(!hint.hidden)setText(hint,touchScreen.matches?'拖动摇杆移动　·　滑动画面转向':walking()?'WASD 移动　·　方向键或右键拖动转向':'右键点地移动　·　方向键移动');
+ if(bird)setText(byId('mapHelp'),touchScreen.matches?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
+}

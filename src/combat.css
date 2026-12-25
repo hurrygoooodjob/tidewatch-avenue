@@ -1,0 +1,24 @@
+#dodgeButton.tired svg{opacity:.24}
+#skills button.aiming{translate:0 -5px}
+#reticle.tracking{color:#9afff2;scale:1.16}
+#sight,#dangerGauge,#reward{position:absolute;left:50%;transform:translateX(-50%);font-size:16px;text-align:center;line-height:1.45;color:var(--cool);padding:6px 33px;background:linear-gradient(90deg,transparent,#081627b3 14%,#081627b3 86%,transparent);pointer-events:none;white-space:nowrap}
+#sight{bottom:calc(112px + var(--inset))}
+#sight b{color:#fff2d6;margin-right:12px}
+#sight small{color:#fff3cb;font-size:13px}
+#sight.unready{color:#ff9278}
+#dangerGauge,#reward{bottom:calc(50% + 49px);font-size:16px;padding:3px 32px}
+#dangerGauge{color:#ffbc96;--cue:#ff7854}
+#dangerGauge>div{position:relative;height:6px;width:170px;background:#47353b;margin:3px auto}
+#dangerGauge.now{color:#ffdf7c;--cue:#ffe270}
+#dangerGauge.safe{color:#88ffde;--cue:#8bffff}
+#dangerClock,#perfectBand{position:absolute;display:block;top:0;bottom:0;left:0}
+#perfectBand{z-index:1;box-sizing:border-box;border-right:2px solid #ffe799;background:#ffdc632f}
+#dangerGauge.now #perfectBand{background:#f9c33866}
+#dangerGauge.safe #perfectBand{display:none}
+#dangerClock{width:100%;background:var(--cue);transform-origin:left}
+#dangerGauge.now>div{box-shadow:0 0 8px #ffce7390}
+#reward{color:var(--gold)}
+#reward.charged{color:#a6ffdf;text-shadow:0 0 10px #36f6bd}
+body:has(#sight:not([hidden])) #hint{display:none}
+#styleToggle{display:flex;gap:5px;align-items:center;justify-content:center;color:#a2ffe8;margin-bottom:14px;font-size:15px}
+#styleToggle input{height:16px;width:16px}

@@ -1,0 +1,29 @@
+#showKeys kbd{margin-right:8px}
+#sheet{width:min(94vw,565px);scrollbar-color:#bf9c68 #152033}
+#help hr{border:0;border-top:1px solid #94744d8a;margin:13px 0}
+#help p{line-height:1.7}
+#keyConfig{padding:6px 0 14px}
+#keyConfig button:focus-visible,#options button:focus-visible,#showKeys:focus-visible,#tweak button:focus-visible{outline:2px solid #fff3ba;outline-offset:2px}
+#presets button{flex:1;padding:8px}
+#presets button[aria-pressed=true],#mappings .listening{--plate-fill:#237b74aa;--plate-edge:#a2eed6;color:#d6fff9}
+#styleInfo,#keyStatus{font-size:15px;margin:12px 0 16px;line-height:1.45}
+#keyStatus{color:var(--cool);min-height:1.5em}
+#mappings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#mappings button{display:grid;min-width:0;justify-items:center;gap:4px;--plate-fill:#08142377;--plate-edge:#f9d69255;padding:10px 3px}
+#mappings button:hover{--plate-fill:#38777f70;--plate-edge:#ffdb92}
+#mappings svg{width:clamp(30px,9vw,49px);height:auto;display:block}
+#mappings kbd{min-width:54px;padding:1px 4px;background:#090e18a0;border:1px solid #f6d0965e;border-radius:3px;font-size:17px}
+#mappings .listening kbd{color:#a4f5e3}
+#fixedKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 4px;padding:14px 0;border-top:1px solid #91714a8c;font-size:15px;line-height:1.35}
+#restoreKeys{font-size:14px;padding:5px 12px;margin:3px 0 8px}
+#options{flex-wrap:wrap}
+@media(max-width:1024px){#showKeys kbd{display:none}#showKeys{padding:6px 8px}}
+@media(max-width:660px){
+ #fixedKeys{font-size:13px;grid-template-columns:repeat(2,1fr)}#mappings{gap:4px}
+ #mappings kbd{min-width:40px;font-size:14px}
+ #mappings button,#keyStatus,#styleInfo{font-size:13px}
+ #showKeys{font-size:12px;padding:6px 5px}#options{gap:5px}#options button{font-size:14px;padding:7px}
+ #presets{gap:6px}#presets button{padding:6px;font-size:14px}
+ #tools{gap:3px}#mode{font-size:11px}
+}
+@media(max-height:650px){#sheet{padding:12px}#fixedKeys{padding:9px 0;gap:5px}#mappings svg{width:30px}#keyStatus,#styleInfo{margin:7px 0}}
