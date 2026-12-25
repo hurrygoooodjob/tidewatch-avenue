@@ -1,7 +1,7 @@
-// All five levels are independent of the legacy master mute / volume.
+// All six levels are independent of the legacy master mute / volume.
 // Keep the dry player centred. The two street walls return a broader, darker
 // version, while menu sounds bypass the street and survive a paused game.
-const tideChannels=['self','field','cue','air','ui'];
+const tideChannels=['self','field','cue','air','ui','music'];
 function makeCityMix(ctx,world,master){
  const gain=(value=1)=>{const v=ctx.createGain();v.gain.value=value;return v};
  const filter=(type,hz)=>{
@@ -17,7 +17,7 @@ function makeCityMix(ctx,world,master){
  dip.air.connect(outdoors);outdoors.connect(world);
  const closeTone=filter('lowpass',17000);
  dip.self.connect(closeTone);closeTone.connect(world);
- dip.field.connect(world);dip.cue.connect(world);dip.ui.connect(master);
+ dip.field.connect(world);dip.cue.connect(world);dip.ui.connect(master);dip.music.connect(world);
  bus.air.gain.value=.5;
  const air=makeDistrictAir(ctx,bus.air);
  // Only in-world sounds feed this high-passed reflection bus. Different
@@ -49,7 +49,7 @@ function makeCityMix(ctx,world,master){
    const inside=where==='room',open=where==='roof',map=where==='atlas';
    const canyon=[0,1,.59,.87,1.06,.52,.48,.81,1.15][wave]||1;
    smooth(outdoors.frequency,inside?1050:map?6200:11800,.105);
-   airGain=inside?.25:open?.79:map?.51:.66;
+   airGain=(inside?.25:open?.79:map?.51:.66)*(wave===8?.64:1);
    smooth(bus.air.gain,ended?0:airGain,.12);
    smooth(closeTone.frequency,eye?17000:6750);
    smooth(near.gain,eye?.7:1.02);
@@ -79,13 +79,20 @@ function makeCityMix(ctx,world,master){
    p.setTargetAtTime(1,until[key],.135);
  }
  function focus(name,seconds){
+   if(name==='boss'){
+     // Let the entrance horn stand clear of idle jets. No reduction on
+     // the alert bus, so the first drone telegraph is still distinct.
+     lower('air',.18,2.65);lower('field',.32,2.15);lower('ui',.35,.32);
+     return;
+   }
    lower('field',.48,seconds);
    lower('air',.52,seconds);
+   lower('music',['incoming','alarm','breach','prime','combo','dash'].includes(name)?.59:.81,seconds);
    if(name!=='charge'&&name!=='beam')lower('self',.76,Math.min(.32,seconds));
  }
  function clearDips(){
    const now=ctx.currentTime;
-   for(const key of ['air','field','self']){
+   for(const key of ['air','field','self','music','ui']){
      const p=dip[key].gain;
      p.cancelScheduledValues(now);p.setTargetAtTime(1,now,.05);
      until[key]=0;

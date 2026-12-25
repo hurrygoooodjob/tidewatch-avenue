@@ -1621,7 +1621,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div class="row" id="tweak"><label for="sens">转向灵敏度</label><input type="range" min="25" max="175" value="85" id="sens"><button id="quality" class="cw-button">精细画质</button></div>
  </div>
  <div id="mix" class="row"><select id="mixPart" aria-label="选择音量类别" title="分项调节音量">
-   <option value="master">总音量</option><option value="self">自身动作</option><option value="field">队友与敌人</option><option value="air">环境声</option><option value="cue">命中与预警</option><option value="ui">界面音效</option>
+   <option value="master">总音量</option><option value="music">背景音乐</option><option value="self">自身动作</option><option value="field">队友与敌人</option><option value="air">环境声</option><option value="cue">命中与预警</option><option value="ui">界面音效</option>
   </select><input id="volume" type="range" min="0" max="100" step="1" aria-label="总音量"><output id="mixValue" for="volume"></output><label><input id="soft" type="checkbox"> 减少闪光</label></div>
  <div id="report" hidden></div>
  <section id="keyConfig" hidden>
@@ -1670,6 +1670,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 return {ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnimationBlendMode:ze,AdditiveBlending:g,AgXToneMapping:it,AlphaFormat:Bt,AlwaysCompare:Tn,AlwaysDepth:V,AlwaysStencilFunc:gn,AmbientLight:fp,AnimationAction:rm,AnimationClip:zd,AnimationLoader:Yd,AnimationMixer:am,AnimationObjectGroup:im,AnimationUtils:Ed,ArcCurve:Wh,ArrayCamera:Xl,ArrowHelper:Qm,AttachedBindMode:st,Audio:Hp,AudioAnalyser:Yp,AudioContext:Cp,AudioListener:Vp,AudioLoader:Ip,AxesHelper:tf,BackSide:d,BasicDepthPacking:Ge,BasicShadowMap:o,BatchedMesh:mh,Bone:Fc,BooleanKeyframeTrack:Ld,Box2:ym,Box3:Li,Box3Helper:Ym,BoxGeometry:ks,BoxHelper:qm,BufferAttribute:cs,BufferGeometry:Es,BufferGeometryLoader:Sp,ByteType:At,Cache:Vd,Camera:js,CameraHelper:Wm,CanvasTexture:Vh,CapsuleGeometry:uu,CatmullRomCurve3:Jh,CineonToneMapping:tt,CircleGeometry:du,ClampToEdgeWrapping:mt,Clock:Np,Color:Kr,ColorKeyframeTrack:Ud,ColorManagement:ai,CompressedArrayTexture:zh,CompressedCubeTexture:kh,CompressedTexture:Bh,CompressedTextureLoader:Zd,ConeGeometry:mu,ConstantAlphaFactor:B,ConstantColorFactor:O,Controls:nf,CubeCamera:$s,CubeReflectionMapping:lt,CubeRefractionMapping:ct,CubeTexture:Qs,CubeTextureLoader:Kd,CubeUVReflectionMapping:dt,CubicBezierCurve:tu,CubicBezierCurve3:eu,CubicInterpolant:Rd,CullFaceBack:r,CullFaceFront:s,CullFaceFrontBack:a,CullFaceNone:i,Curve:Hh,CurvePath:lu,CustomBlending:x,CustomToneMapping:nt,CylinderGeometry:pu,Cylindrical:vm,Data3DTexture:Ei,DataArrayTexture:Ti,DataTexture:Bc,DataTextureLoader:$d,DataUtils:as,DecrementStencilOp:sn,DecrementWrapStencilOp:on,DefaultLoadingManager:Gd,DepthFormat:Gt,DepthStencilFormat:Wt,DepthTexture:Ya,DetachedBindMode:at,DirectionalLight:mp,DirectionalLightHelper:Vm,DiscreteInterpolant:Id,DodecahedronGeometry:gu,DoubleSide:p,DstAlphaFactor:P,DstColorFactor:U,DynamicCopyUsage:Ln,DynamicDrawUsage:En,DynamicReadUsage:Cn,EdgesGeometry:Mu,EllipseCurve:Gh,EqualCompare:xn,EqualDepth:W,EqualStencilFunc:un,EquirectangularReflectionMapping:ht,EquirectangularRefractionMapping:ut,Euler:fr,EventDispatcher:Bn,ExtrudeGeometry:Ku,FileLoader:qd,Float16BufferAttribute:vs,Float32BufferAttribute:_s,FloatType:Lt,Fog:ic,FogExp2:nc,FramebufferTexture:Fh,FrontSide:u,Frustum:oa,GLBufferAttribute:um,GLSL1:Dn,GLSL3:Nn,GreaterCompare:Mn,GreaterDepth:j,GreaterEqualCompare:bn,GreaterEqualDepth:X,GreaterEqualStencilFunc:fn,GreaterStencilFunc:pn,GridHelper:Om,Group:jl,HalfFloatType:Ut,HemisphereLight:ep,HemisphereLightHelper:Nm,IcosahedronGeometry:Qu,ImageBitmapLoader:Ap,ImageLoader:Jd,ImageUtils:fi,IncrementStencilOp:rn,IncrementWrapStencilOp:an,InstancedBufferAttribute:Hc,InstancedBufferGeometry:Mp,InstancedInterleavedBuffer:hm,InstancedMesh:Jc,Int16BufferAttribute:ps,Int32BufferAttribute:fs,Int8BufferAttribute:hs,IntType:It,InterleavedBuffer:sc,InterleavedBufferAttribute:oc,Interpolant:Ad,InterpolateDiscrete:Le,InterpolateLinear:Ue,InterpolateSmooth:De,InvertStencilOp:ln,KeepStencilOp:en,KeyframeTrack:Pd,LOD:Ec,LatheGeometry:hu,Layers:gr,LessCompare:_n,LessDepth:H,LessEqualCompare:yn,LessEqualDepth:G,LessEqualStencilFunc:dn,LessStencilFunc:hn,Light:tp,LightProbe:_p,Line:bh,Line3:bm,LineBasicMaterial:fh,LineCurve:nu,LineCurve3:iu,LineDashedMaterial:yd,LineLoop:Rh,LineSegments:Ah,LinearFilter:Mt,LinearInterpolant:Cd,LinearMipMapLinearFilter:wt,LinearMipMapNearestFilter:bt,LinearMipmapLinearFilter:Tt,LinearMipmapNearestFilter:St,LinearSRGBColorSpace:Ke,LinearToneMapping:$,LinearTransfer:$e,Loader:Wd,LoaderUtils:yp,LoadingManager:Hd,LoopOnce:Ce,LoopPingPong:Pe,LoopRepeat:Ie,LuminanceAlphaFormat:Ht,LuminanceFormat:Vt,MOUSE:e,Material:ts,MaterialLoader:xp,MathUtils:Zn,Matrix2:_m,Matrix3:Kn,Matrix4:sr,MaxEquation:T,Mesh:Bs,MeshBasicMaterial:es,MeshDepthMaterial:Ol,MeshDistanceMaterial:Fl,MeshLambertMaterial:_d,MeshMatcapMaterial:xd,MeshNormalMaterial:vd,MeshPhongMaterial:fd,MeshPhysicalMaterial:md,MeshStandardMaterial:pd,MeshToonMaterial:gd,MinEquation:b,MirroredRepeatWrapping:ft,MixOperation:Z,MultiplyBlending:_,MultiplyOperation:Y,NearestFilter:gt,NearestMipMapLinearFilter:yt,NearestMipMapNearestFilter:_t,NearestMipmapLinearFilter:xt,NearestMipmapNearestFilter:vt,NeutralToneMapping:rt,NeverCompare:vn,NeverDepth:k,NeverStencilFunc:cn,NoBlending:m,NoColorSpace:Ze,NoToneMapping:K,NormalAnimationBlendMode:Be,NormalBlending:f,NotEqualCompare:Sn,NotEqualDepth:q,NotEqualStencilFunc:mn,NumberKeyframeTrack:Dd,Object3D:Lr,ObjectLoader:bp,ObjectSpaceNormalMap:Ye,OctahedronGeometry:td,OneFactor:E,OneMinusConstantAlphaFactor:z,OneMinusConstantColorFactor:F,OneMinusDstAlphaFactor:L,OneMinusDstColorFactor:D,OneMinusSrcAlphaFactor:I,OneMinusSrcColorFactor:R,OrthographicCamera:ba,PCFShadowMap:l,PCFSoftShadowMap:c,PMREMGenerator:Na,Path:cu,PerspectiveCamera:Js,Plane:ra,PlaneGeometry:ha,PlaneHelper:Zm,PointLight:dp,PointLightHelper:Pm,Points:Dh,PointsMaterial:Ch,PolarGridHelper:Fm,PolyhedronGeometry:fu,PositionalAudio:qp,PropertyBinding:nm,PropertyMixer:Zp,QuadraticBezierCurve:ru,QuadraticBezierCurve3:su,Quaternion:Ri,QuaternionKeyframeTrack:Od,QuaternionLinearInterpolant:Nd,RED_GREEN_RGTC2_Format:Ae,RED_RGTC1_Format:we,REVISION:t,RGBADepthPacking:We,RGBAFormat:kt,RGBAIntegerFormat:Jt,RGBA_ASTC_10x10_Format:xe,RGBA_ASTC_10x5_Format:ge,RGBA_ASTC_10x6_Format:ve,RGBA_ASTC_10x8_Format:_e,RGBA_ASTC_12x10_Format:ye,RGBA_ASTC_12x12_Format:Me,RGBA_ASTC_4x4_Format:le,RGBA_ASTC_5x4_Format:ce,RGBA_ASTC_5x5_Format:he,RGBA_ASTC_6x5_Format:ue,RGBA_ASTC_6x6_Format:de,RGBA_ASTC_8x5_Format:pe,RGBA_ASTC_8x6_Format:me,RGBA_ASTC_8x8_Format:fe,RGBA_BPTC_Format:Se,RGBA_ETC2_EAC_Format:oe,RGBA_PVRTC_2BPPV1_Format:re,RGBA_PVRTC_4BPPV1_Format:ie,RGBA_S3TC_DXT1_Format:$t,RGBA_S3TC_DXT3_Format:Qt,RGBA_S3TC_DXT5_Format:te,RGBDepthPacking:Xe,RGBFormat:zt,RGBIntegerFormat:Zt,RGB_BPTC_SIGNED_Format:be,RGB_BPTC_UNSIGNED_Format:Te,RGB_ETC1_Format:se,RGB_ETC2_Format:ae,RGB_PVRTC_2BPPV1_Format:ne,RGB_PVRTC_4BPPV1_Format:ee,RGB_S3TC_DXT1_Format:Kt,RGDepthPacking:je,RGFormat:qt,RGIntegerFormat:Yt,RawShaderMaterial:dd,Ray:rr,Raycaster:pm,RectAreaLight:gp,RedFormat:Xt,RedIntegerFormat:jt,ReinhardToneMapping:Q,RenderTarget:Si,RepeatWrapping:pt,ReplaceStencilOp:nn,ReverseSubtractEquation:S,RingGeometry:ed,SIGNED_RED_GREEN_RGTC2_Format:Re,SIGNED_RED_RGTC1_Format:Ee,SRGBColorSpace:Je,SRGBTransfer:Qe,Scene:rc,ShaderChunk:ua,ShaderLib:pa,ShaderMaterial:Xs,ShadowMaterial:ud,Shape:Su,ShapeGeometry:nd,ShapePath:ef,ShapeUtils:Yu,ShortType:Rt,Skeleton:Vc,SkeletonHelper:Cm,SkinnedMesh:Oc,Source:vi,Sphere:Ji,SphereGeometry:id,Spherical:gm,SphericalHarmonics3:vp,SplineCurve:au,SpotLight:op,SpotLightHelper:wm,Sprite:Sc,SpriteMaterial:lc,SrcAlphaFactor:C,SrcAlphaSaturateFactor:N,SrcColorFactor:A,StaticCopyUsage:Pn,StaticDrawUsage:wn,StaticReadUsage:Rn,StereoCamera:Dp,StreamCopyUsage:Un,StreamDrawUsage:An,StreamReadUsage:In,StringKeyframeTrack:Fd,SubtractEquation:M,SubtractiveBlending:v,TOUCH:n,TangentSpaceNormalMap:qe,TetrahedronGeometry:rd,Texture:yi,TextureLoader:Qd,TextureUtils:Hl,TorusGeometry:sd,TorusKnotGeometry:ad,Triangle:jr,TriangleFanDrawMode:He,TriangleStripDrawMode:Ve,TrianglesDrawMode:ke,TubeGeometry:od,UVMapping:ot,Uint16BufferAttribute:ms,Uint32BufferAttribute:gs,Uint8BufferAttribute:us,Uint8ClampedBufferAttribute:ds,Uniform:om,UniformsGroup:cm,UniformsLib:da,UniformsUtils:Ws,UnsignedByteType:Et,UnsignedInt248Type:Ot,UnsignedInt5999Type:Ft,UnsignedIntType:Pt,UnsignedShort4444Type:Dt,UnsignedShort5551Type:Nt,UnsignedShortType:Ct,VSMShadowMap:h,Vector2:Jn,Vector3:Ci,Vector4:Mi,VectorKeyframeTrack:Bd,VideoTexture:Oh,WebGL3DRenderTarget:Ai,WebGLArrayRenderTarget:wi,WebGLCoordinateSystem:On,WebGLCubeRenderTarget:ta,WebGLMultipleRenderTargets:rf,WebGLRenderTarget:bi,WebGLRenderer:ec,WebGLUtils:Wl,WebGPUCoordinateSystem:Fn,WireframeGeometry:ld,WrapAroundEnding:Fe,ZeroCurvatureEnding:Ne,ZeroFactor:w,ZeroSlopeEnding:Oe,ZeroStencilOp:tn,createCanvasElement:ii};})();
 ;(()=>{
 'use strict';
+const scoreSheet=[null, {"title": "霓虹潮线", "marks": [0, 16, 32, 48], "gains": [0.26, 0.3715, 0.4217]}, {"title": "赤帆追风", "marks": [0, 13.3333, 26.6667, 40], "gains": [0.3548, 0.3199, 0.3715]}, {"title": "樱雨回廊", "marks": [0, 20, 40, 60], "gains": [0.4217, 0.3467, 0.2985]}, {"title": "熔心脉冲", "marks": [0, 16, 32, 48], "gains": [0.2089, 0.3055, 0.3802]}, {"title": "雾灯潜影", "marks": [0, 20, 40, 60], "gains": [0.4315, 0.4571, 0.5248]}, {"title": "霜峰升空", "marks": [0, 13.3333, 26.6667, 40], "gains": [1.4454, 0.1862, 0.26]}, {"title": "雷涌过载", "marks": [0, 12, 24, 36], "gains": [0.1429, 0.1928, 0.2512]}, {"title": "蚀日降临", "marks": [0, 12, 20, 36, 44, 56], "gains": [1.3646, 0.4898, 0.2371, 0.2113, 0.2213]}];
 // A small strip of Streamline Moderne shopfronts, made for the Tidal Avenue study.
 function buildCity(scene,glow){
   const T=THREE, PI=Math.PI, TAU=PI*2, {sin,cos}=Math;
@@ -5289,7 +5290,7 @@ function retryPractice(){
  if(dodgePractice)beginPractice('dodge');else if(drill)repeatCombo();
 }
 function clearShot(){
- systemAudio.reset();
+ musicPressure.reset();systemAudio.reset();
  pickedUnit=null;practiceOrigin=null;
  if(typeof clearInputs==='function')clearInputs();
  resetHunt();
@@ -7829,10 +7830,10 @@ function makeDistrictAir(ctx,destination){
  return {set,dispose};
 }
 
-// All five levels are independent of the legacy master mute / volume.
+// All six levels are independent of the legacy master mute / volume.
 // Keep the dry player centred. The two street walls return a broader, darker
 // version, while menu sounds bypass the street and survive a paused game.
-const tideChannels=['self','field','cue','air','ui'];
+const tideChannels=['self','field','cue','air','ui','music'];
 function makeCityMix(ctx,world,master){
  const gain=(value=1)=>{const v=ctx.createGain();v.gain.value=value;return v};
  const filter=(type,hz)=>{
@@ -7848,7 +7849,7 @@ function makeCityMix(ctx,world,master){
  dip.air.connect(outdoors);outdoors.connect(world);
  const closeTone=filter('lowpass',17000);
  dip.self.connect(closeTone);closeTone.connect(world);
- dip.field.connect(world);dip.cue.connect(world);dip.ui.connect(master);
+ dip.field.connect(world);dip.cue.connect(world);dip.ui.connect(master);dip.music.connect(world);
  bus.air.gain.value=.5;
  const air=makeDistrictAir(ctx,bus.air);
  // Only in-world sounds feed this high-passed reflection bus. Different
@@ -7880,7 +7881,7 @@ function makeCityMix(ctx,world,master){
    const inside=where==='room',open=where==='roof',map=where==='atlas';
    const canyon=[0,1,.59,.87,1.06,.52,.48,.81,1.15][wave]||1;
    smooth(outdoors.frequency,inside?1050:map?6200:11800,.105);
-   airGain=inside?.25:open?.79:map?.51:.66;
+   airGain=(inside?.25:open?.79:map?.51:.66)*(wave===8?.64:1);
    smooth(bus.air.gain,ended?0:airGain,.12);
    smooth(closeTone.frequency,eye?17000:6750);
    smooth(near.gain,eye?.7:1.02);
@@ -7910,13 +7911,20 @@ function makeCityMix(ctx,world,master){
    p.setTargetAtTime(1,until[key],.135);
  }
  function focus(name,seconds){
+   if(name==='boss'){
+     // Let the entrance horn stand clear of idle jets. No reduction on
+     // the alert bus, so the first drone telegraph is still distinct.
+     lower('air',.18,2.65);lower('field',.32,2.15);lower('ui',.35,.32);
+     return;
+   }
    lower('field',.48,seconds);
    lower('air',.52,seconds);
+   lower('music',['incoming','alarm','breach','prime','combo','dash'].includes(name)?.59:.81,seconds);
    if(name!=='charge'&&name!=='beam')lower('self',.76,Math.min(.32,seconds));
  }
  function clearDips(){
    const now=ctx.currentTime;
-   for(const key of ['air','field','self']){
+   for(const key of ['air','field','self','music','ui']){
      const p=dip[key].gain;
      p.cancelScheduledValues(now);p.setTargetAtTime(1,now,.05);
      until[key]=0;
@@ -7932,7 +7940,203 @@ function makeCityMix(ctx,world,master){
  }};
 }
 
-// All sounds are synthesised locally. Bake layers into one short mono sample per effect
+// The score is written in phrases. Movement, enemies and carrier state drive
+// the arrangement. Web Audio, not the render loop, keeps time within a phrase.
+function measureBattle(){
+ let last=-1,wave=0,stage=0,level=0,hold=0,kills=0,life=12,burst=0,clearedAt=null,wasRunning=false;
+ function reset(){
+   last=-1;wave=stage=level=hold=kills=burst=0;life=12;clearedAt=null;wasRunning=false;
+ }
+ function sample(w,t,running,actors,hero,remaining,base,downs,shots,carrier){
+   const phase=running&&carrier&&!carrier.m.dummy?carrier.s.phase:0;
+   if(wave!==w||t<last)reset();
+   if(last>=0&&t-last<.095&&running===wasRunning&&(!phase||stage===phase+1))return;
+   const dt=last<0?.1:Math.min(.4,t-last);
+   wave=w;last=t;wasRunning=running;
+   if(!running){
+     stage=level=0;
+     return {wave,stage,level};
+   }
+   let n=0,closest=Infinity,near=0,winding=0;
+   for(const m of actors){
+     if(m.dead||m.dummy||m.type==='boss')continue;
+     n++;closest=Math.min(closest,remaining(m));
+     if(m.p.distanceToSquared(hero.p)<42)near++;
+     if(m.wind&&m.freeze<=0)winding++;
+   }
+   // Brief impact of a leak / chain of kills. Low base health alone must
+   // never hold the climax after the last attackers have been repelled.
+   burst=Math.min(.43,burst*Math.exp(-dt/1.65)+Math.max(0,life-base)*.29+Math.max(0,downs-kills)*.095);
+   life=base;kills=downs;
+   const urgency=Math.max(0,Math.min(1,(12-closest)/8));
+   let threat=Math.min(.43,n*.091)+Math.min(.24,near*.11)+urgency*.49+
+      Math.min(.29,winding*.15+shots*.145)+burst+(n&&base<=4?.15:0);
+   if(closest<4.8)threat=Math.max(.96,threat);
+   if(phase)threat=Math.max(threat,.31+.14*phase+(carrier.rush?.35:0)+(carrier.order?.18+.15*carrier.s.wind:0));
+   threat=Math.min(1,threat);
+   level+=(threat-level)*(1-Math.exp(-dt/(threat>level?.36:1.1)));
+   if(n||shots||phase)clearedAt=null;
+   else if(clearedAt===null)clearedAt=t;
+   if(phase)stage=phase+1; // 2 = airborne, 3 = ground, 4 = overdrive
+   else if(clearedAt!==null&&t-clearedAt>1.8)stage=0;
+   else if(level>.62||closest<4.8){stage=2;hold=t+2.65}
+   else if(!stage||stage===2&&level<.39&&t>=hold)stage=1;
+   return {wave,stage,level};
+ }
+ return {sample,reset};
+}
+
+// The web build keeps only one compressed cue in flight. Selecting a
+// different map cancels a stale request, without holding up the game.
+let pendingTrack=null;
+function districtMusic(wave){
+ const inline=document.getElementById('score-'+wave);
+ if(inline){
+   const raw=inline.textContent.trim();
+   return (typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(raw):Uint8Array.from(atob(raw),c=>c.charCodeAt(0))).buffer;
+ }
+ if(pendingTrack?.wave===wave)return pendingTrack.result;
+ pendingTrack?.abort.abort();
+ const abort=new AbortController(),track={wave,abort};
+ pendingTrack=track;
+ const url='music/'+String(wave).padStart(2,'0')+'.mp3';
+ const timer=setTimeout(()=>abort.abort(),18000);
+ track.result=fetch(url,{signal:abort.signal}).then(response=>{
+   if(!response.ok)throw Error('music '+response.status);
+   return response.arrayBuffer();
+ }).finally(()=>clearTimeout(timer));
+ track.result.catch(()=>{if(pendingTrack===track)pendingTrack=null});
+ return track.result;
+}
+function makeCityScore(ctx,bus){
+ const color=ctx.createBiquadFilter(),drive=ctx.createGain();
+ color.type='lowpass';color.Q.value=-2;drive.gain.value=1;
+ color.connect(drive);drive.connect(bus);
+ let wanted=null,loaded=null,loading=false,failed=0,voice=null,closed=false;
+ let lastLevel=-1,paused=false,rest=null,retryAfter=0;
+ // Small de-click windows protect the seams from MP3 ringing. Only the
+ // current map is decoded. A late decode cannot bring back a previous map.
+ async function service(){
+   if(closed||!wanted||loading||(failed===wanted.wave&&ctx.currentTime<retryAfter))return;
+   if(loaded?.wave===wanted.wave){play();return}
+   const wave=wanted.wave;
+   loading=true;loaded=null;
+   try{
+     const bytes=await districtMusic(wave);
+     if(closed||wanted?.wave!==wave)return;
+     // decodeAudioData detaches its argument. Retain the small compressed
+     // copy for retry and for returning to a map after a rapid switch.
+     const music=await ctx.decodeAudioData(bytes.slice(0));
+     if(closed||wanted?.wave!==wave)return;
+     const sheet=scoreSheet[wave],cuts=sheet.marks.map(t=>Math.round(t*music.sampleRate));
+     if(music.duration<sheet.marks.at(-1)-.1)throw Error('short score');
+     for(let c=0;c<music.numberOfChannels;c++){
+       const d=music.getChannelData(c),fade=Math.round(.006*music.sampleRate);
+       for(const cut of cuts){
+         const point=Math.min(d.length,cut);
+         for(let j=0;j<fade;j++){
+           const v=Math.sin(Math.PI*j/(2*fade));
+           if(point+j<d.length)d[point+j]*=v;
+           if(point>j)d[point-1-j]*=v;
+         }
+       }
+     }
+     loaded={wave,music,sheet};failed=0;
+   }catch(e){
+     if(!closed&&wanted?.wave===wave&&!(e.name==='AbortError'&&pendingTrack?.wave===wave)){
+       failed=wave;retryAfter=ctx.currentTime+8;
+       console.warn('背景音乐暂不可用',wave,e.message);
+     }
+   }finally{
+     loading=false;
+     if(!closed&&wanted&&failed!==wanted.wave)service();
+   }
+ }
+ function fadeOut(at,seconds){
+   if(!voice)return;
+   const {node,fade,start}=voice;
+   voice=null;
+   const p=fade.gain;
+   if(start>=at){p.cancelScheduledValues(ctx.currentTime);p.value=0}
+   else{
+     if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(at);
+     else{const v=p.value;p.cancelScheduledValues(at);p.setValueAtTime(v,at)}
+     p.linearRampToValueAtTime(0,at+seconds);
+   }
+   node.stop(at+seconds+.014);
+ }
+ function play(){
+   if(!wanted||closed||paused||wanted.wave!==loaded?.wave)return;
+   const {wave,stage}=wanted,now=ctx.currentTime;
+   if(voice?.stage===stage&&voice.wave===wave)return;
+   const {music,sheet:{marks,gains}}=loaded;
+   const boss=wave===8,arrival=boss&&stage===2&&!rest;
+   let at=now+.012,offset=arrival?marks[1]:marks[stage],fadeTime=stage===0?.46:.19;
+   if(rest&&rest.stage===stage&&rest.wave===wave){
+     offset=rest.offset;fadeTime=.045;
+   }else if(boss&&stage>0){
+     // The first horn only ever plays on launch. A wing break and core
+     // overload take precedence even if the previous phrase is unfinished.
+     at+=arrival?.14:.035;fadeTime=arrival?.028:.068;
+   }else if(voice&&voice.wave===wave&&voice.stage>0&&stage>0){
+     const beat=marks[1]/32;
+     const phase=(at-voice.start+voice.offset)%beat;
+     at+=beat-phase;
+     // Keep the beat's position within the 8-bar phrase across changes.
+     const bars=Math.round((at-voice.start+voice.offset)/beat);
+     offset+=((bars%32)+32)%32*beat;
+     fadeTime=stage===2?.19:.43;
+   }
+   rest=null;
+   fadeOut(arrival?now:at,arrival?.1:fadeTime);
+   const node=ctx.createBufferSource(),fade=ctx.createGain(),trim=ctx.createGain();
+   node.buffer=music;node.loop=true;
+   node.loopStart=marks[stage];node.loopEnd=Math.min(music.duration,marks[stage+1]);
+   if(offset>=node.loopEnd)offset=node.loopStart;
+   trim.gain.value=gains[stage];
+   if(boss&&stage===2&&offset<marks[2]){
+     trim.gain.value=gains[1];
+     trim.gain.setTargetAtTime(gains[2],at+marks[2]-offset-.12,.065);
+   }
+   fade.gain.setValueAtTime(0,now);
+   fade.gain.setValueAtTime(0,at);fade.gain.linearRampToValueAtTime(1,at+fadeTime);
+   node.connect(trim);trim.connect(fade);fade.connect(color);
+   node.onended=()=>{node.disconnect();trim.disconnect();fade.disconnect()};
+   node.start(at,offset);
+   voice={wave,stage,node,fade,start:at,offset};
+ }
+ function update(next){
+   if(closed)return;
+   const change=!wanted||wanted.wave!==next.wave||wanted.stage!==next.stage;
+   if(wanted&&wanted.wave!==next.wave){fadeOut(ctx.currentTime,.24);rest=null}
+   wanted=next;
+   if(change||Math.abs(next.level-lastLevel)>.025){
+     lastLevel=next.level;
+     const t=ctx.currentTime,idle=!next.stage,power=next.level;
+     color.frequency.setTargetAtTime(idle?10800:4600+power*11400,t,.16);
+     const lift=next.wave===8?(idle?1.14:1.48):(idle?1:1.12);
+     drive.gain.setTargetAtTime(lift*(idle?1:.93+.25*power),t,.125);
+   }
+   if(!paused&&(change||failed===next.wave&&ctx.currentTime>=retryAfter))service();
+ }
+ function pause(flag){
+   if(paused===flag||closed)return;
+   paused=flag;
+   if(flag&&voice){
+     const {start,offset,wave,stage,node}=voice;
+     let time=offset+Math.max(0,ctx.currentTime-start);
+     if(time>=node.loopEnd)time=node.loopStart+(time-node.loopStart)%(node.loopEnd-node.loopStart);
+     rest={wave,stage,offset:time};fadeOut(ctx.currentTime,.02);
+   }else if(!flag)service();
+ }
+ function stop(seconds=.16){
+   wanted=rest=null;lastLevel=-1;fadeOut(ctx.currentTime,seconds);
+ }
+ function dispose(){closed=true;stop(.01);loaded=null;drive.disconnect();color.disconnect()}
+ return {update,pause,stop,dispose};
+}
+
+// Action sounds are synthesised locally. Bake layers into one short mono sample per effect
 // so a crowd of hits only needs one spatialised source per audible event.
 function makeTideSound(){
  const tau=Math.PI*2,rate=32000;
@@ -7945,7 +8149,7 @@ function makeTideSound(){
  }));
  const detail=new Set(['hit','armor','kill','thump']);
  let ctx=null,master,world,paused=false,disposed=false,level=.8,sleepTimer;
- let switchGuard=null;
+ let switchGuard=null,score=null;
  const uiVoices=new Set();
  let px=0,py=0,pz=0,rightX=1,rightZ=0;
 
@@ -8272,6 +8476,7 @@ function makeTideSound(){
    // volume, compressor and safety limiter, including in the settings sheet.
    world=ctx.createGain();world.gain.value=paused?0:1;world.connect(master);
    roomTone=makeCityMix(ctx,world,master);
+   score=makeCityScore(ctx,roomTone.bus.music);score.pause(paused);
    roomTone.setLevels(levels,true);roomTone.place(sceneId,space,firstPerson,sceneTime);
    const guard=ctx.createDynamicsCompressor();
    guard.threshold.value=-9;guard.knee.value=6;guard.ratio.value=9;
@@ -8336,12 +8541,14 @@ function makeTideSound(){
    v.gain.gain.setTargetAtTime(0,t,.009);
    v.source.stop(t+.046);
  }
+ function music(frame){if(!disposed&&score&&frame)score.update(frame)}
  function reset(){
+   score?.stop(.16);
    for(const v of voices)if(!uiVoices.has(v))fade(v);
    last.clear();roomTone?.clearDips();roomTone?.finish(false);
  }
  function play(name,pos=null,strength=1,route=null){
-   if(name==='win'||name==='lose')roomTone?.finish(true);
+   if(name==='win'||name==='lose'){roomTone?.finish(true);score?.stop(.28)}
    if(disposed||level<=0||!Number.isFinite(strength)||strength<=0||typeof name!=='string')return;
    const ui=name.startsWith('ui');
    if(ui&&levels.ui)unlock(true);
@@ -8432,18 +8639,20 @@ function makeTideSound(){
    paused=!!flag;
    if(!ctx)return;
    clearTimeout(sleepTimer);
+   score?.pause(paused);
    world.gain.setTargetAtTime(paused?0:1,ctx.currentTime,.005);
    if(paused)sleepAfterTail();else unlock();
  }
  function dispose(){
    if(disposed)return;
    disposed=true;clearTimeout(sleepTimer);clearTimeout(switchGuard);
+   score?.dispose();score=null;
    roomTone?.dispose();roomTone=null;
    uiVoices.clear();voices.clear();sounds.clear();last.clear();variants.clear();
    if(ctx){try{ctx.close()?.catch(()=>{})}catch{}ctx=null}
    master=world=null;
  }
- return {unlock,play,listen,pause,volume,balance,reset,dispose};
+ return {unlock,play,listen,pause,volume,balance,reset,dispose,music,quietScore:()=>score?.stop(.8)};
 }
 
 // Player-relative perspective. The obstacle test runs at sound onset,
@@ -8452,10 +8661,15 @@ function muffledAt(pos){
  const target=new V(pos.x,pos.y+.69,pos.z);
  return !clearLine(cam.position,target);
 }
+const musicPressure=measureBattle();
 let nextAudibleStep=0;
 function hearBattle(){
  const h=player(),where=inAtlas()?'atlas':roomAt(h.p)?'room':deckAt(h.p.x,h.p.z)?'roof':'street';
  systemAudio.listen(cam.position,yaw,episode,where,eye,g.t,muffledAt);
+ if(!paused&&!g.end&&!g.ending){
+   systemAudio.music(musicPressure.sample(episode,g.t,g.running,mobs,h,threatDistance,
+     g.life,g.kills,g.rockets?.length||0,encounter));
+ }
  if(paused||g.end||(!g.running&&!onDrill()&&!huntCount)||!mixLevel||g.t<nextAudibleStep)return;
  nextAudibleStep=g.t+.075;
  // Limit simultaneous onsets and prefer the nearest moving threats.
@@ -8497,7 +8711,10 @@ function installTideFeedback(){
    quiet:'uiView',cam:'uiView',survey:'uiOpen',quality:'uiView',
    mark:'uiCall',grid:'uiCall',restoreKeys:'uiMap',step:'uiTap'
  };
- function cue(sound,strength=1){sfx(sound,null,strength)}
+ function cue(sound,strength=1){
+   if(episode===8&&!g.running&&(sound==='uiStart'||sound==='uiClose'))strength*=.4;
+   sfx(sound,null,strength);
+ }
  function skillPress(j,upgrade){
    const h=player();
    const ready=h.cds[j]<=.01||j===2&&h.job===0&&(h.pendingSeed||h.zone);
@@ -8896,7 +9113,9 @@ function newSession(wave,carry=null){
  clearRockets();checkpoint=carry;battleStart=null;
  releaseLook();
  paused=false;g.running=false;g.end='';showConfig(false);panel(g,active,false);
- episode=validWave(wave);atlas.load(episode);
+ episode=validWave(wave);
+ if(mixLevel&&channelVolumes.music&&!document.getElementById('score-'+episode))districtMusic(episode);
+ atlas.load(episode);
  Object.assign(g,{life:12,wave:episode,gold:chapter().gold,deviceHits:0,hatched:0,rockets:[],escaped:0,combos:0,assists:0,interrupts:0,kills:0,rest:0,next:0,sent:0,tower:0,elapsed:0,
    ending:0,gridUntil:0,gridAt:0,gridUsed:0,priority:null,until:0,warning:0});
  systemAudio.pause(false);
@@ -9064,6 +9283,7 @@ function strikeBoss(m,n,kind,h,part){
 }
 function celebrate(){
  if(g.ending)return;
+ systemAudio.quietScore();
  cancelSight();mouseDown=false;if(phoneMode)clearInputs();
  for(const h of team){h.charge?.cancel?.();h.charge=null}
  g.ending=g.t+1.95;g.ice=g.launched=null;g.gridUntil=0;windups.length=0;

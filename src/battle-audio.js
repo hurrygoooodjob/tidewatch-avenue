@@ -4,10 +4,15 @@ function muffledAt(pos){
  const target=new V(pos.x,pos.y+.69,pos.z);
  return !clearLine(cam.position,target);
 }
+const musicPressure=measureBattle();
 let nextAudibleStep=0;
 function hearBattle(){
  const h=player(),where=inAtlas()?'atlas':roomAt(h.p)?'room':deckAt(h.p.x,h.p.z)?'roof':'street';
  systemAudio.listen(cam.position,yaw,episode,where,eye,g.t,muffledAt);
+ if(!paused&&!g.end&&!g.ending){
+   systemAudio.music(musicPressure.sample(episode,g.t,g.running,mobs,h,threatDistance,
+     g.life,g.kills,g.rockets?.length||0,encounter));
+ }
  if(paused||g.end||(!g.running&&!onDrill()&&!huntCount)||!mixLevel||g.t<nextAudibleStep)return;
  nextAudibleStep=g.t+.075;
  // Limit simultaneous onsets and prefer the nearest moving threats.

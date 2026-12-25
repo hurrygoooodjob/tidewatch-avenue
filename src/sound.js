@@ -1,4 +1,4 @@
-// All sounds are synthesised locally. Bake layers into one short mono sample per effect
+// Action sounds are synthesised locally. Bake layers into one short mono sample per effect
 // so a crowd of hits only needs one spatialised source per audible event.
 function makeTideSound(){
  const tau=Math.PI*2,rate=32000;
@@ -11,7 +11,7 @@ function makeTideSound(){
  }));
  const detail=new Set(['hit','armor','kill','thump']);
  let ctx=null,master,world,paused=false,disposed=false,level=.8,sleepTimer;
- let switchGuard=null;
+ let switchGuard=null,score=null;
  const uiVoices=new Set();
  let px=0,py=0,pz=0,rightX=1,rightZ=0;
 
@@ -338,6 +338,7 @@ function makeTideSound(){
    // volume, compressor and safety limiter, including in the settings sheet.
    world=ctx.createGain();world.gain.value=paused?0:1;world.connect(master);
    roomTone=makeCityMix(ctx,world,master);
+   score=makeCityScore(ctx,roomTone.bus.music);score.pause(paused);
    roomTone.setLevels(levels,true);roomTone.place(sceneId,space,firstPerson,sceneTime);
    const guard=ctx.createDynamicsCompressor();
    guard.threshold.value=-9;guard.knee.value=6;guard.ratio.value=9;
@@ -402,12 +403,14 @@ function makeTideSound(){
    v.gain.gain.setTargetAtTime(0,t,.009);
    v.source.stop(t+.046);
  }
+ function music(frame){if(!disposed&&score&&frame)score.update(frame)}
  function reset(){
+   score?.stop(.16);
    for(const v of voices)if(!uiVoices.has(v))fade(v);
    last.clear();roomTone?.clearDips();roomTone?.finish(false);
  }
  function play(name,pos=null,strength=1,route=null){
-   if(name==='win'||name==='lose')roomTone?.finish(true);
+   if(name==='win'||name==='lose'){roomTone?.finish(true);score?.stop(.28)}
    if(disposed||level<=0||!Number.isFinite(strength)||strength<=0||typeof name!=='string')return;
    const ui=name.startsWith('ui');
    if(ui&&levels.ui)unlock(true);
@@ -498,16 +501,18 @@ function makeTideSound(){
    paused=!!flag;
    if(!ctx)return;
    clearTimeout(sleepTimer);
+   score?.pause(paused);
    world.gain.setTargetAtTime(paused?0:1,ctx.currentTime,.005);
    if(paused)sleepAfterTail();else unlock();
  }
  function dispose(){
    if(disposed)return;
    disposed=true;clearTimeout(sleepTimer);clearTimeout(switchGuard);
+   score?.dispose();score=null;
    roomTone?.dispose();roomTone=null;
    uiVoices.clear();voices.clear();sounds.clear();last.clear();variants.clear();
    if(ctx){try{ctx.close()?.catch(()=>{})}catch{}ctx=null}
    master=world=null;
  }
- return {unlock,play,listen,pause,volume,balance,reset,dispose};
+ return {unlock,play,listen,pause,volume,balance,reset,dispose,music,quietScore:()=>score?.stop(.8)};
 }

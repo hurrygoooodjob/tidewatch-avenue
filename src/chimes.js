@@ -14,7 +14,10 @@ function installTideFeedback(){
    quiet:'uiView',cam:'uiView',survey:'uiOpen',quality:'uiView',
    mark:'uiCall',grid:'uiCall',restoreKeys:'uiMap',step:'uiTap'
  };
- function cue(sound,strength=1){sfx(sound,null,strength)}
+ function cue(sound,strength=1){
+   if(episode===8&&!g.running&&(sound==='uiStart'||sound==='uiClose'))strength*=.4;
+   sfx(sound,null,strength);
+ }
  function skillPress(j,upgrade){
    const h=player();
    const ready=h.cds[j]<=.01||j===2&&h.job===0&&(h.pendingSeed||h.zone);

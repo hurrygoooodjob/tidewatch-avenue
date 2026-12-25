@@ -19,7 +19,9 @@ function newSession(wave,carry=null){
  clearRockets();checkpoint=carry;battleStart=null;
  releaseLook();
  paused=false;g.running=false;g.end='';showConfig(false);panel(g,active,false);
- episode=validWave(wave);atlas.load(episode);
+ episode=validWave(wave);
+ if(mixLevel&&channelVolumes.music&&!document.getElementById('score-'+episode))districtMusic(episode);
+ atlas.load(episode);
  Object.assign(g,{life:12,wave:episode,gold:chapter().gold,deviceHits:0,hatched:0,rockets:[],escaped:0,combos:0,assists:0,interrupts:0,kills:0,rest:0,next:0,sent:0,tower:0,elapsed:0,
    ending:0,gridUntil:0,gridAt:0,gridUsed:0,priority:null,until:0,warning:0});
  systemAudio.pause(false);
@@ -187,6 +189,7 @@ function strikeBoss(m,n,kind,h,part){
 }
 function celebrate(){
  if(g.ending)return;
+ systemAudio.quietScore();
  cancelSight();mouseDown=false;if(phoneMode)clearInputs();
  for(const h of team){h.charge?.cancel?.();h.charge=null}
  g.ending=g.t+1.95;g.ice=g.launched=null;g.gridUntil=0;windups.length=0;
