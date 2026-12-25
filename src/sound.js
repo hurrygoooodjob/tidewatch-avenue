@@ -6,11 +6,11 @@ function makeTideSound(){
  const finite=n=>Number.isFinite(n)?n:0;
  const sounds=new Map(),voices=new Set(),last=new Map();
  const priority=new Map(Object.entries({
-   prime:.42,ice:.32,freeze:.36,charge:.93,beam:.46,combo:.55,perfect:.28,
+   incoming:.26,prime:.42,ice:.32,freeze:.36,charge:.93,beam:.46,combo:.55,perfect:.28,
    breach:.43,boss:.65,alarm:.42,dash:.33,break:.31,crash:.48,blackout:.64,restore:.52,win:1,lose:1
  }));
- const detail=new Set(['hit','armor','kill']);
- let ctx=null,master,world,action,quietUntil=0,paused=false,disposed=false,level=.8,sleepTimer;
+ const detail=new Set(['hit','armor','kill','thump']);
+ let ctx=null,master,world,paused=false,disposed=false,level=.8,sleepTimer;
  let switchGuard=null;
  const uiVoices=new Set();
  let px=0,py=0,pz=0,rightX=1,rightZ=0;
@@ -130,31 +130,101 @@ function makeTideSound(){
      case 'splash':air(.005,.161,820,.72,.22);tone(.026,.083,1190,1690,.071,.004);break;
      case 'pistol':
      case 'rifle':{
-       const rifle=name==='rifle',power=rifle?.78:1;
-       latch(0,.099*power);
-       air(.003,.062,rifle?2110:1540,1.16,.32*power,.0008,4.6);
-       air(.004,.143,rifle?780:538,.86,.21*power,.0017,3.6);
-       body(.005,.35*power,rifle?211:168);
-       tone(.004,.081,rifle?983:796,rifle?230:145,.124*power,.001,4.3);
-       if(rifle){
-         air(.018,.245,1855,2.7,.063,.029);
-         tone(.024,.179,1330,817,.065,.005);
-         tone(.031,.142,1867,1121,.037,.007);
+       const fast=name==='rifle';
+       // The initial crack, gas column, receiver return and distant exhaust
+       // have different envelopes. Vary their balance, not only the pitch.
+       const power=(fast?.69:.84)*(.92+Math.random()*.16);
+       const pitch=.93+Math.random()*.14;
+       const back=fast?.049:.082;
+       latch(0,.115*power);
+       air(.002,.052,(fast?3550:2750)*pitch,.9,.45*power,.00055,4.1);
+       air(.002,.092,(fast?1330:883)*pitch,1.05,.43*power,.0009,3.9);
+       air(.003,fast?.122:.182,fast?523:341,.84,.34*power,.0018,3.4);
+       tone(.003,.066,(fast?284:178)*pitch,fast?83:55,.42*power,.0016,2.35);
+       tone(.041,fast?.125:.208,fast?102:84,fast?55:41,.186*power,.013,3.9);
+       air(back,.038,1920*pitch,2.8,.251*power,.0007,4.6);
+       air(back+.015,.058,4280,1.2,.123,.001);
+       tone(back,.054,657*pitch,494,.081*power,.001);
+       air(.046,fast?.182:.34,513*pitch,.86,.165*power,.018,3.3);
+       air(.074,.33,1108,1.2,.089*power,.026,3.9);
+       if(fast){
+         air(.021,.156,2642,5,.097,.012);
+         tone(.012,.194,1450,810,.069,.003);
+         tone(.016,.124,2360,1090,.036,.004);
        }
-       // Slide returns after the pressure front. Pavement and facade reflections.
-       latch(rifle?.061:.085,.095*power);
-       air(.052,.26,468,.82,.094*power,.006);
-       air(.094,.29,861,.97,.058*power,.011);
        break;
      }
-     case 'bat':wash(0,.205,.178);tone(.009,.146,370,90,.147,.043,2.4);break;
+     case 'casing':{
+       const base=1830+Math.random()*960;
+       for(const [t,k] of [[.156,1],[.247,.58],[.319,.23]]){
+         air(t,.042,3410,1.82,.116*k,.0006);
+         tone(t,.127,base,base*.995,.121*k,.0006,4.3);
+         tone(t+.002,.073,base*1.71,base*1.702,.045*k,.001);
+       }
+       break;
+     }
+     case 'bat':
+       air(.004,.15,216,.8,.35,.047,3.8);air(.029,.158,1180,1.2,.226,.045,4.1);
+       tone(.02,.15,541,75,.137,.045,2.7);air(.11,.21,414,1.24,.144,.02);break;
+     case 'thump':
+       body(.005,.26,154);air(.008,.113,1055,1.6,.2);latch(.027,.081);break;
+     case 'tread':
+       body(0,.208,122);air(.009,.17,335,2,.128);latch(.04,.092);
+       air(.089,.176,1694,2,.092);tone(.085,.096,421,265,.082,.008);break;
+     case 'claws':
+       for(const t of [0,.071]){
+         air(t,.055,1442,1.2,.127);air(t+.007,.11,365,1.5,.152);
+         tone(t,.061,259,163,.099,.002);
+       }break;
+     case 'rotor':
+       for(let i=0;i<12;i++)air(.045*i,.095,329+i*9,1.4,.089*Math.sin((i+1)*Math.PI/13),.026,2.2);
+       tone(.004,.56,163,218,.068,.177,1.85);
+       air(0,.52,955,3.9,.063,.152,2.1);break;
+     case 'turbine':
+       air(0,1.4,117,1.8,.14,.32,2.35);air(.074,1.29,466,1.9,.071,.32,2.5);
+       tone(0,1.32,78,63,.14,.26,2.6);tone(.026,1.33,141,126,.056,.32,2.5);break;
+     case 'relay':
+       air(.002,.147,1250,1.3,.118,.001);tone(.001,.193,557,126,.122,.001,3.6);
+       air(.014,.24,519,1.4,.112,.029);break;
+     case 'flight':
+       air(0,2.06,1686,2.1,.102,.057,1.42);air(.02,2,466,.85,.128,.069,1.8);
+       for(let i=0;i<18;i++)air(.109*i,.13,3210+(i%4)*274,5,.065,.046);
+       break;
+     case 'triple':
+       for(const t of [0,.13,.26]){
+         latch(t,.078);air(t+.003,.088,1756,.98,.26,.001);
+         tone(t+.006,.155,815,226,.128,.001);body(t+.003,.18,253);
+       }break;
+     case 'fan':
+       for(let i=0;i<5;i++)air(i*.012,.204,925+437*i,2,.129,.016);
+       tone(.016,.223,1770,250,.094);glass(.024,.073,1340);break;
+     case 'sleet':
+       air(.004,.69,2160,1,.121,.119,2.1);air(0,.86,591,.85,.151,.093,3.1);
+       for(let i=0;i<8;i++)glass(.055*i,.043,1288+193*i);break;
+     case 'slash':
+       for(const t of [0,.103,.206]){
+         air(t,.142,964,1.36,.21,.041);tone(t+.016,.108,354,76,.161,.025);
+       }break;
+     case 'gust':
+       wash(0,.52,.211);air(.081,.456,281,.92,.171,.152);tone(0,.45,181,420,.08,.18,2.7);break;
+     case 'rush':
+       air(0,.22,445,.88,.241,.042);air(.028,.174,1920,1.4,.119,.061);
+       body(.122,.248,172);break;
+     case 'vortex':
+       for(let i=0;i<6;i++){
+         const t=i*.3;
+         air(t,.39,297+i*21,1.5,.159,.107,3.5);
+         air(t+.042,.36,1147-i*56,1.64,.102,.105,3);
+       }
+       body(0,.32,132);air(.06,2.13,161,.83,.144,.29,2.85);break;
      case 'hit':
        // Stagger the hit tick just behind the muzzle transient, even at point blank.
-       air(.022,.066,2210,1.2,.228,.001);tone(.023,.071,1350,762,.217,.001,3.2);
+       air(.036,.066,2580,1.45,.243,.001);tone(.041,.079,1550,868,.185,.001,3.2);
        tone(.036,.074,363,190,.157);break;
      case 'armor':
-       latch(.018,.173);air(.017,.102,681,1.8,.142);
-       tone(.021,.194,795,748,.144);tone(.029,.12,1341,1168,.118);break;
+       latch(.037,.168);air(.039,.117,706,1.8,.187);
+       tone(.046,.24,831,783,.135);tone(.058,.147,1451,1344,.12);
+       tone(.046,.158,2761,2717,.102,.001);air(.094,.125,3893,2.63,.083);break;
      case 'kill':
        air(0,.135,1080,.78,.139);body(.002,.183);
        tone(.021,.132,492,776,.126);tone(.066,.21,1160,916,.086);break;
@@ -183,23 +253,30 @@ function makeTideSound(){
        tone(.009,.332,2072,354,.086,.004,4.6);wash(.04,.4,.114);break;
      case 'freeze':
        air(0,.123,2240,.95,.205,.001);body(.004,.178,222);
-       glass(.003,.149,1031);glass(.153,.076,736);air(.01,.46,1450,1.2,.083);break;
+       glass(.003,.195,1131);glass(.153,.117,736);air(.01,.46,1450,1.2,.114);break;
      case 'charge':
        // Rises over the actual one-second charge. Leave a short gap for the beam attack.
-       tone(0,.978,126,641,.089,.87,4);
-       tone(.103,.862,269,1304,.055,.74,6);
-       air(0,.97,447,1.8,.082,.79,5);
+       tone(0,.978,126,641,.063,.87,4);
+       tone(.103,.862,269,1304,.038,.74,6);
+       air(0,.97,447,1.8,.132,.79,5);
        air(.341,.608,1462,2.1,.049,.532,5);
-       latch(.883,.107);break;
+       for(let k=0;k<6;k++)air(.28+k*.104,.092,841+k*281,4,.048+k*.008,.034);
+       latch(.883,.137);break;
      case 'beam':
        body(.003,.32,189);air(0,.27,1240,.77,.218,.0017,3.7);
        tone(.003,.401,762,105,.205,.003,3.8);
        tone(.005,.355,1481,162,.095,.002,4.6);
-       air(.03,.593,371,.88,.139,.08);air(.061,.594,1900,1.9,.057,.047);break;
+       air(.03,.793,371,.88,.211,.08);air(.061,.594,1900,1.9,.109,.047);
+       tone(.012,.49,119,43,.297,.009,3.55);air(.038,.97,103,.98,.195,.049,3.9);break;
      case 'combo':
        // Offset the reward so the beam and the fracture can be distinguished.
-       glass(.082,.154,790);tone(.144,.392,434,851,.124,.014,3.2);
-       tone(.167,.415,934,1679,.078,.017,3.8);wash(.098,.51,.091);break;
+       body(.116,.31,144);air(.115,.288,2108,.92,.23);
+       for(let i=0;i<14;i++){
+         const t=.13+.52*Math.random()**2,base=810+2120*Math.random();
+         tone(t,.14+Math.random()*.28,base,base*.972,.078,.0008,4.6);
+         air(t,.074,base,3,.075,.001);
+       }
+       glass(.22,.107,870);wash(.178,.77,.142);break;
      case 'roll':wash(0,.297,.15);air(.088,.169,221,.79,.121);latch(.228,.066);break;
      case 'perfect':
        air(0,.127,1234,1.3,.155);tone(.018,.284,1260,314,.17);
@@ -246,31 +323,22 @@ function makeTideSound(){
    return buffer;
  }
 
- // Quiet, independent swells on either side of the boulevard. Shared looping
- // noise with two incommensurate modulation rates avoids a repeating wave cue.
- function shore(){
-   const sea=ctx.createBuffer(1,rate*3,rate),data=sea.getChannelData(0);
-   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-   for(const [offset,hz,pan,speed,amount] of [[0,205,-.58,.113,.049],[1.21,353,.66,.081,.031],[.51,1425,-.16,.154,.007]]){
-     const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
-     const tide=ctx.createOscillator(),depth=ctx.createGain();
-     noise.buffer=sea;noise.loop=true;
-     filter.type='lowpass';filter.frequency.value=hz;filter.Q.value=-1;
-     g.gain.value=amount;tide.frequency.value=speed;depth.gain.value=amount*.48;
-     tide.connect(depth);depth.connect(g.gain);
-     noise.connect(filter);filter.connect(g);
-     if(ctx.createStereoPanner){
-       const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(action);
-     }else g.connect(action);
-     tide.start();noise.start(0,offset);
-   }
+ const levels=Object.fromEntries(tideChannels.map(k=>[k,80]));
+ const alertSounds=new Set(['prime','incoming','alarm','breach','perfect','injury','combo','win','lose','switch']);
+ const noisy=new Set(['pistol','rifle','bat','tread','claws','hit','armor','bootWet','bootWood','bootStone','bootSnow','bootMetal','casing']);
+ const variants=new Map();
+ let roomTone=null,sceneId=1,space='street',firstPerson=true,sceneTime=0,occluded=null;
+ function balance(next){
+   for(const k of tideChannels)if(Number.isFinite(next[k]))levels[k]=clamp(next[k],0,100);
+   roomTone?.setLevels(levels);
  }
  function setup(){
    master=ctx.createGain();master.gain.value=level;
    // Pause only the battlefield bus. Menu sounds still pass through the same
    // volume, compressor and safety limiter, including in the settings sheet.
    world=ctx.createGain();world.gain.value=paused?0:1;world.connect(master);
-   action=ctx.createGain();action.connect(world);
+   roomTone=makeCityMix(ctx,world,master);
+   roomTone.setLevels(levels,true);roomTone.place(sceneId,space,firstPerson,sceneTime);
    const guard=ctx.createDynamicsCompressor();
    guard.threshold.value=-9;guard.knee.value=6;guard.ratio.value=9;
    guard.attack.value=.003;guard.release.value=.156;
@@ -286,7 +354,7 @@ function makeTideSound(){
      });
      guard.connect(pad);pad.connect(limit);limit.connect(ctx.destination);
    }else guard.connect(ctx.destination);
-   shore();
+
  }
  function unlock(interactive=false){
    if(disposed)return;
@@ -310,41 +378,54 @@ function makeTideSound(){
    const scale=Math.max(2,d),side=(x*rightX+z*rightZ)/scale;
    const rear=Math.max(0,(z*rightX-x*rightZ)/scale);
    const attenuation=1/Math.sqrt(1+(Math.max(0,d-1.55)/6.1)**2);
-   const floor=important?.58:confirm?.68:.062;
+   const floor=important?.56:confirm?.61:.045;
+   const wall=v.blocked&&!important;
    const time=ctx.currentTime;
-   adjust(gain.gain,amount*(floor+(1-floor)*attenuation),time,instant);
-   if(pan)adjust(pan.pan,side*(confirm?.38:.86),time,instant);
-   adjust(filter.frequency,Math.max(important?3400:1460,14200/(1+d*.078+rear*3.8)),time,instant);
+   adjust(gain.gain,amount*(floor+(1-floor)*attenuation)*(wall?.58:1),time,instant);
+   if(pan)adjust(pan.pan,side*(confirm?.61:.95),time,instant);
+   const cutoff=wall?1250:Math.max(important?3400:1460,15700/(1+d*.094+rear*4.2));
+   adjust(filter.frequency,cutoff,time,instant);
  }
- function listen(position,yaw){
+ function listen(position,yaw,wave=1,where='street',eye=true,t=0,blocked=null){
    if(disposed||!position)return;
    px=finite(position.x);py=finite(position.y);pz=finite(position.z);
    rightX=Math.cos(finite(yaw));rightZ=Math.sin(finite(yaw));
-   for(const v of voices)if(v.pos)locate(v);
+   sceneId=wave;space=where;firstPerson=eye;sceneTime=t;occluded=blocked;
+   roomTone?.place(wave,where,eye,t);
+   for(const v of voices)if(v.pos&&!v.released)locate(v);
  }
- function duck(seconds){
-   const t=ctx.currentTime,until=t+seconds;
-   if(until<=quietUntil)return;
-   quietUntil=until;
-   const g=action.gain;
-   g.cancelScheduledValues(t);
-   g.setTargetAtTime(.39,t,.009);
-   g.setTargetAtTime(1,until,.089);
+ function fade(v){
+   if(!ctx||v.released)return;
+   v.released=true;
+   const t=ctx.currentTime;
+   v.gain.gain.cancelScheduledValues(t);
+   v.gain.gain.setTargetAtTime(0,t,.009);
+   v.source.stop(t+.046);
  }
- function play(name,pos=null,strength=1){
+ function reset(){
+   for(const v of voices)if(!uiVoices.has(v))fade(v);
+   last.clear();roomTone?.clearDips();roomTone?.finish(false);
+ }
+ function play(name,pos=null,strength=1,route=null){
+   if(name==='win'||name==='lose')roomTone?.finish(true);
    if(disposed||level<=0||!Number.isFinite(strength)||strength<=0||typeof name!=='string')return;
    const ui=name.startsWith('ui');
-   if(ui)unlock(true);
+   if(ui&&levels.ui)unlock(true);
    if(!ctx||(paused&&!ui))return;
    const now=ctx.currentTime,important=priority.has(name),confirm=detail.has(name);
-   const key=name+(pos?'@':'');
+   const channel=ui?'ui':route||(alertSounds.has(name)||confirm?'cue':pos?'field':'self');
+   if(!levels[channel])return;
+   const key=name+'@'+channel;
    if(name==='switch'&&switchGuard!==null)return;
-   const gap=ui?(name==='uiDial'?.09:0):important?.085:confirm?.045:.029;
-   if(now-(last.get(key)??-1)<gap||!ui&&voices.size-uiVoices.size>=(important?38:27))return;
-   let buffer=sounds.get(name);
+   const gap=ui?(name==='uiDial'?.09:0):important?.085:confirm?.045:channel==='field'?.065:.029;
+   if(now-(last.get(key)??-1)<gap||!ui&&voices.size-uiVoices.size>=(important?38:channel==='field'?22:28))return;
+   const variation=noisy.has(name)?((variants.get(name)||0)+1)%3:0;
+   if(noisy.has(name))variants.set(name,variation);
+   const sample=name+variation;
+   let buffer=sounds.get(sample);
    if(!buffer){
      buffer=bake(name);if(!buffer)return;
-     sounds.set(name,buffer);
+     sounds.set(sample,buffer);
    }
    last.set(key,now);
    if(ui){
@@ -362,7 +443,7 @@ function makeTideSound(){
      }
      if(paused)sleepAfterTail();
    }
-   if(important)duck(priority.get(name));
+   if(important)roomTone.focus(name,priority.get(name));
    const source=ctx.createBufferSource(),gain=ctx.createGain();
    const v={source,gain,important,confirm,amount:clamp(strength,0,1.6)};
    source.buffer=buffer;
@@ -371,16 +452,31 @@ function makeTideSound(){
    let output=gain;
    if(pos){
      v.pos={x:finite(pos.x),y:finite(pos.y),z:finite(pos.z)};
+     // At most one line check per onset, not one per sound per frame.
+     v.blocked=channel==='field'&&occluded&&occluded(v.pos);
      v.filter=ctx.createBiquadFilter();v.filter.type='lowpass';v.filter.Q.value=-3;
      output.connect(v.filter);output=v.filter;
      if(ctx.createStereoPanner){v.pan=ctx.createStereoPanner();output.connect(v.pan);output=v.pan}
      locate(v,true);
-   }else gain.gain.value=v.amount;
-   output.connect(ui?master:important||confirm?world:action);
+   }else{
+     gain.gain.value=v.amount;
+     if(ctx.createStereoPanner&&(name==='casing'||name.startsWith('boot'))){
+       const lateral=ctx.createStereoPanner();
+       lateral.pan.value=name==='casing'?.48+Math.random()*.34:strength>.5?.16:-.16;
+       output.connect(lateral);output=lateral;
+     }
+   }
+   output.connect(roomTone.bus[channel]);
    voices.add(v);
    if(ui)uiVoices.add(v);
    source.onended=()=>{if(ui)uiVoices.delete(v);voices.delete(v);source.disconnect();output.disconnect()};
    source.start();
+   if(name==='flight'&&pos)return {
+     at(p){if(!v.released){v.pos.x=p.x;v.pos.y=p.y;v.pos.z=p.z}},
+     stop(){fade(v)}
+   };
+   if(channel==='self'&&(name==='pistol'||name==='rifle')&&firstPerson)
+     play('casing',null,name==='pistol'?1:.72);
  }
  function volume(n){
    if(!Number.isFinite(n)||disposed)return;
@@ -388,7 +484,7 @@ function makeTideSound(){
      // A fast mute/unmute pair straddles two different commands, even if
      // the browser has not yet dispatched the previous guard's timer.
      clearTimeout(switchGuard);switchGuard=null;
-     last.delete('switch');last.delete('uiDial');
+     last.delete('switch@cue');last.delete('uiDial@ui');
    }
    level=clamp(n,0,1);
    if(ctx)master.gain.setTargetAtTime(level,ctx.currentTime,.011);
@@ -408,9 +504,10 @@ function makeTideSound(){
  function dispose(){
    if(disposed)return;
    disposed=true;clearTimeout(sleepTimer);clearTimeout(switchGuard);
-   uiVoices.clear();voices.clear();sounds.clear();last.clear();
+   roomTone?.dispose();roomTone=null;
+   uiVoices.clear();voices.clear();sounds.clear();last.clear();variants.clear();
    if(ctx){try{ctx.close()?.catch(()=>{})}catch{}ctx=null}
-   master=world=action=null;
+   master=world=null;
  }
- return {unlock,play,listen,pause,volume,dispose};
+ return {unlock,play,listen,pause,volume,balance,reset,dispose};
 }

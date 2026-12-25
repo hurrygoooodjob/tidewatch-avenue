@@ -30,13 +30,13 @@
   <div id="shortHelp" hidden></div>
   <header id="status" class="cw-plate row"><span id="lifeIcon"></span><b id="life">12</b><em></em><span id="goldIcon"></span><b id="gold">0</b><button id="upgradeMode" aria-pressed="false" aria-label="升级技能">＋</button></header>
   <section id="top" class="cw-plate"><div class="row"><span id="place">潮汐大道</span><em></em><span id="wave">第 1 / 8 波</span></div><div id="track"></div><div id="missionBar"><i></i></div></section>
-  <div id="tools" class="row">  <section id="framing" class="cw-plate" role="group" aria-label="第三人称人物位置" hidden>
-   <span><kbd>Z</kbd> 人物</span>
+  <div id="tools" class="row">  <section id="framing" class="cw-plate" role="group" aria-label="第三人称人物位置" aria-keyshortcuts="Z" title="按 Z 切换人物位置" hidden>
+   <kbd aria-hidden="true">Z</kbd>
    <button aria-label="人物靠左" title="人物靠左 · 右肩镜头" data-side="-1">左</button>
    <button aria-label="人物居中" title="人物居中 · 正后方" data-side="0">中</button>
    <button aria-label="人物靠右" title="人物靠右 · 左肩镜头" data-side="1">右</button>
   </section>
-<button id="shiftCam" hidden aria-label="调整越肩位置">中</button><button id="speaker" class="cw-button" aria-label="音效开关" title="音效开关 (M)"><svg viewBox="0 0 24 22" width="21"><path fill="currentColor" d="M1 8h4l7-6v18l-7-6H1z"/><g stroke="currentColor" fill="none" stroke-width="2.2"><path d="M15 6q5 5 0 10m3-14q9 9 0 18"/><path d="m15 7 8 8m0-8-8 8"/></g></svg></button><button class="cw-button" id="quiet" aria-pressed="false" aria-keyshortcuts="N" title="精简界面 (N)" aria-label="精简界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 10V4H8M16 4H22V10M22 14V20H16M8 20H2V14M9 12H15M12 9V15"/></svg></button><button id="cam" class="cw-button" title="切换视角 (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6H14V18H3ZM14 10L21 6V18L14 14"/></svg><kbd>V</kbd><span id="mode">第三人称</span></button><button id="pause" class="cw-button" aria-label="暂停与操作说明" title="暂停与操作说明 (Esc)">Ⅱ</button></div>
+<button id="shiftCam" hidden aria-label="调整越肩位置">中</button><button id="speaker" class="cw-button" aria-label="音效开关" title="音效开关 (M)"><svg viewBox="0 0 24 22" width="21"><path fill="currentColor" d="M1 8h4l7-6v18l-7-6H1z"/><g stroke="currentColor" fill="none" stroke-width="2.2"><path d="M15 6q5 5 0 10m3-14q9 9 0 18"/><path d="m15 7 8 8m0-8-8 8"/></g></svg></button><button class="cw-button" id="quiet" aria-pressed="false" aria-keyshortcuts="N" title="精简界面 (N)" aria-label="精简界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 10V4H8M16 4H22V10M22 14V20H16M8 20H2V14M9 12H15M12 9V15"/></svg></button><button id="cam" class="cw-button" aria-keyshortcuts="V" aria-label="切换第一人称和第三人称" title="按 V 切换第一人称和第三人称"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6H14V18H3ZM14 10L21 6V18L14 14"/></svg><span id="mode">第三人称</span><kbd aria-hidden="true">V</kbd></button><button id="pause" class="cw-button" aria-label="暂停与操作说明" title="暂停与操作说明 (Esc)">Ⅱ</button></div>
   <div id="orders" hidden></div><div id="frostcue" hidden><b id="frostLabel"></b></div><div id="rangeNote" hidden>超出攻击距离</div>
   <div id="field" hidden><button id="mark" class="cw-button"><kbd>G</kbd><span id="markLabel">请求冻结</span></button><button id="grid" class="cw-button"><kbd>X</kbd> <span id="gridLabel">路口电网</span></button></div>
   <div id="call" hidden></div>
@@ -65,14 +65,16 @@
  <div id="summary"></div><h1 id="title">守塔暂停</h1><div id="normalPause"><div id="helpTabs" class="row"><button data-page="moves">操作</button><button data-page="kit">角色技能</button><button data-page="prefs">画面与声音</button></div><div id="help"></div>
  <div class="row" id="tweak"><label for="sens">转向灵敏度</label><input type="range" min="25" max="175" value="85" id="sens"><button id="quality" class="cw-button">精细画质</button></div>
  </div>
- <div id="mix" class="row"><label for="volume">音效</label><input id="volume" type="range" min="0" max="100" step="1"><label><input id="soft" type="checkbox"> 减少闪光</label></div>
+ <div id="mix" class="row"><select id="mixPart" aria-label="选择音量类别" title="分项调节音量">
+   <option value="master">总音量</option><option value="self">自身动作</option><option value="field">队友与敌人</option><option value="air">环境声</option><option value="cue">命中与预警</option><option value="ui">界面音效</option>
+  </select><input id="volume" type="range" min="0" max="100" step="1" aria-label="总音量"><output id="mixValue" for="volume"></output><label><input id="soft" type="checkbox"> 减少闪光</label></div>
  <div id="report" hidden></div>
  <section id="keyConfig" hidden>
   <div class="row" id="presets"><button id="mode-action" class="cw-button">WASD 移动</button><button id="mode-classic" class="cw-button">经典点地</button></div>
   <p id="styleInfo"></p>
   <div id="mappings"></div>
   <p id="keyStatus" aria-live="polite"></p>
-  <div id="fixedKeys"><span id="lookKeys"><kbd>鼠标</kbd> 转向</span><span><kbd id="moveKeys">WASD</kbd> 移动</span><span><kbd id="fireKeys">I / 左键</kbd> 攻击</span><span><kbd>1 / 2 / 3</kbd> 换人</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Tab</kbd> 俯瞰</span><span><kbd>V / Z</kbd> 视角</span><span><kbd>F</kbd> 对准目标</span><span><kbd>U + 技能</kbd> 升级</span><span><kbd>N</kbd> 精简界面</span><span><kbd>O</kbd> 战前菜单</span></div>
+  <div id="fixedKeys"><span id="lookKeys"><kbd>鼠标</kbd> 转向</span><span><kbd id="moveKeys">WASD</kbd> 移动</span><span><kbd id="fireKeys">I / 左键</kbd> 攻击</span><span><kbd>1 / 2 / 3</kbd> 换人</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Tab</kbd> 俯瞰</span><span><kbd>V</kbd> 切换人称</span><span><kbd>Z</kbd> 越肩换位</span><span><kbd>F</kbd> 对准目标</span><span><kbd>U + 技能</kbd> 升级</span><span><kbd>N</kbd> 精简界面</span><span><kbd>O</kbd> 战前菜单</span></div>
   <button id="editLayout" class="cw-button" aria-haspopup="dialog"><svg viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="22" height="18" rx="3"/><path d="M6 12h6m-3-3v6M15 7h2m2 3h2m-5 4h2"/></svg>自定义按键布局 <span id="layoutStatus"></span><span aria-hidden="true">›</span></button>
   <div id="touchPrefs">
    <label for="padOpacity">战斗按钮不透明度 <output id="opacityValue" for="padOpacity"></output></label>

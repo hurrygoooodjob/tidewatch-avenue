@@ -161,6 +161,14 @@ body:has(#sight:not([hidden])) #hint{display:none}
 #mix{margin:12px auto;justify-content:center;gap:12px;accent-color:#8de6cc}
 #mix input{vertical-align:middle;pointer-events:auto}
 #mix #volume{width:32%}
+#mix #mixPart{
+ color:#adf5df;font:inherit;background:#0f2535;border:1px solid #87dbcb72;
+ padding:6px 3px;border-radius:4px;pointer-events:auto;cursor:pointer
+}
+#mix #mixPart:focus-visible{outline:2px solid var(--gold)}
+#mixValue{color:var(--gold);min-width:3.5em;text-align:left;pointer-events:none}
+#mix label{white-space:nowrap}
+@media(max-width:375px){#mix #mixPart{padding-inline:0;font-size:12px}#mixValue{font-size:12px;min-width:2.9em}}
 #other{color:var(--cool)}
 #options button{padding:7px 10px}
 #report{color:#ffe9bf;margin:15px auto}
@@ -239,11 +247,16 @@ button:focus-visible{outline:2px solid #ffe39c;outline-offset:2px}
 #hudLayer #tools button:hover,#hudLayer #tools button[aria-pressed=true]:not(#speaker){color:var(--cool);background:#67eeda30}
 #hudLayer #tools #speaker[aria-pressed=false]{color:#ff9c87}
 #hudLayer #tools #cam{width:auto;gap:6px;font-size:13px;padding-inline:7px}
-#cam kbd{display:none}
+#tools kbd{
+ display:inline-grid;place-items:center;flex:none;width:19px;height:19px;
+ font-size:14px;line-height:1;color:#ffe4a6;background:#091526a6;
+ border:1px solid #ffdb9394;border-radius:3px;box-shadow:inset 0 -2px #f8cb7533
+}
+.phone #cam kbd{display:none}
 #hudLayer #tools #pause{font-size:16px}
 #tools #framing{width:auto;padding-right:4px;border-right:1px solid var(--hair);margin-right:3px}
 #hudLayer #framing button{font-size:12px;width:25px;height:25px}
-#framing span{display:none}
+#framing kbd{margin:0 4px 0 3px}
 #brand{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:3px 10px;background:var(--glass);padding:7px 11px;color:#fff0ce;text-align:left;border:1px solid var(--hair)}
 #brand>svg{width:29px;grid-row:1/3}
 #brand em{grid-column:3;grid-row:1/3;font-style:normal;color:var(--cool);display:flex;align-items:center;gap:3px;font-size:13px;border-left:1px solid var(--hair);padding-left:9px}
@@ -351,7 +364,6 @@ body:not(.maplook):not(.menuOpen) #planner,.maplook:not(.menuOpen) #extras{displ
 #fieldTip,#hint,#shortHelp,#sight{bottom:calc(var(--inset) + var(--dock) + 21px);font-size:14px;left:50%;transform:translateX(-50%)}
 #shortHelp,#hint,#call{position:absolute;white-space:nowrap;padding:3px 16px}
 #hint{top:auto;color:var(--gold)}
-#hudLayer #tools #cam kbd{display:none}
 #hudLayer #tools #framing button[aria-pressed=true]{color:#a3ffed;background:#54dfc53a}
 #hudLayer #party button .name span{white-space:nowrap}
 .maplook #brand [data-fn=choose],body:not(.maplook) #brand [data-fn=more]{display:none}
@@ -405,7 +417,7 @@ body:has(#veil:not([hidden])) #hudLayer{visibility:hidden}
  :root{--inset:12px;--dock:45px}
  .maplook #sorties button{width:43px}
  .maplook #sorties svg{width:21px}
- #hudLayer #tools #cam{padding-inline:5px}
+ #hudLayer #tools #cam{padding-inline:5px;gap:4px}
  #hudLayer #tools #cam span{display:none}
  #brand>svg{width:25px}
  #brand{gap:3px 6px;padding:6px 9px}
@@ -507,7 +519,12 @@ body:has(#veil:not([hidden])) #hudLayer{visibility:hidden}
  #hudLayer #practiceTools{left:6px}
  #hudLayer #sorties button,#hudLayer #extras button{font-size:13px}
 }
+@media(max-width:374px) and (min-height:481px){
+ body:not(.phone) #hudLayer #top{left:var(--left);transform:none}
+}
 @media(max-width:420px){
+ body:not(.phone) #hudLayer #tools #cam{padding-inline:3px;gap:2px}
+ body:not(.phone) #hudLayer #tools #cam svg{width:15px}
  #perches button,#visit button,#hudLayer #deploy button{padding-inline:4px;font-size:12px}
  #hudLayer #sorties svg{width:18px}
  #hudLayer #sorties small{font-size:11px}
@@ -1568,13 +1585,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="shortHelp" hidden></div>
   <header id="status" class="cw-plate row"><span id="lifeIcon"></span><b id="life">12</b><em></em><span id="goldIcon"></span><b id="gold">0</b><button id="upgradeMode" aria-pressed="false" aria-label="升级技能">＋</button></header>
   <section id="top" class="cw-plate"><div class="row"><span id="place">潮汐大道</span><em></em><span id="wave">第 1 / 8 波</span></div><div id="track"></div><div id="missionBar"><i></i></div></section>
-  <div id="tools" class="row">  <section id="framing" class="cw-plate" role="group" aria-label="第三人称人物位置" hidden>
-   <span><kbd>Z</kbd> 人物</span>
+  <div id="tools" class="row">  <section id="framing" class="cw-plate" role="group" aria-label="第三人称人物位置" aria-keyshortcuts="Z" title="按 Z 切换人物位置" hidden>
+   <kbd aria-hidden="true">Z</kbd>
    <button aria-label="人物靠左" title="人物靠左 · 右肩镜头" data-side="-1">左</button>
    <button aria-label="人物居中" title="人物居中 · 正后方" data-side="0">中</button>
    <button aria-label="人物靠右" title="人物靠右 · 左肩镜头" data-side="1">右</button>
   </section>
-<button id="shiftCam" hidden aria-label="调整越肩位置">中</button><button id="speaker" class="cw-button" aria-label="音效开关" title="音效开关 (M)"><svg viewBox="0 0 24 22" width="21"><path fill="currentColor" d="M1 8h4l7-6v18l-7-6H1z"/><g stroke="currentColor" fill="none" stroke-width="2.2"><path d="M15 6q5 5 0 10m3-14q9 9 0 18"/><path d="m15 7 8 8m0-8-8 8"/></g></svg></button><button class="cw-button" id="quiet" aria-pressed="false" aria-keyshortcuts="N" title="精简界面 (N)" aria-label="精简界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 10V4H8M16 4H22V10M22 14V20H16M8 20H2V14M9 12H15M12 9V15"/></svg></button><button id="cam" class="cw-button" title="切换视角 (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6H14V18H3ZM14 10L21 6V18L14 14"/></svg><kbd>V</kbd><span id="mode">第三人称</span></button><button id="pause" class="cw-button" aria-label="暂停与操作说明" title="暂停与操作说明 (Esc)">Ⅱ</button></div>
+<button id="shiftCam" hidden aria-label="调整越肩位置">中</button><button id="speaker" class="cw-button" aria-label="音效开关" title="音效开关 (M)"><svg viewBox="0 0 24 22" width="21"><path fill="currentColor" d="M1 8h4l7-6v18l-7-6H1z"/><g stroke="currentColor" fill="none" stroke-width="2.2"><path d="M15 6q5 5 0 10m3-14q9 9 0 18"/><path d="m15 7 8 8m0-8-8 8"/></g></svg></button><button class="cw-button" id="quiet" aria-pressed="false" aria-keyshortcuts="N" title="精简界面 (N)" aria-label="精简界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 10V4H8M16 4H22V10M22 14V20H16M8 20H2V14M9 12H15M12 9V15"/></svg></button><button id="cam" class="cw-button" aria-keyshortcuts="V" aria-label="切换第一人称和第三人称" title="按 V 切换第一人称和第三人称"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6H14V18H3ZM14 10L21 6V18L14 14"/></svg><span id="mode">第三人称</span><kbd aria-hidden="true">V</kbd></button><button id="pause" class="cw-button" aria-label="暂停与操作说明" title="暂停与操作说明 (Esc)">Ⅱ</button></div>
   <div id="orders" hidden></div><div id="frostcue" hidden><b id="frostLabel"></b></div><div id="rangeNote" hidden>超出攻击距离</div>
   <div id="field" hidden><button id="mark" class="cw-button"><kbd>G</kbd><span id="markLabel">请求冻结</span></button><button id="grid" class="cw-button"><kbd>X</kbd> <span id="gridLabel">路口电网</span></button></div>
   <div id="call" hidden></div>
@@ -1603,14 +1620,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <div id="summary"></div><h1 id="title">守塔暂停</h1><div id="normalPause"><div id="helpTabs" class="row"><button data-page="moves">操作</button><button data-page="kit">角色技能</button><button data-page="prefs">画面与声音</button></div><div id="help"></div>
  <div class="row" id="tweak"><label for="sens">转向灵敏度</label><input type="range" min="25" max="175" value="85" id="sens"><button id="quality" class="cw-button">精细画质</button></div>
  </div>
- <div id="mix" class="row"><label for="volume">音效</label><input id="volume" type="range" min="0" max="100" step="1"><label><input id="soft" type="checkbox"> 减少闪光</label></div>
+ <div id="mix" class="row"><select id="mixPart" aria-label="选择音量类别" title="分项调节音量">
+   <option value="master">总音量</option><option value="self">自身动作</option><option value="field">队友与敌人</option><option value="air">环境声</option><option value="cue">命中与预警</option><option value="ui">界面音效</option>
+  </select><input id="volume" type="range" min="0" max="100" step="1" aria-label="总音量"><output id="mixValue" for="volume"></output><label><input id="soft" type="checkbox"> 减少闪光</label></div>
  <div id="report" hidden></div>
  <section id="keyConfig" hidden>
   <div class="row" id="presets"><button id="mode-action" class="cw-button">WASD 移动</button><button id="mode-classic" class="cw-button">经典点地</button></div>
   <p id="styleInfo"></p>
   <div id="mappings"></div>
   <p id="keyStatus" aria-live="polite"></p>
-  <div id="fixedKeys"><span id="lookKeys"><kbd>鼠标</kbd> 转向</span><span><kbd id="moveKeys">WASD</kbd> 移动</span><span><kbd id="fireKeys">I / 左键</kbd> 攻击</span><span><kbd>1 / 2 / 3</kbd> 换人</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Tab</kbd> 俯瞰</span><span><kbd>V / Z</kbd> 视角</span><span><kbd>F</kbd> 对准目标</span><span><kbd>U + 技能</kbd> 升级</span><span><kbd>N</kbd> 精简界面</span><span><kbd>O</kbd> 战前菜单</span></div>
+  <div id="fixedKeys"><span id="lookKeys"><kbd>鼠标</kbd> 转向</span><span><kbd id="moveKeys">WASD</kbd> 移动</span><span><kbd id="fireKeys">I / 左键</kbd> 攻击</span><span><kbd>1 / 2 / 3</kbd> 换人</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Tab</kbd> 俯瞰</span><span><kbd>V</kbd> 切换人称</span><span><kbd>Z</kbd> 越肩换位</span><span><kbd>F</kbd> 对准目标</span><span><kbd>U + 技能</kbd> 升级</span><span><kbd>N</kbd> 精简界面</span><span><kbd>O</kbd> 战前菜单</span></div>
   <button id="editLayout" class="cw-button" aria-haspopup="dialog"><svg viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="22" height="18" rx="3"/><path d="M6 12h6m-3-3v6M15 7h2m2 3h2m-5 4h2"/></svg>自定义按键布局 <span id="layoutStatus"></span><span aria-hidden="true">›</span></button>
   <div id="touchPrefs">
    <label for="padOpacity">战斗按钮不透明度 <output id="opacityValue" for="padOpacity"></output></label>
@@ -5270,6 +5289,7 @@ function retryPractice(){
  if(dodgePractice)beginPractice('dodge');else if(drill)repeatCombo();
 }
 function clearShot(){
+ systemAudio.reset();
  pickedUnit=null;practiceOrigin=null;
  if(typeof clearInputs==='function')clearInputs();
  resetHunt();
@@ -7618,6 +7638,300 @@ function makeAtmosphere(scene,glow,avenue,street){
   return {update,event,impact};
 }
 
+// The eight dioramas share one strip of raw noise. Short, slow control
+// signals drive the filters, passing sounds and weather on the audio clock.
+// Neither the game loop nor a timer has to schedule individual raindrops.
+function makeDistrictAir(ctx,destination){
+ const tau=2*Math.PI,sr=ctx.sampleRate;
+ const raw=ctx.createBuffer(1,Math.ceil(sr*2.71),sr),samples=raw.getChannelData(0);
+ let seed=7919;
+ for(let i=0;i<samples.length;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   samples[i]=seed/2147483648-1;
+ }
+ const graphs=new Set();
+ let current=null,closed=false;
+ const swell=(t,start,span)=>t>start&&t<start+span?Math.sin(Math.PI*(t-start)/span)**2:0;
+ const decay=(t,fall,attack=.012)=>t<0?0:Math.min(1,t/attack)*Math.exp(-t/fall);
+ function set(wave,elapsedSeconds=0){
+   if(closed||current?.wave===wave||!Number.isInteger(wave)||wave<1||wave>8)return;
+   const now=ctx.currentTime,clock=Number.isFinite(elapsedSeconds)?Math.max(0,elapsedSeconds):0;
+   if(current){
+     current.bus.gain.setTargetAtTime(0,now,.046);
+     for(const src of current.sources)src.stop(now+.29);
+   }
+   const bus=ctx.createGain(),sources=[];
+   const graph={wave,bus,sources};
+   graphs.add(graph);current=graph;
+   bus.gain.value=0;bus.gain.setTargetAtTime(1,now,.077);bus.connect(destination);
+   let tap=0;
+   function begin(src,offset=0){
+     sources.push(src);src.start(now,offset);
+   }
+   // About 100 control samples per second for slow envelopes. Their playback
+   // rate gives the exact period, even when the game clock is already running.
+   function curve(param,period,fn,hz=100){
+     const n=Math.round(period*hz),buffer=ctx.createBuffer(1,n,8000);
+     const data=buffer.getChannelData(0);
+     for(let i=0;i<n;i++)data[i]=fn(period*i/n);
+     const src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;
+     src.playbackRate.value=buffer.duration/period;
+     param.value=0;src.connect(param);begin(src,(clock%period)*src.playbackRate.value);
+   }
+   function emit(input,pan,gain,period,shape,hz){
+     const amp=ctx.createGain();input.connect(amp);
+     if(shape)curve(amp.gain,period,t=>gain*shape(t),hz);
+     else amp.gain.value=gain;
+     if(ctx.createStereoPanner&&pan!==0){
+       const stereo=ctx.createStereoPanner();
+       if(typeof pan==='function')curve(stereo.pan,period,pan,32);
+       else stereo.pan.value=pan;
+       amp.connect(stereo);stereo.connect(bus);
+     }else amp.connect(bus);
+   }
+   // Unit white noise has variance 1/3. Compensate the bandpass energy so
+   // moving a layer from low surf to fine rain doesn't change its loudness.
+   function band(freq,q,pan,rms,period,shape,hz){
+     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();
+     const alpha=Math.sin(tau*freq/sr)/(2*q);
+     filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=q;
+     src.buffer=raw;src.loop=true;src.loopEnd=2.7-.103*tap;
+     src.connect(filter);
+     emit(filter,pan,rms*Math.sqrt(3*(1+alpha)/alpha),period,shape,hz);
+     begin(src,++tap*.263%src.loopEnd);
+     return filter;
+   }
+   function motor(freq,pan,peak,period,shape,hz){
+     const rotor=ctx.createOscillator();rotor.frequency.value=freq;
+     emit(rotor,pan,peak,period,shape,hz);
+     sources.push(rotor);rotor.start(now);
+     return rotor;
+   }
+   // Opposite, decorrelated sides with different swell periods. Keep space
+   // between them for the close, dry sound of the player's own weapon.
+   function bed(freq,q,rms,depth,period){
+     for(const side of [-1,1]){
+       const p=period+side*.94;
+       band(freq*(1+side*.115),q,side*.78,rms,p,t=>{
+         const a=tau*t/p;
+         return 1+depth*(.69*Math.sin(a*2+side)+.31*Math.sin(a*5));
+       });
+     }
+   }
+   switch(wave){
+     case 1:{ // Wet pavement, distant tyre spray and the 17-second elevated tram.
+       bed(260,.74,.018,.41,12.4);
+       band(1530,.85,.45,.013,8.8,t=>.29+.73*swell(t,.45,3.7)+.3*swell(t,5.4,3));
+       const pass=t=>swell(t,.16,6.2),pan=t=>.86*Math.sin(tau*(t-3.23)/17);
+       band(123,2.5,pan,.032,17,pass);
+       band(690,3.2,pan,.028,17,t=>pass(t)*(.17+decay(t%.63,.106)+.78*decay(t%.63-.16,.073)));
+       // The leading bogie squeals on the curve, then recedes.
+       const rail=band(1310,46,pan,.014,17,t=>swell(t,.88,1.32)+.4*swell(t,2.3,1.11));
+       curve(rail.frequency,17,t=>1030+268*swell(t,.63,3.47)+7*Math.sin(tau*98*t/17),91);
+       break;
+     }
+     case 2:{ // Spindrift and resonant, wind-loaded bridge stays.
+       bed(388,1.14,.019,.64,10.9);
+       band(147,.89,-.3,.012);
+       const creak=t=>swell(t,.74,.47)+.45*swell(t,1.34,.24)+.68*swell(t,7.4,.49);
+       const cable=band(289,39,-.73,.044,13.4,creak);
+       curve(cable.frequency,13.4,t=>247+97*creak(t)+5*Math.sin(tau*7.2*t));
+       const stay=band(563,44,.44,.023,11.9,t=>swell(t,.05,5.9)+.66*swell(t,7.7,3.9));
+       curve(stay.frequency,11.9,t=>522+98*swell(t,.05,5.95)+64*swell(t,7.68,4.12));
+       band(2240,.9,-.66,.009,7.3,t=>.33+.67*swell(t,1.4,4.1));
+       break;
+     }
+     case 3:{ // Fine courtyard rain, runoff and drops hitting two tiled eaves.
+       bed(1640,.94,.011,.38,12.7);
+       band(394,.87,0,.014);
+       // Two brief, irregular bird calls above the courtyard rain.
+       const bird=t=>swell(t,.86,.174)+.87*swell(t,1.082,.123)+.61*swell(t,4.12,.197)+.37*swell(t,4.48,.087);
+       const birdVoice=motor(2000,-.51,.046,15.1,bird,330);
+       curve(birdVoice.frequency,15.1,t=>2350+1160*bird(t+.031)+144*Math.sin(tau*12*t),330);
+       for(const side of [-1,1]){
+         const p=side<0?6.23:8.69;
+         const times=side<0?[.36,1.63,1.82,3.24,5.43]:[.84,2.59,4.11,4.46,5.07,7.7];
+         const drip=t=>{let a=0;for(const at of times)a+=decay(t-at,.043,.004);return a};
+         const drop=motor(840,side*.65,.066,p,drip,360);
+         curve(drop.frequency,p,t=>872+side*168+116*Math.sin(tau*t*3/p)-393*drip(t),360);
+         band(2583,1.36,side*.71,.018,p,drip,360);
+       }
+       break;
+     }
+     case 4:{ // The furnace breathes behind a pneumatic vent and distant forge.
+       bed(159,.78,.022,.47,9.27);
+       band(928,.9,.51,.017,7.83,t=>.49+.76*swell(t,.51,1.22)+.66*swell(t,3.85,2.7));
+       const hammer=(t,d)=>decay(t-.88,d)+.78*decay(t-1.38,d)+.86*decay(t-4.91,d)+.61*decay(t-8.67,d);
+       band(214,1.2,-.46,.035,10.9,t=>hammer(t,.16));
+       band(1236,4.3,-.46,.018,10.9,t=>hammer(t,.071));
+       motor(422,-.27,.041,10.9,t=>hammer(t-.04,.34));
+       motor(1084,-.42,.025,10.9,t=>hammer(t-.018,.192));
+       band(2910,1.7,-.56,.028,10.9,t=>hammer(t,.052),240);
+       break;
+     }
+     case 5:{ // Breakwater wash, receding foam and a low foghorn across the bay.
+       bed(237,.71,.018,.84,14.71);
+       band(1190,.85,-.35,.016,8.6,t=>.24+.78*swell(t,.14,3.45)+.63*swell(t,4.66,3.9));
+       const horn=t=>swell(t,.7,2.91)+.56*swell(t,4.3,1.72);
+       motor(146.8,.32,.044,18.84,horn);
+       motor(295.4,.23,.019,18.84,horn);
+       const gull=t=>swell(t,.29,.52)+.6*swell(t,1.11,.411)+.48*swell(t,8.7,.67);
+       const call=band(1150,61,-.68,.026,16.1,gull,158);
+       curve(call.frequency,16.1,t=>851+575*gull(t+.105)+28*Math.sin(tau*8*t),235);
+       break;
+     }
+     case 6:{ // Blowing powder, crosswinds and a departing turbine.
+       bed(486,2.15,.015,.82,9.88);
+       band(1740,1.27,-.42,.012,8.7,t=>.34+.8*swell(t,.3,2.85)+.62*swell(t,4.16,3.91));
+       const fly=t=>swell(t,0,8.44),pan=t=>.86*Math.cos(tau*t/16.9);
+       band(121,.86,pan,.043,16.9,fly);
+       const engine=band(824,34,pan,.021,16.9,fly);
+       const turbine=motor(188,pan,.038,16.9,fly);
+       const speed=t=>1-.27*Math.tanh((t-3.93)*1.92);
+       curve(engine.frequency,16.9,t=>753*speed(t));
+       curve(turbine.frequency,16.9,t=>201*speed(t));
+       break;
+     }
+     case 7:{ // Two banks of rushing water. Thunder follows each distant flash by .45 s.
+       bed(311,.71,.019,.35,11.66);
+       band(2160,.74,.15,.012);
+       const rumble=t=>decay(t,.92,.06)+.56*decay(t-.33,.74,.093)+.35*decay(t-.94,.8,.16);
+       const pan=t=>.55*Math.cos(tau*(t-2.1)/12.6);
+       band(96,1.3,pan,.057,12.6,t=>rumble((t+10.5)%12.6)+.82*rumble((t+4.2)%12.6));
+       band(504,1.1,pan,.033,12.6,t=>decay((t+10.5)%6.3,.243,.018));
+       band(859,1.7,pan,.038,12.6,t=>decay((t+10.5)%6.3,.063,.004)+.48*decay((t+10.33)%6.3,.073),340);
+       break;
+     }
+     case 8:{ // Orbital ventilation, slowly beating rotors and cycling airlocks.
+       bed(197,2.11,.016,.32,17.13);
+       motor(94.4,-.21,.019);
+       motor(95.19,.33,.017,12.27,t=>.79+.17*Math.sin(tau*t/12.27));
+       band(532,8.2,.21,.011,9.18,t=>.52+.63*swell(t,.47,5.3));
+       band(1625,1.3,-.52,.021,10.42,t=>.12+decay(t-1.25,.69,.063)+.86*decay(t-6.3,.41,.095));
+       const servo=t=>swell(t,.56,.73)+swell(t,5.67,.63);
+       const actuator=band(563,24,-.55,.028,10.42,servo);
+       curve(actuator.frequency,10.42,t=>265+244*servo(t+.13));
+       band(239,1.29,-.52,.056,10.42,t=>decay(t-1.19,.093)+decay(t-6.26,.089));
+       break;
+     }
+   }
+   sources[0].onended=()=>{bus.disconnect();graphs.delete(graph)};
+ }
+ function dispose(){
+   if(closed)return;
+   closed=true;
+   for(const graph of graphs){
+     graph.bus.disconnect();
+     for(const src of graph.sources){src.onended=null;src.stop()}
+   }
+   graphs.clear();current=null;
+ }
+ return {set,dispose};
+}
+
+// All five levels are independent of the legacy master mute / volume.
+// Keep the dry player centred. The two street walls return a broader, darker
+// version, while menu sounds bypass the street and survive a paused game.
+const tideChannels=['self','field','cue','air','ui'];
+function makeCityMix(ctx,world,master){
+ const gain=(value=1)=>{const v=ctx.createGain();v.gain.value=value;return v};
+ const filter=(type,hz)=>{
+   const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=hz;f.Q.value=-3;return f;
+ };
+ const smooth=(p,v,t=.045)=>p.setTargetAtTime(v,ctx.currentTime,t);
+ const bus={},level={},dip={},until={};
+ for(const key of tideChannels){
+   const v=gain();bus[key]=v;level[key]=gain();dip[key]=gain();until[key]=0;
+   v.connect(level[key]);level[key].connect(dip[key]);
+ }
+ const outdoors=filter('lowpass',11000);
+ dip.air.connect(outdoors);outdoors.connect(world);
+ const closeTone=filter('lowpass',17000);
+ dip.self.connect(closeTone);closeTone.connect(world);
+ dip.field.connect(world);dip.cue.connect(world);dip.ui.connect(master);
+ bus.air.gain.value=.5;
+ const air=makeDistrictAir(ctx,bus.air);
+ // Only in-world sounds feed this high-passed reflection bus. Different
+ // arrival times on the two sides keep the transient located in the centre.
+ const reflections=filter('highpass',155);
+ const send=(input,v)=>{const s=gain(v);input.connect(s);s.connect(reflections);return s};
+ const near=send(closeTone,.66);
+ send(dip.field,.57);send(dip.cue,.21);
+ const taps=[];
+ for(const [pan,room] of [[-.73,true],[.68,true],[-.81,false],[.77,false]]){
+   const left=pan<0;
+   const tap=ctx.createDelay(.25);
+   tap.delayTime.value=room?(left?.014:.025):(left?.073:.117);
+   const color=filter('lowpass',room?4700:left?2460:3480);
+   const tail=gain(room?.46:.29),out=gain(0);
+   reflections.connect(tap);tap.connect(color);
+   color.connect(tail);tail.connect(tap);color.connect(out);
+   if(ctx.createStereoPanner){
+     const p=ctx.createStereoPanner();p.pan.value=pan;out.connect(p);p.connect(world);
+   }else out.connect(world);
+   taps.push({room,level:out.gain,left});
+ }
+ let district=0,stage='',first=true,airGain=1,ended=false;
+ // Fixed-length delay lines avoid a pitch wobble when crossing thresholds.
+ function place(wave,where,eye,t){
+   if(district===wave&&stage===where&&first===eye)return;
+   if(district!==wave)air.set(wave,t);
+   district=wave;stage=where;first=eye;
+   const inside=where==='room',open=where==='roof',map=where==='atlas';
+   const canyon=[0,1,.59,.87,1.06,.52,.48,.81,1.15][wave]||1;
+   smooth(outdoors.frequency,inside?1050:map?6200:11800,.105);
+   airGain=inside?.25:open?.79:map?.51:.66;
+   smooth(bus.air.gain,ended?0:airGain,.12);
+   smooth(closeTone.frequency,eye?17000:6750);
+   smooth(near.gain,eye?.7:1.02);
+   smooth(bus.self.gain,eye?.96:.82);
+   for(const tap of taps){
+     const early=inside?.45:open?.043:.135;
+     const late=inside?.055:open?.113:.27*canyon;
+     smooth(tap.level,(tap.room?early:late)*(tap.left?1:.86),.068);
+   }
+ }
+ function setLevels(settings,instant=false){
+   for(const key of tideChannels){
+     const target=(settings[key]??80)/80;
+     if(instant)level[key].gain.value=target;
+     else smooth(level[key].gain,target,.012);
+   }
+ }
+ // Letting a cue through lowers competing channels only. A short second
+ // event may never prematurely release a longer hold from a cast or alarm.
+ function lower(key,amount,duration){
+   const t=ctx.currentTime,p=dip[key].gain;
+   if(t+duration<=until[key])return;
+   until[key]=t+duration;
+   if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);
+   else {const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t)}
+   p.setTargetAtTime(amount,t,.012);
+   p.setTargetAtTime(1,until[key],.135);
+ }
+ function focus(name,seconds){
+   lower('field',.48,seconds);
+   lower('air',.52,seconds);
+   if(name!=='charge'&&name!=='beam')lower('self',.76,Math.min(.32,seconds));
+ }
+ function clearDips(){
+   const now=ctx.currentTime;
+   for(const key of ['air','field','self']){
+     const p=dip[key].gain;
+     p.cancelScheduledValues(now);p.setTargetAtTime(1,now,.05);
+     until[key]=0;
+   }
+ }
+ function finish(value){
+   if(ended===value)return;
+   ended=value;smooth(bus.air.gain,value?0:airGain,.15);
+ }
+ return {bus,place,focus,setLevels,finish,clearDips,dispose(){
+   air.dispose();reflections.disconnect();
+   for(const k of tideChannels){bus[k].disconnect();dip[k].disconnect()}
+ }};
+}
+
 // All sounds are synthesised locally. Bake layers into one short mono sample per effect
 // so a crowd of hits only needs one spatialised source per audible event.
 function makeTideSound(){
@@ -7626,11 +7940,11 @@ function makeTideSound(){
  const finite=n=>Number.isFinite(n)?n:0;
  const sounds=new Map(),voices=new Set(),last=new Map();
  const priority=new Map(Object.entries({
-   prime:.42,ice:.32,freeze:.36,charge:.93,beam:.46,combo:.55,perfect:.28,
+   incoming:.26,prime:.42,ice:.32,freeze:.36,charge:.93,beam:.46,combo:.55,perfect:.28,
    breach:.43,boss:.65,alarm:.42,dash:.33,break:.31,crash:.48,blackout:.64,restore:.52,win:1,lose:1
  }));
- const detail=new Set(['hit','armor','kill']);
- let ctx=null,master,world,action,quietUntil=0,paused=false,disposed=false,level=.8,sleepTimer;
+ const detail=new Set(['hit','armor','kill','thump']);
+ let ctx=null,master,world,paused=false,disposed=false,level=.8,sleepTimer;
  let switchGuard=null;
  const uiVoices=new Set();
  let px=0,py=0,pz=0,rightX=1,rightZ=0;
@@ -7750,31 +8064,101 @@ function makeTideSound(){
      case 'splash':air(.005,.161,820,.72,.22);tone(.026,.083,1190,1690,.071,.004);break;
      case 'pistol':
      case 'rifle':{
-       const rifle=name==='rifle',power=rifle?.78:1;
-       latch(0,.099*power);
-       air(.003,.062,rifle?2110:1540,1.16,.32*power,.0008,4.6);
-       air(.004,.143,rifle?780:538,.86,.21*power,.0017,3.6);
-       body(.005,.35*power,rifle?211:168);
-       tone(.004,.081,rifle?983:796,rifle?230:145,.124*power,.001,4.3);
-       if(rifle){
-         air(.018,.245,1855,2.7,.063,.029);
-         tone(.024,.179,1330,817,.065,.005);
-         tone(.031,.142,1867,1121,.037,.007);
+       const fast=name==='rifle';
+       // The initial crack, gas column, receiver return and distant exhaust
+       // have different envelopes. Vary their balance, not only the pitch.
+       const power=(fast?.69:.84)*(.92+Math.random()*.16);
+       const pitch=.93+Math.random()*.14;
+       const back=fast?.049:.082;
+       latch(0,.115*power);
+       air(.002,.052,(fast?3550:2750)*pitch,.9,.45*power,.00055,4.1);
+       air(.002,.092,(fast?1330:883)*pitch,1.05,.43*power,.0009,3.9);
+       air(.003,fast?.122:.182,fast?523:341,.84,.34*power,.0018,3.4);
+       tone(.003,.066,(fast?284:178)*pitch,fast?83:55,.42*power,.0016,2.35);
+       tone(.041,fast?.125:.208,fast?102:84,fast?55:41,.186*power,.013,3.9);
+       air(back,.038,1920*pitch,2.8,.251*power,.0007,4.6);
+       air(back+.015,.058,4280,1.2,.123,.001);
+       tone(back,.054,657*pitch,494,.081*power,.001);
+       air(.046,fast?.182:.34,513*pitch,.86,.165*power,.018,3.3);
+       air(.074,.33,1108,1.2,.089*power,.026,3.9);
+       if(fast){
+         air(.021,.156,2642,5,.097,.012);
+         tone(.012,.194,1450,810,.069,.003);
+         tone(.016,.124,2360,1090,.036,.004);
        }
-       // Slide returns after the pressure front. Pavement and facade reflections.
-       latch(rifle?.061:.085,.095*power);
-       air(.052,.26,468,.82,.094*power,.006);
-       air(.094,.29,861,.97,.058*power,.011);
        break;
      }
-     case 'bat':wash(0,.205,.178);tone(.009,.146,370,90,.147,.043,2.4);break;
+     case 'casing':{
+       const base=1830+Math.random()*960;
+       for(const [t,k] of [[.156,1],[.247,.58],[.319,.23]]){
+         air(t,.042,3410,1.82,.116*k,.0006);
+         tone(t,.127,base,base*.995,.121*k,.0006,4.3);
+         tone(t+.002,.073,base*1.71,base*1.702,.045*k,.001);
+       }
+       break;
+     }
+     case 'bat':
+       air(.004,.15,216,.8,.35,.047,3.8);air(.029,.158,1180,1.2,.226,.045,4.1);
+       tone(.02,.15,541,75,.137,.045,2.7);air(.11,.21,414,1.24,.144,.02);break;
+     case 'thump':
+       body(.005,.26,154);air(.008,.113,1055,1.6,.2);latch(.027,.081);break;
+     case 'tread':
+       body(0,.208,122);air(.009,.17,335,2,.128);latch(.04,.092);
+       air(.089,.176,1694,2,.092);tone(.085,.096,421,265,.082,.008);break;
+     case 'claws':
+       for(const t of [0,.071]){
+         air(t,.055,1442,1.2,.127);air(t+.007,.11,365,1.5,.152);
+         tone(t,.061,259,163,.099,.002);
+       }break;
+     case 'rotor':
+       for(let i=0;i<12;i++)air(.045*i,.095,329+i*9,1.4,.089*Math.sin((i+1)*Math.PI/13),.026,2.2);
+       tone(.004,.56,163,218,.068,.177,1.85);
+       air(0,.52,955,3.9,.063,.152,2.1);break;
+     case 'turbine':
+       air(0,1.4,117,1.8,.14,.32,2.35);air(.074,1.29,466,1.9,.071,.32,2.5);
+       tone(0,1.32,78,63,.14,.26,2.6);tone(.026,1.33,141,126,.056,.32,2.5);break;
+     case 'relay':
+       air(.002,.147,1250,1.3,.118,.001);tone(.001,.193,557,126,.122,.001,3.6);
+       air(.014,.24,519,1.4,.112,.029);break;
+     case 'flight':
+       air(0,2.06,1686,2.1,.102,.057,1.42);air(.02,2,466,.85,.128,.069,1.8);
+       for(let i=0;i<18;i++)air(.109*i,.13,3210+(i%4)*274,5,.065,.046);
+       break;
+     case 'triple':
+       for(const t of [0,.13,.26]){
+         latch(t,.078);air(t+.003,.088,1756,.98,.26,.001);
+         tone(t+.006,.155,815,226,.128,.001);body(t+.003,.18,253);
+       }break;
+     case 'fan':
+       for(let i=0;i<5;i++)air(i*.012,.204,925+437*i,2,.129,.016);
+       tone(.016,.223,1770,250,.094);glass(.024,.073,1340);break;
+     case 'sleet':
+       air(.004,.69,2160,1,.121,.119,2.1);air(0,.86,591,.85,.151,.093,3.1);
+       for(let i=0;i<8;i++)glass(.055*i,.043,1288+193*i);break;
+     case 'slash':
+       for(const t of [0,.103,.206]){
+         air(t,.142,964,1.36,.21,.041);tone(t+.016,.108,354,76,.161,.025);
+       }break;
+     case 'gust':
+       wash(0,.52,.211);air(.081,.456,281,.92,.171,.152);tone(0,.45,181,420,.08,.18,2.7);break;
+     case 'rush':
+       air(0,.22,445,.88,.241,.042);air(.028,.174,1920,1.4,.119,.061);
+       body(.122,.248,172);break;
+     case 'vortex':
+       for(let i=0;i<6;i++){
+         const t=i*.3;
+         air(t,.39,297+i*21,1.5,.159,.107,3.5);
+         air(t+.042,.36,1147-i*56,1.64,.102,.105,3);
+       }
+       body(0,.32,132);air(.06,2.13,161,.83,.144,.29,2.85);break;
      case 'hit':
        // Stagger the hit tick just behind the muzzle transient, even at point blank.
-       air(.022,.066,2210,1.2,.228,.001);tone(.023,.071,1350,762,.217,.001,3.2);
+       air(.036,.066,2580,1.45,.243,.001);tone(.041,.079,1550,868,.185,.001,3.2);
        tone(.036,.074,363,190,.157);break;
      case 'armor':
-       latch(.018,.173);air(.017,.102,681,1.8,.142);
-       tone(.021,.194,795,748,.144);tone(.029,.12,1341,1168,.118);break;
+       latch(.037,.168);air(.039,.117,706,1.8,.187);
+       tone(.046,.24,831,783,.135);tone(.058,.147,1451,1344,.12);
+       tone(.046,.158,2761,2717,.102,.001);air(.094,.125,3893,2.63,.083);break;
      case 'kill':
        air(0,.135,1080,.78,.139);body(.002,.183);
        tone(.021,.132,492,776,.126);tone(.066,.21,1160,916,.086);break;
@@ -7803,23 +8187,30 @@ function makeTideSound(){
        tone(.009,.332,2072,354,.086,.004,4.6);wash(.04,.4,.114);break;
      case 'freeze':
        air(0,.123,2240,.95,.205,.001);body(.004,.178,222);
-       glass(.003,.149,1031);glass(.153,.076,736);air(.01,.46,1450,1.2,.083);break;
+       glass(.003,.195,1131);glass(.153,.117,736);air(.01,.46,1450,1.2,.114);break;
      case 'charge':
        // Rises over the actual one-second charge. Leave a short gap for the beam attack.
-       tone(0,.978,126,641,.089,.87,4);
-       tone(.103,.862,269,1304,.055,.74,6);
-       air(0,.97,447,1.8,.082,.79,5);
+       tone(0,.978,126,641,.063,.87,4);
+       tone(.103,.862,269,1304,.038,.74,6);
+       air(0,.97,447,1.8,.132,.79,5);
        air(.341,.608,1462,2.1,.049,.532,5);
-       latch(.883,.107);break;
+       for(let k=0;k<6;k++)air(.28+k*.104,.092,841+k*281,4,.048+k*.008,.034);
+       latch(.883,.137);break;
      case 'beam':
        body(.003,.32,189);air(0,.27,1240,.77,.218,.0017,3.7);
        tone(.003,.401,762,105,.205,.003,3.8);
        tone(.005,.355,1481,162,.095,.002,4.6);
-       air(.03,.593,371,.88,.139,.08);air(.061,.594,1900,1.9,.057,.047);break;
+       air(.03,.793,371,.88,.211,.08);air(.061,.594,1900,1.9,.109,.047);
+       tone(.012,.49,119,43,.297,.009,3.55);air(.038,.97,103,.98,.195,.049,3.9);break;
      case 'combo':
        // Offset the reward so the beam and the fracture can be distinguished.
-       glass(.082,.154,790);tone(.144,.392,434,851,.124,.014,3.2);
-       tone(.167,.415,934,1679,.078,.017,3.8);wash(.098,.51,.091);break;
+       body(.116,.31,144);air(.115,.288,2108,.92,.23);
+       for(let i=0;i<14;i++){
+         const t=.13+.52*Math.random()**2,base=810+2120*Math.random();
+         tone(t,.14+Math.random()*.28,base,base*.972,.078,.0008,4.6);
+         air(t,.074,base,3,.075,.001);
+       }
+       glass(.22,.107,870);wash(.178,.77,.142);break;
      case 'roll':wash(0,.297,.15);air(.088,.169,221,.79,.121);latch(.228,.066);break;
      case 'perfect':
        air(0,.127,1234,1.3,.155);tone(.018,.284,1260,314,.17);
@@ -7866,31 +8257,22 @@ function makeTideSound(){
    return buffer;
  }
 
- // Quiet, independent swells on either side of the boulevard. Shared looping
- // noise with two incommensurate modulation rates avoids a repeating wave cue.
- function shore(){
-   const sea=ctx.createBuffer(1,rate*3,rate),data=sea.getChannelData(0);
-   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
-   for(const [offset,hz,pan,speed,amount] of [[0,205,-.58,.113,.049],[1.21,353,.66,.081,.031],[.51,1425,-.16,.154,.007]]){
-     const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
-     const tide=ctx.createOscillator(),depth=ctx.createGain();
-     noise.buffer=sea;noise.loop=true;
-     filter.type='lowpass';filter.frequency.value=hz;filter.Q.value=-1;
-     g.gain.value=amount;tide.frequency.value=speed;depth.gain.value=amount*.48;
-     tide.connect(depth);depth.connect(g.gain);
-     noise.connect(filter);filter.connect(g);
-     if(ctx.createStereoPanner){
-       const p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(action);
-     }else g.connect(action);
-     tide.start();noise.start(0,offset);
-   }
+ const levels=Object.fromEntries(tideChannels.map(k=>[k,80]));
+ const alertSounds=new Set(['prime','incoming','alarm','breach','perfect','injury','combo','win','lose','switch']);
+ const noisy=new Set(['pistol','rifle','bat','tread','claws','hit','armor','bootWet','bootWood','bootStone','bootSnow','bootMetal','casing']);
+ const variants=new Map();
+ let roomTone=null,sceneId=1,space='street',firstPerson=true,sceneTime=0,occluded=null;
+ function balance(next){
+   for(const k of tideChannels)if(Number.isFinite(next[k]))levels[k]=clamp(next[k],0,100);
+   roomTone?.setLevels(levels);
  }
  function setup(){
    master=ctx.createGain();master.gain.value=level;
    // Pause only the battlefield bus. Menu sounds still pass through the same
    // volume, compressor and safety limiter, including in the settings sheet.
    world=ctx.createGain();world.gain.value=paused?0:1;world.connect(master);
-   action=ctx.createGain();action.connect(world);
+   roomTone=makeCityMix(ctx,world,master);
+   roomTone.setLevels(levels,true);roomTone.place(sceneId,space,firstPerson,sceneTime);
    const guard=ctx.createDynamicsCompressor();
    guard.threshold.value=-9;guard.knee.value=6;guard.ratio.value=9;
    guard.attack.value=.003;guard.release.value=.156;
@@ -7906,7 +8288,7 @@ function makeTideSound(){
      });
      guard.connect(pad);pad.connect(limit);limit.connect(ctx.destination);
    }else guard.connect(ctx.destination);
-   shore();
+
  }
  function unlock(interactive=false){
    if(disposed)return;
@@ -7930,41 +8312,54 @@ function makeTideSound(){
    const scale=Math.max(2,d),side=(x*rightX+z*rightZ)/scale;
    const rear=Math.max(0,(z*rightX-x*rightZ)/scale);
    const attenuation=1/Math.sqrt(1+(Math.max(0,d-1.55)/6.1)**2);
-   const floor=important?.58:confirm?.68:.062;
+   const floor=important?.56:confirm?.61:.045;
+   const wall=v.blocked&&!important;
    const time=ctx.currentTime;
-   adjust(gain.gain,amount*(floor+(1-floor)*attenuation),time,instant);
-   if(pan)adjust(pan.pan,side*(confirm?.38:.86),time,instant);
-   adjust(filter.frequency,Math.max(important?3400:1460,14200/(1+d*.078+rear*3.8)),time,instant);
+   adjust(gain.gain,amount*(floor+(1-floor)*attenuation)*(wall?.58:1),time,instant);
+   if(pan)adjust(pan.pan,side*(confirm?.61:.95),time,instant);
+   const cutoff=wall?1250:Math.max(important?3400:1460,15700/(1+d*.094+rear*4.2));
+   adjust(filter.frequency,cutoff,time,instant);
  }
- function listen(position,yaw){
+ function listen(position,yaw,wave=1,where='street',eye=true,t=0,blocked=null){
    if(disposed||!position)return;
    px=finite(position.x);py=finite(position.y);pz=finite(position.z);
    rightX=Math.cos(finite(yaw));rightZ=Math.sin(finite(yaw));
-   for(const v of voices)if(v.pos)locate(v);
+   sceneId=wave;space=where;firstPerson=eye;sceneTime=t;occluded=blocked;
+   roomTone?.place(wave,where,eye,t);
+   for(const v of voices)if(v.pos&&!v.released)locate(v);
  }
- function duck(seconds){
-   const t=ctx.currentTime,until=t+seconds;
-   if(until<=quietUntil)return;
-   quietUntil=until;
-   const g=action.gain;
-   g.cancelScheduledValues(t);
-   g.setTargetAtTime(.39,t,.009);
-   g.setTargetAtTime(1,until,.089);
+ function fade(v){
+   if(!ctx||v.released)return;
+   v.released=true;
+   const t=ctx.currentTime;
+   v.gain.gain.cancelScheduledValues(t);
+   v.gain.gain.setTargetAtTime(0,t,.009);
+   v.source.stop(t+.046);
  }
- function play(name,pos=null,strength=1){
+ function reset(){
+   for(const v of voices)if(!uiVoices.has(v))fade(v);
+   last.clear();roomTone?.clearDips();roomTone?.finish(false);
+ }
+ function play(name,pos=null,strength=1,route=null){
+   if(name==='win'||name==='lose')roomTone?.finish(true);
    if(disposed||level<=0||!Number.isFinite(strength)||strength<=0||typeof name!=='string')return;
    const ui=name.startsWith('ui');
-   if(ui)unlock(true);
+   if(ui&&levels.ui)unlock(true);
    if(!ctx||(paused&&!ui))return;
    const now=ctx.currentTime,important=priority.has(name),confirm=detail.has(name);
-   const key=name+(pos?'@':'');
+   const channel=ui?'ui':route||(alertSounds.has(name)||confirm?'cue':pos?'field':'self');
+   if(!levels[channel])return;
+   const key=name+'@'+channel;
    if(name==='switch'&&switchGuard!==null)return;
-   const gap=ui?(name==='uiDial'?.09:0):important?.085:confirm?.045:.029;
-   if(now-(last.get(key)??-1)<gap||!ui&&voices.size-uiVoices.size>=(important?38:27))return;
-   let buffer=sounds.get(name);
+   const gap=ui?(name==='uiDial'?.09:0):important?.085:confirm?.045:channel==='field'?.065:.029;
+   if(now-(last.get(key)??-1)<gap||!ui&&voices.size-uiVoices.size>=(important?38:channel==='field'?22:28))return;
+   const variation=noisy.has(name)?((variants.get(name)||0)+1)%3:0;
+   if(noisy.has(name))variants.set(name,variation);
+   const sample=name+variation;
+   let buffer=sounds.get(sample);
    if(!buffer){
      buffer=bake(name);if(!buffer)return;
-     sounds.set(name,buffer);
+     sounds.set(sample,buffer);
    }
    last.set(key,now);
    if(ui){
@@ -7982,7 +8377,7 @@ function makeTideSound(){
      }
      if(paused)sleepAfterTail();
    }
-   if(important)duck(priority.get(name));
+   if(important)roomTone.focus(name,priority.get(name));
    const source=ctx.createBufferSource(),gain=ctx.createGain();
    const v={source,gain,important,confirm,amount:clamp(strength,0,1.6)};
    source.buffer=buffer;
@@ -7991,16 +8386,31 @@ function makeTideSound(){
    let output=gain;
    if(pos){
      v.pos={x:finite(pos.x),y:finite(pos.y),z:finite(pos.z)};
+     // At most one line check per onset, not one per sound per frame.
+     v.blocked=channel==='field'&&occluded&&occluded(v.pos);
      v.filter=ctx.createBiquadFilter();v.filter.type='lowpass';v.filter.Q.value=-3;
      output.connect(v.filter);output=v.filter;
      if(ctx.createStereoPanner){v.pan=ctx.createStereoPanner();output.connect(v.pan);output=v.pan}
      locate(v,true);
-   }else gain.gain.value=v.amount;
-   output.connect(ui?master:important||confirm?world:action);
+   }else{
+     gain.gain.value=v.amount;
+     if(ctx.createStereoPanner&&(name==='casing'||name.startsWith('boot'))){
+       const lateral=ctx.createStereoPanner();
+       lateral.pan.value=name==='casing'?.48+Math.random()*.34:strength>.5?.16:-.16;
+       output.connect(lateral);output=lateral;
+     }
+   }
+   output.connect(roomTone.bus[channel]);
    voices.add(v);
    if(ui)uiVoices.add(v);
    source.onended=()=>{if(ui)uiVoices.delete(v);voices.delete(v);source.disconnect();output.disconnect()};
    source.start();
+   if(name==='flight'&&pos)return {
+     at(p){if(!v.released){v.pos.x=p.x;v.pos.y=p.y;v.pos.z=p.z}},
+     stop(){fade(v)}
+   };
+   if(channel==='self'&&(name==='pistol'||name==='rifle')&&firstPerson)
+     play('casing',null,name==='pistol'?1:.72);
  }
  function volume(n){
    if(!Number.isFinite(n)||disposed)return;
@@ -8008,7 +8418,7 @@ function makeTideSound(){
      // A fast mute/unmute pair straddles two different commands, even if
      // the browser has not yet dispatched the previous guard's timer.
      clearTimeout(switchGuard);switchGuard=null;
-     last.delete('switch');last.delete('uiDial');
+     last.delete('switch@cue');last.delete('uiDial@ui');
    }
    level=clamp(n,0,1);
    if(ctx)master.gain.setTargetAtTime(level,ctx.currentTime,.011);
@@ -8028,11 +8438,47 @@ function makeTideSound(){
  function dispose(){
    if(disposed)return;
    disposed=true;clearTimeout(sleepTimer);clearTimeout(switchGuard);
-   uiVoices.clear();voices.clear();sounds.clear();last.clear();
+   roomTone?.dispose();roomTone=null;
+   uiVoices.clear();voices.clear();sounds.clear();last.clear();variants.clear();
    if(ctx){try{ctx.close()?.catch(()=>{})}catch{}ctx=null}
-   master=world=action=null;
+   master=world=null;
  }
- return {unlock,play,listen,pause,volume,dispose};
+ return {unlock,play,listen,pause,volume,balance,reset,dispose};
+}
+
+// Player-relative perspective. The obstacle test runs at sound onset,
+// using the same solids as gunfire, not once per emitter per frame.
+function muffledAt(pos){
+ const target=new V(pos.x,pos.y+.69,pos.z);
+ return !clearLine(cam.position,target);
+}
+let nextAudibleStep=0;
+function hearBattle(){
+ const h=player(),where=inAtlas()?'atlas':roomAt(h.p)?'room':deckAt(h.p.x,h.p.z)?'roof':'street';
+ systemAudio.listen(cam.position,yaw,episode,where,eye,g.t,muffledAt);
+ if(paused||g.end||(!g.running&&!onDrill()&&!huntCount)||!mixLevel||g.t<nextAudibleStep)return;
+ nextAudibleStep=g.t+.075;
+ // Limit simultaneous onsets and prefer the nearest moving threats.
+ let closest=null,next=null,first=Infinity,second=Infinity;
+ for(const m of mobs){
+   if(m.dead||m.dummy||m.cloaked||m.freeze>0||m.lift>0||m.wind||g.t<m.nextSound)continue;
+   const boss=m.type==='boss';
+   if(!m.walk&&!boss)continue;
+   const d=h.p.distanceToSquared(m.p);
+   if(d>(boss?900:196))continue;
+   if(d<first){next=closest;second=first;first=d;closest=m}
+   else if(d<second){second=d;next=m}
+ }
+ if(closest)enemyFoot(closest,1);
+ if(next)enemyFoot(next,.68);
+}
+function enemyFoot(m,level){
+ const boss=m.type==='boss',flying=m.type==='wisp'||m.type==='manta'||m.approach?.kind==='air';
+ const armor=m.type==='brute'||m.type==='bastion'||m.type==='mortar'||m.type==='hive';
+ const step=boss?'turbine':flying?'rotor':armor?'tread':'claws';
+ const interval=boss?1.1:flying?.69:armor?.58:m.type==='wolf'?.31:.42;
+ m.nextSound=g.t+interval*(.93+.14*Math.random())/(m.boost?1.48:1);
+ sfx(step,m.p,(boss?1.14:m.hunt?.95:flying?.72:armor?.79:.63)*level);
 }
 
 // Input feedback for Tidewatch. Route actual controls, not CSS classes or
@@ -8433,7 +8879,7 @@ function enemyStatus(m){
 let episode=validWave(new URLSearchParams(location.search).get('wave')),checkpoint=null,battleStart=null;
 let carrier=null,encounter=null,lowFlash=false,feedback=null;
 const systemAudio=makeTideSound();
-const sfx=(name,p=null,n=1)=>systemAudio.play(name,p,n);
+const sfx=(name,p=null,n=1,channel=null)=>systemAudio.play(name,p,n,channel);
 const shipNames=['冲刺引擎','发射巢','核心'];
 const shipPhase=['','空中压制','迫降反扑','核心过载'];
 const firstRaid=[
@@ -8644,7 +9090,7 @@ function activateGrid(){
  g.gridUsed++;
  if(middleWave()){
    const c=chapter();g.gridUntil=g.t+c.duration;g.gridAt=g.t+c.cool;
-   sfx(c.sound);say(c.tool+'  ·  已启动 '+c.duration+' 秒');
+   sfx(c.sound,null,1,'field');say(c.tool+'  ·  已启动 '+c.duration+' 秒');
    streetTool(0);return;
  }
  g.gridUntil=g.t+5;g.gridAt=g.t+17;atmosphere.event('grid',new V());
@@ -8927,12 +9373,20 @@ function focusImpact(m){
 }
 
 let mixLevel=.72,previousMix=.72;
+const channelVolumes=Object.fromEntries(tideChannels.map(k=>[k,80]));
+function showVolume(){
+ const menu=byId('mixPart'),choice=menu.value,range=byId('volume');
+ range.value=choice==='master'?Math.round(mixLevel*100):channelVolumes[choice];
+ range.setAttribute('aria-label',menu.selectedOptions[0].textContent);
+ setText(byId('mixValue'),range.value+'%');
+}
 function saveAudio(){
  if(mixLevel>0)previousMix=mixLevel;
  systemAudio.volume(mixLevel);
- byId('volume').value=Math.round(mixLevel*100);byId('soft').checked=lowFlash;
+ systemAudio.balance(channelVolumes);
+ showVolume();byId('soft').checked=lowFlash;
  byId('speaker').setAttribute('aria-pressed',mixLevel>0?'true':'false');
- try{localStorage.setItem('tidewatch.v03',JSON.stringify({mixLevel,previousMix,lowFlash}))}catch{}
+ try{localStorage.setItem('tidewatch.v03',JSON.stringify({mixLevel,previousMix,lowFlash,channelVolumes}))}catch{}
 }
 function toggleSound(){
  if(mixLevel>0){previousMix=mixLevel;mixLevel=0}else mixLevel=previousMix||.72;
@@ -8942,6 +9396,7 @@ function initSortie(){
  try{
    const pref=JSON.parse(localStorage.getItem('tidewatch.v03')||'{}');
    if(Number.isFinite(pref.mixLevel))mixLevel=clamp(pref.mixLevel,0,1);
+   for(const k of tideChannels)if(Number.isFinite(pref.channelVolumes?.[k]))channelVolumes[k]=clamp(Math.round(pref.channelVolumes[k]),0,100);
    previousMix=Number.isFinite(pref.previousMix)&&pref.previousMix>0?Math.min(1,pref.previousMix):.72;lowFlash=!!pref.lowFlash;
  }catch{}
  saveAudio();
@@ -8950,7 +9405,13 @@ function initSortie(){
  window.addEventListener('blur',()=>systemAudio.pause(true));
  window.addEventListener('focus',()=>{if(!paused)systemAudio.pause(false)});
  byId('speaker').onclick=toggleSound;
- byId('volume').oninput=e=>{mixLevel=+e.target.value/100;saveAudio()};
+ byId('mixPart').onchange=()=>{showVolume();sfx('uiDial')};
+ byId('volume').oninput=e=>{
+   const choice=byId('mixPart').value;
+   if(choice==='master')mixLevel=+e.target.value/100;
+   else channelVolumes[choice]=+e.target.value;
+   saveAudio();
+ };
  byId('soft').onchange=e=>{lowFlash=e.target.checked;saveAudio()};
  makePicker();
  byId('other').onclick=()=>selectEpisode(episode);
@@ -15954,13 +16415,14 @@ function toss(h,p,kind,reach,speed,n,pierce,width,ang=0,pilot=h===player()){
  }
  const len=Math.max(.016,length/speed);
  const stop=magic.bolt(a,b,kind,len);
- actives.push({a,b,t:0,len,n,kind,h,left:pierce,width,seen:new Set(),pilot,stop});
+ const trail=kind==='ice'&&width>.6?sfx('flight',a,1,h===player()?'self':'field'):null;
+ actives.push({a,b,t:0,len,n,kind,h,left:pierce,width,seen:new Set(),pilot,stop,trail});
 }
 function movingShots(dt){
  for(let i=actives.length-1;i>=0;i--){
    const f=actives[i],p=f.a.clone().lerp(f.b,f.t/f.len);
    f.t=Math.min(f.len,f.t+dt);const q=f.a.clone().lerp(f.b,f.t/f.len);
-   if(f.kind==='ice'&&f.width>.6)atmosphere.event('ice',p,q);
+   if(f.kind==='ice'&&f.width>.6){atmosphere.event('ice',p,q);f.trail?.at(q)}
    const hits=[];
    for(const m of mobs){
      if(m.dead||f.seen.has(m))continue;
@@ -15983,7 +16445,7 @@ function movingShots(dt){
          const freezeFor=drill?1+2.5*Math.min(1,dist(f.h.p,m.p)/30):m.type==='boss'?1.34:1.94;
          magic.field(m.p.clone().setY(m.p.y+.05),'ice',2.75,freezeFor);
          area(m.p,2.75,v=>{if(!drill||v===m){v.freeze=freezeFor;v.assisted=f.pilot}else v.slow=freezeFor;if(v!==m)damage(v,f.n*.53,'ice',f.h)});
-         freezeVfx(m,freezeFor);sfx('freeze',m.p);atmosphere.event('freeze',m.p);
+         freezeVfx(m,freezeFor);sfx('freeze',m.p,1,'cue');atmosphere.event('freeze',m.p);
          if(g.launched?.m!==m)g.launched={m,hitAt:g.t};
          g.launched.until=g.t+freezeFor;
          if(drill&&m===drill.m)drill.freezeAt=g.t;
@@ -15992,12 +16454,12 @@ function movingShots(dt){
      }
      damage(m,f.n,f.kind,f.h,hit.part);
    }
-   if(f.t>=f.len||f.left<=0){f.stop();actives.splice(i,1)}
+   if(f.t>=f.len||f.left<=0){f.trail?.stop();f.stop();actives.splice(i,1)}
  }
 }
 function detonate(h){
  const z=h.zone;if(!z)return;
- h.zone=null;z.close();magic.burst(z.p,'seed',2.4);sfx('pulsePop',z.p,h===player()?1:.62);
+ h.zone=null;z.close();magic.burst(z.p,'seed',2.4);sfx('pulsePop',z.p,h===player()?1:.62,h===player()?'self':'field');
  area(z.p,z.r,m=>{m.marked=5;damage(m,49*z.power,'seed',h)});
 }
 function reachPoint(h,p,max){
@@ -16020,7 +16482,7 @@ function cast(h,j,loc){
  h.cds[j]=g.running?durations[h.job][j]:j===3?2.8:1.4;
  if(j===2&&h.job>=2)h.jump=null; // Transfer height and landing ownership to the dash.
  release(h,j);
- const tone=h.job===0?['bind','shield','seed','charge'][j]:h.job===1?['rifle','ice','seed',null][j]:'wind';
+ const tone=h.job===0?['bind','shield','seed','charge'][j]:h.job===1?['triple','fan','sleet',null][j]:['slash','gust','rush','vortex'][j];
  if(tone)sfx(tone,h===player()?null:h.p,h===player()?1:.64);
  if(h.id===active){stats.casts[j]++;if(j===3&&h.job===0)travel=chase=null}
  if(h.job>=3){bladeStrike(h,j,p,power);return true}
@@ -16088,7 +16550,7 @@ function beam(h){
    damage(m,(112+(m.marked>0?26:0)+(ice?40:0))*power,'sun',h,part);m.marked=5;
  }
  if(combo){
-   g.combos++;if(assisted)g.assists++;sfx('combo');
+   g.combos++;if(assisted)g.assists++;sfx('combo',shards[0].p,1.25);
    for(const v of shards)iceBurst(v,h);
    if(!g.ending)say(g.interrupts>previousInterrupts?'冰光打断  ·  攻击解除':'冰光连携  × '+g.combos+'  ·  碎冰折射',2.25)
  }
@@ -16101,7 +16563,7 @@ function attack(h,m,point,part=2){
  h.atk=h.job===3 ? .61 : manual ? (ice ? .195 : .295) : (ice ? .69 : .61);
  h.shotPulse=1;h.pose=.84;h.skill='A';
  const name=h.job===3?'bat':ice?'rifle':'pistol';
- sfx(name,manual?null:h.p,manual?1:.52);
+ sfx(name,manual?null:h.p,manual?1:.46);
  if(h.job===3){bladeBasic(h,point);return}
  let origin=muzzle(h);
  const center=m&&(m.type==='boss'?partPos(m,part):mid(m));
@@ -16218,7 +16680,8 @@ function paintHelp(){
   line('G / X','请求冷冻弹 / 启动'+chapter().tool)+
   line('C / 鼠标中键','受击前 0.24 秒内翻滚，伤害提高 50%，持续 2.5 秒')+
   line('空中',role>=2?'攻击触发落地重击，冷却 2.4 秒':'可以施法，光束蓄力时方向锁定'):
-  help+line('1 2 3 / F',keys?'切换队员 / 优先对准选中目标':'切换队员 / 对准可见敌人')+line('V / Z','切换视角 / 越肩时调整人物位置')+
+  help+line('V','切换第一人称和第三人称')+line('Z','第三人称下切换人物位置（左、中、右）')+
+  line('1 2 3 / F',keys?'切换队员 / 优先对准选中目标':'切换队员 / 对准可见敌人')+
   line('空格 / J / C','跳跃或翻窗 / 跳到推荐屋顶 / 翻滚')+line('L / K','上楼 / 下楼或出门，移动可中断')+
   line('Tab / N / M','按住俯瞰 / 精简界面 / 静音')+line('O / B','战前选关与部署 / 归位或退出练习')+
   line('T / H / Y','冰光练习 / 闪避练习 / 楼内包抄')+line('Enter / Esc','开始战斗 / 暂停或返回');
@@ -16244,7 +16707,7 @@ function initUI(){
    if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey)return;
    if(paused){
      if(e.code==='Tab'){
-       const items=[...byId('sheet').querySelectorAll('button,input')].filter(el=>!el.disabled&&el.getClientRects().length);
+       const items=[...byId('sheet').querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el.getClientRects().length);
        if(!items.length)return;
        const i=items.indexOf(document.activeElement);
        if(i<0||(!e.shiftKey&&i===items.length-1)||(e.shiftKey&&i===0)){
@@ -16297,7 +16760,7 @@ function syncUI(){
  if(shownTip&&(!shownTip.isConnected||primed||topView||document.pointerLockElement))hideFieldTip();
  const hint=byId('shortHelp');
  hint.hidden=bird||training||playing||topView||quietMode||menuOpen||g.t>welcomeEnd||!!primed||!!byId('hint').textContent;
- if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'移动鼠标转向　·　右键选敌　·　左键攻击':'右键点地移动　·　方向键移动');
+ if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'移动鼠标转向　·　右键选敌　·　左键攻击　·　V 切换视角':'右键点地移动　·　方向键移动　·　V 切换视角');
  if(bird)setText(byId('mapHelp'),phoneMode?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
 }
 
@@ -17172,7 +17635,7 @@ function render(t,dt){
    const {s,m}=encounter;s.lowFlash=lowFlash;s.frozen=m.freeze>0;
    m.body.update(t,dt,s);
  }
- feedback.animate(dt);systemAudio.listen(cam.position,yaw);
+ feedback.animate(dt);hearBattle();
  const loc=aim();targetRing.visible=!inAtlas()&&!topView&&!!loc.m;if(loc.m){targetRing.position.copy(ground(loc.m.p));targetRing.scale.setScalar((loc.m.type==='boss'?1.85:1)+.06*Math.sin(t*4))}
  
  const desired=loc.m?clamp(eyePos().distanceTo(mid(loc.m)),8.7,16):10;
@@ -17208,7 +17671,7 @@ function damage(m,amount,kind,h,part){
  if(m.type==='boss'){strikeBoss(m,n,kind,h,part);return}
  m.hp-=n;
  if(h===player()){
-   sfx(m.type==='brute'?'armor':'hit',null,.78);
+   sfx(m.type==='brute'||m.armor>0?'armor':kind==='slash'?'thump':'hit',m.p,1.04,'cue');
    focusImpact(m);feedback.sparks(mid(m),kind==='ice'?0x66dbff:0xffca74);
  }
  if(h===player()||n>=36)textAt(mid(m),boosted?'◆ '+n:n,boosted?'#ffe980':kind==='ice'?'#85ffff':kind==='sun'?'#ffe377':'#fff5e1');
@@ -17401,7 +17864,7 @@ function tower(dt){
  const inRange=mobs.filter(m=>!m.dead&&!m.hunt&&dist(m.p,relay.tower)<15.45&&clearLine(relay.tower,mid(m))).sort((a,b)=>threatDistance(a)-threatDistance(b));
  if(!inRange.length)return;
  const m=inRange[0],dur=dist(m.p,relay.tower)/32;
- magic.bolt(relay.tower,mid(m),'tower',dur);stats.tower++;
+ magic.bolt(relay.tower,mid(m),'tower',dur);stats.tower++;sfx('relay',relay.tower,.61);
  later(dur,()=>{if(!m.dead){damage(m,13+g.wave,'tower');magic.burst(mid(m),'tower',.62)}});
  g.tower=1.44;
 }

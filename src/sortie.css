@@ -7,6 +7,14 @@
 #mix{margin:12px auto;justify-content:center;gap:12px;accent-color:#8de6cc}
 #mix input{vertical-align:middle;pointer-events:auto}
 #mix #volume{width:32%}
+#mix #mixPart{
+ color:#adf5df;font:inherit;background:#0f2535;border:1px solid #87dbcb72;
+ padding:6px 3px;border-radius:4px;pointer-events:auto;cursor:pointer
+}
+#mix #mixPart:focus-visible{outline:2px solid var(--gold)}
+#mixValue{color:var(--gold);min-width:3.5em;text-align:left;pointer-events:none}
+#mix label{white-space:nowrap}
+@media(max-width:375px){#mix #mixPart{padding-inline:0;font-size:12px}#mixValue{font-size:12px;min-width:2.9em}}
 #other{color:var(--cool)}
 #options button{padding:7px 10px}
 #report{color:#ffe9bf;margin:15px auto}

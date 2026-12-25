@@ -2,7 +2,7 @@
 let episode=validWave(new URLSearchParams(location.search).get('wave')),checkpoint=null,battleStart=null;
 let carrier=null,encounter=null,lowFlash=false,feedback=null;
 const systemAudio=makeTideSound();
-const sfx=(name,p=null,n=1)=>systemAudio.play(name,p,n);
+const sfx=(name,p=null,n=1,channel=null)=>systemAudio.play(name,p,n,channel);
 const shipNames=['冲刺引擎','发射巢','核心'];
 const shipPhase=['','空中压制','迫降反扑','核心过载'];
 const firstRaid=[
@@ -213,7 +213,7 @@ function activateGrid(){
  g.gridUsed++;
  if(middleWave()){
    const c=chapter();g.gridUntil=g.t+c.duration;g.gridAt=g.t+c.cool;
-   sfx(c.sound);say(c.tool+'  ·  已启动 '+c.duration+' 秒');
+   sfx(c.sound,null,1,'field');say(c.tool+'  ·  已启动 '+c.duration+' 秒');
    streetTool(0);return;
  }
  g.gridUntil=g.t+5;g.gridAt=g.t+17;atmosphere.event('grid',new V());

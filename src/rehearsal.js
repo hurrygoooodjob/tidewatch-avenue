@@ -28,6 +28,7 @@ function retryPractice(){
  if(dodgePractice)beginPractice('dodge');else if(drill)repeatCombo();
 }
 function clearShot(){
+ systemAudio.reset();
  pickedUnit=null;practiceOrigin=null;
  if(typeof clearInputs==='function')clearInputs();
  resetHunt();

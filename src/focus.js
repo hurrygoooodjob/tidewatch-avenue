@@ -98,7 +98,8 @@ function paintHelp(){
   line('G / X','请求冷冻弹 / 启动'+chapter().tool)+
   line('C / 鼠标中键','受击前 0.24 秒内翻滚，伤害提高 50%，持续 2.5 秒')+
   line('空中',role>=2?'攻击触发落地重击，冷却 2.4 秒':'可以施法，光束蓄力时方向锁定'):
-  help+line('1 2 3 / F',keys?'切换队员 / 优先对准选中目标':'切换队员 / 对准可见敌人')+line('V / Z','切换视角 / 越肩时调整人物位置')+
+  help+line('V','切换第一人称和第三人称')+line('Z','第三人称下切换人物位置（左、中、右）')+
+  line('1 2 3 / F',keys?'切换队员 / 优先对准选中目标':'切换队员 / 对准可见敌人')+
   line('空格 / J / C','跳跃或翻窗 / 跳到推荐屋顶 / 翻滚')+line('L / K','上楼 / 下楼或出门，移动可中断')+
   line('Tab / N / M','按住俯瞰 / 精简界面 / 静音')+line('O / B','战前选关与部署 / 归位或退出练习')+
   line('T / H / Y','冰光练习 / 闪避练习 / 楼内包抄')+line('Enter / Esc','开始战斗 / 暂停或返回');
@@ -124,7 +125,7 @@ function initUI(){
    if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey)return;
    if(paused){
      if(e.code==='Tab'){
-       const items=[...byId('sheet').querySelectorAll('button,input')].filter(el=>!el.disabled&&el.getClientRects().length);
+       const items=[...byId('sheet').querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el.getClientRects().length);
        if(!items.length)return;
        const i=items.indexOf(document.activeElement);
        if(i<0||(!e.shiftKey&&i===items.length-1)||(e.shiftKey&&i===0)){
@@ -177,6 +178,6 @@ function syncUI(){
  if(shownTip&&(!shownTip.isConnected||primed||topView||document.pointerLockElement))hideFieldTip();
  const hint=byId('shortHelp');
  hint.hidden=bird||training||playing||topView||quietMode||menuOpen||g.t>welcomeEnd||!!primed||!!byId('hint').textContent;
- if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'移动鼠标转向　·　右键选敌　·　左键攻击':'右键点地移动　·　方向键移动');
+ if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'移动鼠标转向　·　右键选敌　·　左键攻击　·　V 切换视角':'右键点地移动　·　方向键移动　·　V 切换视角');
  if(bird)setText(byId('mapHelp'),phoneMode?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
 }

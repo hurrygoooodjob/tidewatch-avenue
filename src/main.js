@@ -268,7 +268,7 @@ function render(t,dt){
    const {s,m}=encounter;s.lowFlash=lowFlash;s.frozen=m.freeze>0;
    m.body.update(t,dt,s);
  }
- feedback.animate(dt);systemAudio.listen(cam.position,yaw);
+ feedback.animate(dt);hearBattle();
  const loc=aim();targetRing.visible=!inAtlas()&&!topView&&!!loc.m;if(loc.m){targetRing.position.copy(ground(loc.m.p));targetRing.scale.setScalar((loc.m.type==='boss'?1.85:1)+.06*Math.sin(t*4))}
  
  const desired=loc.m?clamp(eyePos().distanceTo(mid(loc.m)),8.7,16):10;
@@ -304,7 +304,7 @@ function damage(m,amount,kind,h,part){
  if(m.type==='boss'){strikeBoss(m,n,kind,h,part);return}
  m.hp-=n;
  if(h===player()){
-   sfx(m.type==='brute'?'armor':'hit',null,.78);
+   sfx(m.type==='brute'||m.armor>0?'armor':kind==='slash'?'thump':'hit',m.p,1.04,'cue');
    focusImpact(m);feedback.sparks(mid(m),kind==='ice'?0x66dbff:0xffca74);
  }
  if(h===player()||n>=36)textAt(mid(m),boosted?'◆ '+n:n,boosted?'#ffe980':kind==='ice'?'#85ffff':kind==='sun'?'#ffe377':'#fff5e1');
@@ -497,7 +497,7 @@ function tower(dt){
  const inRange=mobs.filter(m=>!m.dead&&!m.hunt&&dist(m.p,relay.tower)<15.45&&clearLine(relay.tower,mid(m))).sort((a,b)=>threatDistance(a)-threatDistance(b));
  if(!inRange.length)return;
  const m=inRange[0],dur=dist(m.p,relay.tower)/32;
- magic.bolt(relay.tower,mid(m),'tower',dur);stats.tower++;
+ magic.bolt(relay.tower,mid(m),'tower',dur);stats.tower++;sfx('relay',relay.tower,.61);
  later(dur,()=>{if(!m.dead){damage(m,13+g.wave,'tower');magic.burst(mid(m),'tower',.62)}});
  g.tower=1.44;
 }

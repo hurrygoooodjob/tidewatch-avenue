@@ -80,13 +80,14 @@ function toss(h,p,kind,reach,speed,n,pierce,width,ang=0,pilot=h===player()){
  }
  const len=Math.max(.016,length/speed);
  const stop=magic.bolt(a,b,kind,len);
- actives.push({a,b,t:0,len,n,kind,h,left:pierce,width,seen:new Set(),pilot,stop});
+ const trail=kind==='ice'&&width>.6?sfx('flight',a,1,h===player()?'self':'field'):null;
+ actives.push({a,b,t:0,len,n,kind,h,left:pierce,width,seen:new Set(),pilot,stop,trail});
 }
 function movingShots(dt){
  for(let i=actives.length-1;i>=0;i--){
    const f=actives[i],p=f.a.clone().lerp(f.b,f.t/f.len);
    f.t=Math.min(f.len,f.t+dt);const q=f.a.clone().lerp(f.b,f.t/f.len);
-   if(f.kind==='ice'&&f.width>.6)atmosphere.event('ice',p,q);
+   if(f.kind==='ice'&&f.width>.6){atmosphere.event('ice',p,q);f.trail?.at(q)}
    const hits=[];
    for(const m of mobs){
      if(m.dead||f.seen.has(m))continue;
@@ -109,7 +110,7 @@ function movingShots(dt){
          const freezeFor=drill?1+2.5*Math.min(1,dist(f.h.p,m.p)/30):m.type==='boss'?1.34:1.94;
          magic.field(m.p.clone().setY(m.p.y+.05),'ice',2.75,freezeFor);
          area(m.p,2.75,v=>{if(!drill||v===m){v.freeze=freezeFor;v.assisted=f.pilot}else v.slow=freezeFor;if(v!==m)damage(v,f.n*.53,'ice',f.h)});
-         freezeVfx(m,freezeFor);sfx('freeze',m.p);atmosphere.event('freeze',m.p);
+         freezeVfx(m,freezeFor);sfx('freeze',m.p,1,'cue');atmosphere.event('freeze',m.p);
          if(g.launched?.m!==m)g.launched={m,hitAt:g.t};
          g.launched.until=g.t+freezeFor;
          if(drill&&m===drill.m)drill.freezeAt=g.t;
@@ -118,12 +119,12 @@ function movingShots(dt){
      }
      damage(m,f.n,f.kind,f.h,hit.part);
    }
-   if(f.t>=f.len||f.left<=0){f.stop();actives.splice(i,1)}
+   if(f.t>=f.len||f.left<=0){f.trail?.stop();f.stop();actives.splice(i,1)}
  }
 }
 function detonate(h){
  const z=h.zone;if(!z)return;
- h.zone=null;z.close();magic.burst(z.p,'seed',2.4);sfx('pulsePop',z.p,h===player()?1:.62);
+ h.zone=null;z.close();magic.burst(z.p,'seed',2.4);sfx('pulsePop',z.p,h===player()?1:.62,h===player()?'self':'field');
  area(z.p,z.r,m=>{m.marked=5;damage(m,49*z.power,'seed',h)});
 }
 function reachPoint(h,p,max){
@@ -146,7 +147,7 @@ function cast(h,j,loc){
  h.cds[j]=g.running?durations[h.job][j]:j===3?2.8:1.4;
  if(j===2&&h.job>=2)h.jump=null; // Transfer height and landing ownership to the dash.
  release(h,j);
- const tone=h.job===0?['bind','shield','seed','charge'][j]:h.job===1?['rifle','ice','seed',null][j]:'wind';
+ const tone=h.job===0?['bind','shield','seed','charge'][j]:h.job===1?['triple','fan','sleet',null][j]:['slash','gust','rush','vortex'][j];
  if(tone)sfx(tone,h===player()?null:h.p,h===player()?1:.64);
  if(h.id===active){stats.casts[j]++;if(j===3&&h.job===0)travel=chase=null}
  if(h.job>=3){bladeStrike(h,j,p,power);return true}
@@ -214,7 +215,7 @@ function beam(h){
    damage(m,(112+(m.marked>0?26:0)+(ice?40:0))*power,'sun',h,part);m.marked=5;
  }
  if(combo){
-   g.combos++;if(assisted)g.assists++;sfx('combo');
+   g.combos++;if(assisted)g.assists++;sfx('combo',shards[0].p,1.25);
    for(const v of shards)iceBurst(v,h);
    if(!g.ending)say(g.interrupts>previousInterrupts?'冰光打断  ·  攻击解除':'冰光连携  × '+g.combos+'  ·  碎冰折射',2.25)
  }
@@ -227,7 +228,7 @@ function attack(h,m,point,part=2){
  h.atk=h.job===3 ? .61 : manual ? (ice ? .195 : .295) : (ice ? .69 : .61);
  h.shotPulse=1;h.pose=.84;h.skill='A';
  const name=h.job===3?'bat':ice?'rifle':'pistol';
- sfx(name,manual?null:h.p,manual?1:.52);
+ sfx(name,manual?null:h.p,manual?1:.46);
  if(h.job===3){bladeBasic(h,point);return}
  let origin=muzzle(h);
  const center=m&&(m.type==='boss'?partPos(m,part):mid(m));

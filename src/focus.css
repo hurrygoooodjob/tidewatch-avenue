@@ -42,11 +42,16 @@ button:focus-visible{outline:2px solid #ffe39c;outline-offset:2px}
 #hudLayer #tools button:hover,#hudLayer #tools button[aria-pressed=true]:not(#speaker){color:var(--cool);background:#67eeda30}
 #hudLayer #tools #speaker[aria-pressed=false]{color:#ff9c87}
 #hudLayer #tools #cam{width:auto;gap:6px;font-size:13px;padding-inline:7px}
-#cam kbd{display:none}
+#tools kbd{
+ display:inline-grid;place-items:center;flex:none;width:19px;height:19px;
+ font-size:14px;line-height:1;color:#ffe4a6;background:#091526a6;
+ border:1px solid #ffdb9394;border-radius:3px;box-shadow:inset 0 -2px #f8cb7533
+}
+.phone #cam kbd{display:none}
 #hudLayer #tools #pause{font-size:16px}
 #tools #framing{width:auto;padding-right:4px;border-right:1px solid var(--hair);margin-right:3px}
 #hudLayer #framing button{font-size:12px;width:25px;height:25px}
-#framing span{display:none}
+#framing kbd{margin:0 4px 0 3px}
 #brand{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:3px 10px;background:var(--glass);padding:7px 11px;color:#fff0ce;text-align:left;border:1px solid var(--hair)}
 #brand>svg{width:29px;grid-row:1/3}
 #brand em{grid-column:3;grid-row:1/3;font-style:normal;color:var(--cool);display:flex;align-items:center;gap:3px;font-size:13px;border-left:1px solid var(--hair);padding-left:9px}
@@ -154,7 +159,6 @@ body:not(.maplook):not(.menuOpen) #planner,.maplook:not(.menuOpen) #extras{displ
 #fieldTip,#hint,#shortHelp,#sight{bottom:calc(var(--inset) + var(--dock) + 21px);font-size:14px;left:50%;transform:translateX(-50%)}
 #shortHelp,#hint,#call{position:absolute;white-space:nowrap;padding:3px 16px}
 #hint{top:auto;color:var(--gold)}
-#hudLayer #tools #cam kbd{display:none}
 #hudLayer #tools #framing button[aria-pressed=true]{color:#a3ffed;background:#54dfc53a}
 #hudLayer #party button .name span{white-space:nowrap}
 .maplook #brand [data-fn=choose],body:not(.maplook) #brand [data-fn=more]{display:none}
@@ -208,7 +212,7 @@ body:has(#veil:not([hidden])) #hudLayer{visibility:hidden}
  :root{--inset:12px;--dock:45px}
  .maplook #sorties button{width:43px}
  .maplook #sorties svg{width:21px}
- #hudLayer #tools #cam{padding-inline:5px}
+ #hudLayer #tools #cam{padding-inline:5px;gap:4px}
  #hudLayer #tools #cam span{display:none}
  #brand>svg{width:25px}
  #brand{gap:3px 6px;padding:6px 9px}
@@ -310,7 +314,12 @@ body:has(#veil:not([hidden])) #hudLayer{visibility:hidden}
  #hudLayer #practiceTools{left:6px}
  #hudLayer #sorties button,#hudLayer #extras button{font-size:13px}
 }
+@media(max-width:374px) and (min-height:481px){
+ body:not(.phone) #hudLayer #top{left:var(--left);transform:none}
+}
 @media(max-width:420px){
+ body:not(.phone) #hudLayer #tools #cam{padding-inline:3px;gap:2px}
+ body:not(.phone) #hudLayer #tools #cam svg{width:15px}
  #perches button,#visit button,#hudLayer #deploy button{padding-inline:4px;font-size:12px}
  #hudLayer #sorties svg{width:18px}
  #hudLayer #sorties small{font-size:11px}

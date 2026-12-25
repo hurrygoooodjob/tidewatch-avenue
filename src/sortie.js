@@ -1,10 +1,18 @@
 let mixLevel=.72,previousMix=.72;
+const channelVolumes=Object.fromEntries(tideChannels.map(k=>[k,80]));
+function showVolume(){
+ const menu=byId('mixPart'),choice=menu.value,range=byId('volume');
+ range.value=choice==='master'?Math.round(mixLevel*100):channelVolumes[choice];
+ range.setAttribute('aria-label',menu.selectedOptions[0].textContent);
+ setText(byId('mixValue'),range.value+'%');
+}
 function saveAudio(){
  if(mixLevel>0)previousMix=mixLevel;
  systemAudio.volume(mixLevel);
- byId('volume').value=Math.round(mixLevel*100);byId('soft').checked=lowFlash;
+ systemAudio.balance(channelVolumes);
+ showVolume();byId('soft').checked=lowFlash;
  byId('speaker').setAttribute('aria-pressed',mixLevel>0?'true':'false');
- try{localStorage.setItem('tidewatch.v03',JSON.stringify({mixLevel,previousMix,lowFlash}))}catch{}
+ try{localStorage.setItem('tidewatch.v03',JSON.stringify({mixLevel,previousMix,lowFlash,channelVolumes}))}catch{}
 }
 function toggleSound(){
  if(mixLevel>0){previousMix=mixLevel;mixLevel=0}else mixLevel=previousMix||.72;
@@ -14,6 +22,7 @@ function initSortie(){
  try{
    const pref=JSON.parse(localStorage.getItem('tidewatch.v03')||'{}');
    if(Number.isFinite(pref.mixLevel))mixLevel=clamp(pref.mixLevel,0,1);
+   for(const k of tideChannels)if(Number.isFinite(pref.channelVolumes?.[k]))channelVolumes[k]=clamp(Math.round(pref.channelVolumes[k]),0,100);
    previousMix=Number.isFinite(pref.previousMix)&&pref.previousMix>0?Math.min(1,pref.previousMix):.72;lowFlash=!!pref.lowFlash;
  }catch{}
  saveAudio();
@@ -22,7 +31,13 @@ function initSortie(){
  window.addEventListener('blur',()=>systemAudio.pause(true));
  window.addEventListener('focus',()=>{if(!paused)systemAudio.pause(false)});
  byId('speaker').onclick=toggleSound;
- byId('volume').oninput=e=>{mixLevel=+e.target.value/100;saveAudio()};
+ byId('mixPart').onchange=()=>{showVolume();sfx('uiDial')};
+ byId('volume').oninput=e=>{
+   const choice=byId('mixPart').value;
+   if(choice==='master')mixLevel=+e.target.value/100;
+   else channelVolumes[choice]=+e.target.value;
+   saveAudio();
+ };
  byId('soft').onchange=e=>{lowFlash=e.target.checked;saveAudio()};
  makePicker();
  byId('other').onclick=()=>selectEpisode(episode);
