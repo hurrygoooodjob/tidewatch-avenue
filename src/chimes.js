@@ -2,7 +2,7 @@
 // simulated key events. A held skill or joystick owns its initial pointerdown;
 // its subsequent browser-generated click must not trigger another sound.
 function installTideFeedback(){
- const pointerButtons=new Set(['step','jumpButton','survey']);
+ const pointerButtons=new Set(['step','jumpButton','survey',...(phoneMode?['fire','dodgeButton']:[])]);
  const commands={
    brand:'uiOpen',dismiss:'uiClose',showKeys:'uiOpen',editKeys:'uiOpen',
    returnMenu:'uiClose',other:'uiClose',resume:'uiClose',pause:'uiOpen',
@@ -21,6 +21,7 @@ function installTideFeedback(){
    else cue(!ready||h.dead||drill?.result?'uiNo':'uiHold',.86);
  }
  function press(id){
+   if(id==='fire')return cue('uiHold',.4);
    if(id==='brand'&&menuOpen)return cue('uiClose');
    if(id==='speaker'){
      // The existing unmute confirmation runs after volume is restored.
@@ -36,7 +37,7 @@ function installTideFeedback(){
    const strip=byId('skills');
    if(btn.parentNode===strip){
      const j=Array.prototype.indexOf.call(strip.children,btn);
-     skillPress(j,e.ctrlKey||held.KeyU||e.target.closest('.rank'));
+     skillPress(j,upgradeMode||e.ctrlKey||held.KeyU||e.target.closest('.rank'));
    }else if(btn.parentNode===byId('party'))cue('uiMap');
    else if(btn.hasAttribute('data-side'))cue('uiView');
    else press(btn.id);

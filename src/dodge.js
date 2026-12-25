@@ -93,7 +93,7 @@ function strikeFoe(w){
    return;
  }
  if(practice){
-   redUntil=g.t+.14;dodgeMessage(h,'被击中  ·  金色时按 C',1.32);return;
+   redUntil=g.t+.14;dodgeMessage(h,phoneMode?'被击中  ·  变金时点闪避':'被击中  ·  金色时按 C',1.32);return;
  }
  if(h===player())sfx(h.shield>0?'shield':'injury',null,.87);
  wound(h,(m.type==='boss'?21:m.type==='brute'?10:5)+g.wave*.8);
@@ -158,7 +158,7 @@ function showThreat(){
    const front=rel.x*Math.sin(yaw)-rel.z*Math.cos(yaw),right=rel.x*Math.cos(yaw)+rel.z*Math.sin(yaw);
    const bearing=Math.abs(front)>Math.abs(right)*1.6?(front<0?'后方':'前方'):(right<0?'左侧':'右侧');
    const cue=w.m.hunt?bearing+'追猎犬':raid&&w.m.p.y>1?bearing+(raid.kind==='air'?'空袭':'高台'):'攻击将至';
-   setText(byId('dangerText'),!inside?'已离开攻击范围':gold?'现在按 C':h.roll?'翻滚中':!canRoll?'移出红圈':cue+'  ·  变金按 C');
+   setText(byId('dangerText'),!inside?'已离开攻击范围':gold?(phoneMode?'现在闪避':'现在按 C'):h.roll?'翻滚中':!canRoll?'移出红圈':cue+(phoneMode?'  ·  变金闪避':'  ·  变金按 C'));
    byId('dangerClock').style.transform='scaleX('+t+')';
    byId('perfectBand').style.width=100*perfectTime/w.time+'%';
  }

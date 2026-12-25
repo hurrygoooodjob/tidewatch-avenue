@@ -59,7 +59,7 @@ function missionUI(){
  const order=ship?.order;
  const urgent=middleWave()?streetOrder():episode===1&&g.running&&!g.ending?openingCue():'';
  byId('orders').hidden=(!order&&!urgent)||topView;
- if(urgent)setText(byId('orders'),urgent);
+ if(urgent)setText(byId('orders'),touchHint(urgent));
  if(order){
    setText(byId('orders'),({drone:'侦察机放飞',dash:'冲刺  ·  翻滚或开轨道炮',pulse:'吸能脉冲  ·  冰光打断'})[order.type]+'  '+Math.max(0,order.at-g.t).toFixed(1)+'s');
  }

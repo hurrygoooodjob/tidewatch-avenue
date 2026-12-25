@@ -97,13 +97,13 @@ function syncFrost(target,mark){
  if(go&&!mark.noted){sfx('prime',team[1].p);mark.noted=true}
  const priming=primed?.j===3,action=priming?'松开 ':pressCast?'按 ':'轻按 ';
  const axis=castAxis(h,target.p),hasLine=beamVictim(axis.start,axis.to,m)>=0;
- const text=late?'冻结将结束':!hasLine?'对准冰晶标记':go?action+skillKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+skillKey(3);
+ const text=late?'冻结将结束':!hasLine?'对准冰晶标记':go?action+combatKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+combatKey(3);
  cue.classList.toggle('ready',go&&hasLine);cue.classList.toggle('late',late);
  setText(byId('frostLabel'),text);
  const gap=clamp((eta-.9)*.85,0,1);
  cue.style.setProperty('--gap',(gap*42).toFixed(1)+'px');
  if(g.running&&!hasLine){setText(byId('call'),'沿冰晶标记调整准星');byId('call').hidden=false}
- else if(g.running&&go){setText(byId('call'),'冷冻弹已锁定  ·  现在'+action+skillKey(3));byId('call').hidden=false}
+ else if(g.running&&go){setText(byId('call'),'冷冻弹已锁定  ·  现在'+action+combatKey(3));byId('call').hidden=false}
 }
 function drawBoss(target){
  const b=encounter;if(!b||b.m.dead)return;

@@ -100,7 +100,7 @@ function startJump(link=false){
  if(room){
    const target=!link&&vaultOption(h);
    if(target)startVault(h,target);
-   else say(!link&&floorRoom(room,h.p)===1?'面向有落脚点的二楼窗户，靠近后按空格':'室内按 L 上楼，K 下楼',1.2);
+   else say(!link&&floorRoom(room,h.p)===1?(phoneMode?'靠近二楼窗户，面向窗外点跳跃':'面向有落脚点的二楼窗户，靠近后按空格'):(phoneMode?'点左侧的楼层按钮上下楼':'室内按 L 上楼，K 下楼'),1.2);
    return;
  }
  h.stairTrip=null;
@@ -203,6 +203,6 @@ function airborneTip(h){
  if(h.jump.slam)return '落地重击  ◆';
  if(h.jump.vault)return h.jump.roof?'翻窗  ·  '+h.jump.roof.name:'翻窗  ·  街面';
  if(h.job>=2&&h.slamReady>g.t)return '重击冷却  '+(h.slamReady-g.t).toFixed(1)+' 秒';
- if(h.job>=2&&h.atk<=h.jump.duration-h.jump.age)return matchMedia('(pointer:coarse)').matches?'空中点按画面  ·  落地重击':'空中按左键  ·  落地重击';
+ if(h.job>=2&&h.atk<=h.jump.duration-h.jump.age)return phoneMode?'空中点近战  ·  落地重击':'空中按左键  ·  落地重击';
  return '';
 }

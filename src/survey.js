@@ -132,7 +132,7 @@ function drawJumpAim(){
  ctx.save();ctx.translate(p.x,p.y);ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(0,1);ctx.lineTo(8,-5);
  ctx.lineWidth=5;ctx.strokeStyle='#112439';ctx.stroke();
  ctx.lineWidth=2.6;ctx.strokeStyle='#90ffe5';ctx.stroke();
- label('空格 · '+d.name,0,-12,'#abfff1',13);
+ label((phoneMode?'跳跃 · ':'空格 · ')+d.name,0,-12,'#abfff1',13);
  ctx.restore();
 }
 function drawCompass(){

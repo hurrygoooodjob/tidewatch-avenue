@@ -597,6 +597,355 @@ body:has(#veil:not([hidden])) #hudLayer{visibility:hidden}
  #hudLayer #intro #begin{font-size:13px}
  #hudLayer #elevation:has(#floors:not([hidden])) #levelText{padding-block:2px}
 }
+
+/* Touch HUD. Measurements are CSS px, the 3D render scale is independent. */
+#upgradeMode,.rollLabel,#touchPrefs{display:none}
+.phone #keyConfig :is(#presets,#styleInfo,#mappings,#keyStatus,#fixedKeys,#restoreKeys){display:none}
+.phone #keyConfig #touchPrefs{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;text-align:left;align-items:center;font-size:14px;padding:4px 8px}
+.phone #touchPrefs output{color:#91ffdc}
+.phone #sheet #touchPrefs input[type=range]{height:40px;min-width:0;width:100%;touch-action:pan-y}
+.phone #sheet #touchPrefs output{display:inline-block;width:39px}
+.phone #sheet #styleToggle{margin:6px 0}
+.phone #hudLayer :is(#skills button:not(.aiming),#mobile button:not(.pressed),#dodgeButton,#field button,#elevation button):not(:active){opacity:var(--pad-alpha,.9)}
+.phone #hudLayer #party{opacity:var(--pad-alpha,.9)}
+body.phone{
+ --inset:max(8px,env(safe-area-inset-top));--left:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));
+ --base:max(10px,env(safe-area-inset-bottom));--s:clamp(43px,12.5vmin,55px);--pitch:calc(var(--s) + 7px);
+ --pad:clamp(94px,30vmin,138px);--radar:clamp(58px,18vmin,86px);
+ --edge:#ffe7b875;--pool:linear-gradient(150deg,#20455b70,#06152c9c);
+ -webkit-touch-callout:none;-webkit-user-select:none;-webkit-text-size-adjust:100%
+}
+.phone #hudLayer button:active{translate:none}
+.phone #hudLayer #tools{padding:1px;right:var(--right);top:var(--inset)}
+.phone #hudLayer #tools button,.phone #hudLayer #tools #cam{padding:0;width:39px;min-width:0;height:36px}
+.phone #tools #framing,.phone #mode,.phone #quiet:after,.phone #field kbd,.phone #party kbd,
+.phone #hotrow kbd,.phone:not(.maplook) #brand #forecast,.phone:not(.maplook) #hudLayer #begin kbd,
+.phone #fieldTip,.phone #highHint,.phone #vault,.phone #levelText,.phone #sight small{display:none!important}
+.phone.maplook #hudLayer #tools #shiftCam,.phone #tools:has(#shiftCam:not([hidden])) #speaker{display:none}
+.phone:not(.maplook) #hudLayer #brand{height:39px;padding:5px 7px}
+.phone:not(.maplook) #brand>svg,.phone:not(.maplook) #brand em{grid-row:auto}
+.phone:not(.maplook) #scenery{font-size:14px}
+.phone:not(.maplook) #hudLayer #intro{bottom:var(--base);left:calc(var(--left) + var(--pad) + 35px);right:auto;transform:none;max-width:none}
+.phone:not(.maplook) #hudLayer #intro #begin{font-size:14px;height:42px;padding:0 12px;letter-spacing:0}
+.phone #hudLayer #status{font-size:14px;gap:5px;height:38px;padding:0 0 0 7px;white-space:nowrap}
+.phone #status em{margin:0 2px}
+.phone #status svg{width:16px;height:16px}
+.phone #upgradeMode{display:block;min-width:36px;padding:0 5px;height:36px;background:#ffe3a318;border-left:1px solid #ffdb822b;color:#ffda8d;font-size:21px}
+.phone #upgradeMode:disabled{opacity:.4}
+.phone #upgradeMode:not(:disabled){background:#fab53f52;box-shadow:inset 0 0 0 1px #ffdb8266}
+.phone #upgradeMode[aria-pressed=true]{background:#d68028ce;color:white}
+.phone #top{padding:5px 10px;top:var(--inset);font-size:13px;max-width:45vw}
+.phone #missionBar{margin-top:3px}
+.phone #hudLayer #party{top:calc(var(--inset) + 45px);bottom:auto;left:var(--left);gap:3px}
+.phone #hudLayer #party button{width:41px;min-width:0;height:40px;display:grid;place-items:center;grid-template-columns:1fr;padding:2px 0 6px}
+.phone #party button .name{display:contents}
+.phone #party button .name span{display:none}
+.phone #party svg{width:25px;height:25px}
+.phone #party button::after{position:absolute;right:2px;bottom:4px;font-size:11px;min-width:0}
+.phone #party .health{height:3px;bottom:4px}
+.phone #hudLayer #practiceTools{left:var(--left);height:39px}
+.phone #hudLayer #practiceTools button{padding:4px 6px;font-size:12px}
+.phone #practiceTools kbd{display:none}
+.phone #hudLayer #elevation{top:calc(var(--inset) + 91px);max-width:155px;gap:3px}
+.phone #hudLayer #elevation button{padding:4px 7px;min-height:35px;font-size:12px}
+.phone #elevation kbd{display:none}
+.phone #hudLayer #field{flex-direction:row;bottom:var(--base);right:auto;left:calc(var(--left) + var(--pad) + 35px);gap:5px;align-items:center}
+.phone #hudLayer #field button{font-size:13px;padding:4px 9px;height:41px;text-align:center}
+.phone #field #mark{color:#b1efff;border-color:#82dbff8c}
+.phone #hudLayer #field #grid{color:#ffe19f}
+.phone #field #grid.live{color:#95ffdc}
+.phone #hudLayer #mobile,.phone #hudLayer #hotrow{display:contents;transform:none;opacity:1}
+.phone #hudLayer #skills{position:absolute;bottom:var(--base);right:var(--right);align-items:center;gap:7px}
+.phone #hudLayer #skills button{width:var(--s);height:var(--s);padding:2px 2px 4px;border-radius:11px;--plate-edge:var(--edge);--plate-fill:var(--pool)}
+.phone #hudLayer #skills button:last-child{--plate-edge:#ffe29eca;--plate-fill:linear-gradient(145deg,#97602a94,#381c2fb5);box-shadow:var(--lift),inset 0 0 0 3px #ffdf9738}
+.phone #hudLayer #skills button.aiming{translate:0 -4px;border-color:#96ffef;box-shadow:0 0 13px #7dfde586}
+.phone #skills .level{top:0;bottom:auto;font-size:6px;letter-spacing:1px;line-height:8px}
+.phone #hudLayer #skills button svg{width:75%;height:75%;margin-bottom:6px}
+.phone #hudLayer #skills .spell{display:block;position:absolute;bottom:2px;inset-inline:0;font-size:11px;color:#fff6d8;line-height:13px;text-shadow:0 1px 2px black,0 0 2px #071531,0 1px 6px #10223c}
+.phone #hudLayer #skills button:last-child .spell{color:#ffe5a0}
+.phone #hudLayer #skills button:has(.cd:not(:empty)) .spell{visibility:hidden}
+.phone #hudLayer #skills button .cd{z-index:1}
+.phone #hudLayer #skills .secondCast .spell{background:#0d333ccc;color:#a2fff0}
+.phone #hudLayer #field #grid{max-width:120px}
+.phone #hudLayer #party button[data-ult-state=casting]:after{content:'◈';color:#9affff}
+.phone #skills .cd{border-radius:10px}
+.phone #skills .rank{display:none}
+.phone.upgrading #skills button:not(.afford){opacity:.55}
+.phone.upgrading #hudLayer #skills button.afford{border-color:#81ffdd}
+.phone.upgrading #hudLayer #skills .afford .rank{display:block;inset:0;transform:none;line-height:normal;text-align:center;align-content:center;font-size:16px;background:#093c40c9;border-radius:10px}
+.phone #hudLayer #mobile button,.phone #hudLayer #dodgeButton{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;position:absolute;min-width:0;min-height:0;
+ width:var(--s);height:var(--s);padding:2px;border-radius:50%;font-size:11px;
+ color:#fff0ca;border:1px solid var(--edge);background:var(--pool);box-shadow:var(--lift);touch-action:none
+}
+.phone #hudLayer #mobile button>svg,.phone #hudLayer #dodgeButton svg{width:53%;height:52%;filter:drop-shadow(0 1px 2px #010c23)}
+.phone #hudLayer #dodgeButton{right:var(--right);bottom:calc(var(--base) + var(--pitch));color:#98ffea;border-color:#7fffe489}
+.phone #rollTime{border-radius:50%;font-size:16px}
+.phone .rollLabel{display:block}
+.phone #hudLayer #mobile #jumpButton{right:var(--right);bottom:calc(var(--base) + var(--pitch)*2)}
+.phone #hudLayer #mobile #fire{
+ width:calc(1.48 * var(--s));height:calc(1.48 * var(--s));right:calc(var(--right) + var(--pitch) + 3px);bottom:calc(var(--base) + var(--pitch)*1.28);
+ border:1.5px solid #ffe9b3e3;color:#fff1c9;background:radial-gradient(circle,#78442c40 20%,#6338209e 67%,#ffd79735 70%);font-size:12px;
+ box-shadow:inset 0 0 0 4px #ffe6b23d,0 2px 8px #180b1d5c
+}
+.phone #hudLayer #mobile #fire.pressed{background:#ce752d9c;box-shadow:inset 0 0 0 5px #ffe6b260,0 0 16px #ffbf747f}
+.phone #hudLayer #mobile #snapAim{right:calc(var(--right) + var(--pitch) + 1.48*var(--s) + 12px);bottom:calc(var(--base) + var(--pitch)*1.1);color:#baf6ff;border-color:#86eef482}
+.phone #hudLayer #mobile #survey{
+ right:var(--right);top:calc(var(--inset) + 46px);width:var(--radar);height:var(--radar);border-radius:6px
+}
+.phone #hudLayer #mobile #survey.onMap{background:none;border-color:transparent;box-shadow:none}
+.phone #mobile #survey.onMap>*{display:none}
+.phone.surveying #hudLayer #mobile button:not(#survey){display:none}
+.phone.surveying #hudLayer #mobile #survey{background:var(--pool);border-color:#a2fced}
+.phone.surveying #hudLayer #mobile #survey>*{display:block}
+.phone #hudLayer #mobile #step{
+ position:absolute;left:calc(var(--left) + 22px);bottom:calc(var(--base) + 20px);width:var(--pad);height:var(--pad);
+ background:radial-gradient(circle,#0a1b3144 53%,#091c354b 54%,#10233670);border:1.3px solid #fff4d274;
+ transform:translate(var(--pad-x,0px),var(--pad-y,0px));box-shadow:inset 0 0 0 6px #f2faff14,0 3px 9px #00132730
+}
+.phone #step:before,.phone #step:after{content:'';position:absolute;inset:7%;background:#fff1c1b8;clip-path:polygon(50% 0,55% 6%,45% 6%,50% 0,50% 100%,45% 94%,55% 94%,50% 100%)}
+.phone #step:after{rotate:90deg}
+.phone #hudLayer #step span{inset:30%;display:grid;place-items:center;border:1px solid #ffeeccb0;border-radius:50%;color:#ffefcd;font-size:12px;background:#112f4ba1;transform:translate(var(--stick-x,0px),var(--stick-y,0px));box-shadow:inset 0 0 0 3px #fff1c523,0 1px 5px #00132755}
+.phone #hudLayer #step.pressed span{background:#1c646acc;border-color:#90ffde;color:#c0fff0}
+.phone #cancelCast{
+ position:absolute;bottom:calc(var(--base) + 2.18*var(--pitch));right:calc(var(--right) + var(--pitch) + 1.48*var(--s) + 10px);
+ z-index:3;display:grid;place-items:center;border-radius:50%;width:var(--s);height:var(--s);border:1px solid #ffafa8;
+ background:#542232a6;color:#ffeae6;font-size:13px;pointer-events:auto;touch-action:none
+}
+.phone #cancelCast.armed{background:#dc453cdc;box-shadow:0 0 0 7px #ff958567}
+.phone:has(#dangerGauge.now:not([hidden])) #hudLayer #dodgeButton,
+.phone:has(#frostcue.ready:not([hidden])) #hudLayer #skills button:last-child{color:#fff2a8;border-color:currentColor;box-shadow:0 0 0 2px currentColor,0 0 16px currentColor}
+.phone:has(#frostcue.ready:not([hidden])) #hudLayer #skills button:last-child{color:#94ffeb}
+.phone #hint,.phone #shortHelp,.phone #sight,.phone #orders,.phone #call{padding:4px 10px;font-size:12px;line-height:1.3;text-align:center;max-width:calc(100vw - 316px);white-space:normal;width:max-content}
+.phone #orders,.phone #call{top:calc(var(--inset) + 44px)}
+.phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + var(--pitch) + 5px)}
+.phone #rangeNote,.phone #frostcue{top:calc(50% + 30px);font-size:13px}
+.phone #dangerGauge,.phone #reward{bottom:calc(50% + 30px);font-size:13px}
+.phone #breachAlert{top:43%;transform:none;padding:3px}
+.phone #breachAlert small{display:none}
+.phone #breachAlert b{font-size:12px}
+.phone:not(.maplook).menuOpen #hudLayer :is(#party,#hotrow,#mobile,#intro,#reticle){display:none}
+.phone:not(.maplook).quiet:not(.surveying) #hudLayer #hotrow{display:contents!important}
+.phone.quiet #hudLayer :is(#mobile #snapAim,#mobile #survey,#shiftCam){display:none}
+.phone.quiet #hudLayer :is(#mobile button:not(.pressed),#skills button:not(.aiming),#dodgeButton):not(:active){opacity:min(.62,var(--pad-alpha,.9))}
+@media(max-width:740px){
+ .phone #top #place,.phone #top em{display:none}
+ .phone #hudLayer #field,.phone:not(.maplook) #hudLayer #intro{left:calc(var(--left) + var(--pad) + 16px)}
+ .phone #hudLayer #mobile #step{left:calc(var(--left) + 7px)}
+ .phone #hudLayer #field button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .phone{--s:clamp(43px,12.6vw,54px);--pad:clamp(92px,28vw,126px)}
+ .phone #hudLayer #mobile #step{left:calc(var(--left) + 5px);bottom:calc(var(--base) + var(--pitch) + 14px)}
+ .phone #hudLayer #mobile #snapAim{right:calc(var(--right) + 1.2*var(--pitch));bottom:calc(var(--base) + 2.79*var(--pitch))}
+ .phone #cancelCast{right:calc(var(--right) + 2.2*var(--pitch));bottom:calc(var(--base) + 2.72*var(--pitch))}
+ .phone #hudLayer #field,.phone:not(.maplook) #hudLayer #intro{left:var(--left)}
+ .phone #hudLayer #field button{font-size:12px;padding:3px 5px}
+ .phone #hudLayer #field #grid{max-width:calc(100vw - 4*var(--pitch) - var(--left) - var(--right) - 40px);white-space:normal}
+ .phone:not(.maplook) #hudLayer #intro #begin{font-size:12px;padding:0 6px;max-width:calc(100vw - 4*var(--pitch) - var(--left) - var(--right));white-space:normal}
+ .phone #top{top:calc(var(--inset) + 49px);left:calc(var(--left) + 144px);transform:none;max-width:calc(100% - 247px);padding:4px;font-size:12px}
+ .phone #hudLayer #top .row{white-space:normal}
+ .phone #orders,.phone #call{top:calc(var(--inset) + 99px)}
+ .phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + 3.85*var(--pitch))}
+ .phone #hint,.phone #shortHelp,.phone #sight,.phone #orders,.phone #call{max-width:90vw}
+ .phone #hudLayer #elevation{top:calc(var(--inset) + 142px)}
+}
+@media(max-width:345px){
+ .phone:not(.maplook) #hudLayer #brand>svg{display:none}
+ .phone #hudLayer #tools button,.phone #hudLayer #tools #cam{width:36px}
+ .phone:not(.maplook) #hudLayer #intro #begin{letter-spacing:0;font-size:11px}
+ .phone #hudLayer #intro #startTitle:before{display:none}
+ .phone #hudLayer #party button{width:36px}
+ .phone #top{left:calc(var(--left) + 120px);max-width:calc(100vw - 209px)}
+}
+@media(max-width:555px) and (orientation:landscape){
+ .phone{--s:41px;--pitch:46px;--pad:86px}
+ .phone #hudLayer #mobile #step{bottom:calc(var(--base) + 50px)}
+ .phone:not(.maplook) #hudLayer #intro,.phone #hudLayer #field{left:var(--left)}
+ .phone #hudLayer #intro #begin{max-width:calc(100vw - 219px)}
+ .phone #hudLayer #mobile #snapAim{bottom:calc(var(--base) + 2.88*var(--pitch));right:calc(var(--right) + 1.22*var(--pitch))}
+ .phone #hint,.phone #sight,.phone #orders,.phone #call{max-width:calc(100vw - 278px)}
+ .phone #hudLayer #intro #startTitle:before{display:none}
+}
+@media(max-height:365px) and (orientation:landscape){
+ .phone{--s:42px;--pitch:47px;--pad:90px;--radar:52px}
+ .phone #hudLayer #elevation{display:flex;max-width:none}
+ .phone #hudLayer #mobile #step{bottom:calc(var(--base) + 5px)}
+}
+
+/* Keep deployment on the perimeter. Allow for a cutout on either long edge. */
+body.phone{
+ --menu-l:max(10px,env(safe-area-inset-left));
+ --menu-r:max(10px,env(safe-area-inset-right));
+ --menu-t:max(8px,env(safe-area-inset-top));
+ --menu-b:max(10px,env(safe-area-inset-bottom));
+ --menu-width:calc(100vw - var(--menu-l) - var(--menu-r));
+ --menu-height:calc(100dvh - var(--menu-t) - var(--menu-b));
+}
+body.phone.maplook #hudLayer #brand{
+ left:var(--menu-l);top:var(--menu-t);height:44px;
+ padding:4px 7px;gap:2px 5px
+}
+body.phone.maplook #hudLayer #brand>svg{display:block;width:21px;grid-row:1/3}
+body.phone.maplook #scenery{font-size:15px;letter-spacing:1px}
+body.phone.maplook #forecast{display:block;font-size:11px;letter-spacing:0}
+body.phone.maplook #brand em{grid-column:3;grid-row:1/3;font-size:12px;padding-left:5px;gap:1px}
+body.phone.maplook #brand em svg{width:13px}
+body.phone.maplook #planner{--wave-top:var(--menu-t);--rail:210px}
+body.phone.maplook #sorties{
+ top:var(--wave-top);left:calc(var(--menu-l) + var(--rail));right:calc(var(--menu-r) + 132px);
+ transform:none;max-width:444px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+ margin:0 auto;gap:1px;padding:2px
+}
+body.phone.maplook #hudLayer #sorties button{height:38px;gap:3px;width:auto;padding:0}
+body.phone.maplook #hudLayer #sorties svg{width:clamp(16px,4.9vw,23px)}
+body.phone.maplook #hudLayer #sorties small{font-size:12px}
+body.phone.maplook #sorties button[aria-pressed=true]:after{bottom:-3px}
+body.phone.maplook #hudLayer #sorties span{display:none}
+body.phone.maplook #hudLayer #deploy{
+ left:var(--menu-l);bottom:var(--menu-b);padding:2px;gap:2px;transform:none;
+ width:max-content;max-width:var(--menu-width)
+}
+body.phone.maplook #hudLayer #deploy button{min-height:38px;padding:4px clamp(6px,1.25vw,13px);font-size:14px}
+body.phone.maplook #hudLayer #intro{
+ right:var(--menu-r);bottom:var(--menu-b);transform:none;max-width:none
+}
+body.phone.maplook #hudLayer #intro #begin{
+ min-width:218px;height:44px;letter-spacing:1px;font-size:17px;padding:6px 13px
+}
+body.phone.maplook #begin kbd,body.phone #planner kbd{display:none}
+body.phone.maplook #tip{
+ display:flex;font-size:12px;gap:8px;bottom:calc(100% + 7px);
+ right:0;transform:none;justify-content:space-between
+}
+body.phone.maplook #strain{display:inline-flex}
+body.phone.maplook #strain b{margin-right:2px}
+body.phone.maplook #extras{
+ left:var(--menu-l);top:calc(var(--wave-top) + 51px);width:min(284px,var(--menu-width));
+ max-height:calc(100dvh - var(--wave-top) - var(--menu-b) - 51px);
+ padding:4px 10px 10px;overflow:auto;overscroll-behavior:contain;
+ touch-action:pan-y;scrollbar-width:thin
+}
+body.phone #hudLayer #extras button{min-height:39px;font-size:14px}
+body.phone #extras #brief{font-size:13px;text-align:center;margin:7px 0 10px}
+body.phone:not(.maplook) #hudLayer #planner{
+ top:calc(var(--menu-t) + 50px);left:var(--menu-l);width:min(364px,var(--menu-width));
+ max-height:calc(var(--menu-height) - 50px);padding:8px 10px 10px;scrollbar-width:thin
+}
+body.phone:not(.maplook) #dismiss{width:38px;height:38px}
+body.phone:not(.maplook) #sorties{margin:4px 0 10px}
+body.phone:not(.maplook) #sorties small{top:2px;left:3px}
+body.phone:not(.maplook) #hudLayer #sorties button{font-size:13px}
+body.phone:not(.maplook) #hudLayer #deploy button{font-size:14px;min-height:38px;padding:4px}
+body.phone:not(.maplook) #deploy{padding-block:8px}
+@media(max-width:799px){
+ body.phone.maplook #planner{--rail:150px}
+ body.phone.maplook #forecast{display:none}
+ body.phone.maplook #hudLayer #brand>svg{width:19px}
+ body.phone.maplook #scenery{font-size:14px;letter-spacing:0}
+ body.phone.maplook #hudLayer #brand{gap:0 4px;padding-inline:6px}
+ body.phone.maplook #hudLayer #sorties svg{width:18px}
+}
+@media(max-width:654px){
+ body.phone.maplook #planner{--wave-top:calc(var(--menu-t) + 50px)}
+ body.phone.maplook #sorties{left:var(--menu-l);right:var(--menu-r)}
+ body.phone.maplook #hudLayer #deploy button{padding-inline:6px;font-size:13px}
+}
+/* A second full-width row would cover selectable roofs on a short phone. */
+@media(min-width:540px) and (max-width:654px) and (min-height:280px) and (orientation:landscape){
+ body.phone.maplook #sorties{
+  grid-template-columns:repeat(2,47px);margin:0;right:auto;
+  top:calc(var(--menu-t) + var(--menu-height)/2 - 80px)
+ }
+ body.phone.maplook #extras{top:var(--wave-top)}
+ body.phone.maplook.menuOpen #sorties{visibility:hidden}
+}
+@media(max-width:539px){
+ body.phone.maplook #hudLayer #deploy{
+  bottom:calc(var(--menu-b) + 52px);right:var(--menu-r);
+  width:auto;justify-content:space-evenly;gap:0
+ }
+ body.phone.maplook #deploy :is(#perches,#visit){flex:auto}
+ body.phone.maplook #hudLayer #deploy button{flex:auto;padding-inline:2px}
+ body.phone.maplook #hudLayer #intro{
+  left:var(--menu-l);display:flex;align-items:center;justify-content:space-between
+ }
+ body.phone.maplook #hudLayer #intro #begin{
+  min-width:0;width:51%;font-size:clamp(14px,4.3vw,17px);padding:5px;letter-spacing:0
+ }
+ body.phone.maplook #tip{
+  position:static;order:-1;flex-direction:column;width:auto;gap:5px;
+  padding-left:3px;align-items:flex-start;
+  text-shadow:0 1px 2px #020917,0 0 4px #061020,0 0 9px #061020
+ }
+ body.phone.maplook #hudLayer #sorties button{gap:2px}
+ body.phone.maplook #hudLayer #sorties svg{width:clamp(16px,5.6vw,22px)}
+}
+@media(min-width:366px) and (max-width:654px){
+ body.phone.maplook #forecast{display:block}
+ body.phone.maplook #hudLayer #brand{gap:2px 5px}
+}
+@media(max-width:361px){
+ body.phone.maplook #hudLayer #sorties svg{width:16px}
+ body.phone.maplook #tip{font-size:11px}
+ body.phone.maplook #hudLayer #deploy button{font-size:12px}
+ body.phone:not(.maplook) #hudLayer #sorties button{font-size:12px}
+}
+
+/* Keep the pause actions in view while the guide, results or bindings scroll. */
+body.phone #veil{
+ padding:var(--menu-t) var(--menu-r) var(--menu-b) var(--menu-l);
+ grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+}
+body.phone #sheet{
+ display:flex;flex-direction:column;max-width:100%;width:min(578px,var(--menu-width));
+ max-height:100%;padding:14px;scrollbar-width:thin
+}
+body.phone #sheet button{touch-action:pan-y;min-height:39px}
+body.phone #normalPause{display:contents}
+body.phone :is(#help,#keyConfig,#report){
+ min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ touch-action:pan-y;scrollbar-color:#8ac4b9a8 transparent
+}
+body.phone #sheet #options{
+ position:static;margin:10px 0 0;padding:0;gap:5px;background:none;flex:none
+}
+body.phone #sheet #options button{
+ white-space:nowrap;flex:auto;padding:5px 3px;min-height:41px;font-size:14px
+}
+body.phone #sheet #options #resume,body.phone #sheet #options #nextWave{flex-grow:1.6}
+body.phone #summary{font-size:13px;letter-spacing:0}
+body.phone #title{font-size:22px;margin:3px 0 10px}
+body.phone #helpTabs{margin-bottom:6px;flex:none}
+body.phone #helpTabs button{font-size:14px}
+body.phone #help p{margin:0;padding:7px 3px;column-gap:7px;grid-template-columns:32% 1fr;font-size:14px}
+body.phone #help h2{margin:7px auto}
+body.phone :is(#mix,#tweak){display:flex;justify-content:space-between;margin:5px 0;gap:6px;flex:none;min-height:40px}
+body.phone #sheet input[type=range]{flex:1;min-width:60px;width:0;height:36px}
+body.phone #sheet input[type=checkbox]{vertical-align:middle;width:17px;height:17px}
+body.phone #sheet #quality{font-size:14px;padding:4px 7px}
+body.phone #report{margin:5px 0}
+body.phone #report span{font-size:13px}
+body.phone #mappings{gap:5px}
+body.phone #mappings button{padding:6px 1px;font-size:13px}
+body.phone #mappings kbd{min-width:38px;font-size:14px}
+body.phone #fixedKeys{font-size:13px}
+body.phone #styleToggle{display:block;font-size:14px;line-height:2}
+@media(max-height:480px),(max-width:375px){
+ body.phone #sheet{padding:9px}
+ body.phone #title{font-size:19px;margin:0 0 6px}
+ body.phone #summary{font-size:12px}
+ body.phone #help p{padding:5px 2px;font-size:13px}
+ body.phone #sheet #options button{font-size:13px;padding-inline:1px;min-height:38px}
+ body.phone #sheet #options{margin-top:6px;gap:4px}
+ body.phone #helpTabs button{min-height:36px;padding-block:5px}
+ body.phone :is(#tweak,#mix){font-size:13px;margin:2px 0;gap:4px}
+}
+@media(max-height:300px){
+ body.phone #summary{display:none}
+ body.phone #sheet{padding:6px}
+ body.phone #styleToggle{line-height:1.4}
+}
 </style><!--
 MIT License
 
@@ -1078,7 +1427,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="practiceTools" hidden><button id="leavePractice">退出练习 <kbd>B</kbd></button><button id="againPractice">再试一次</button></div>
   <div id="fieldTip" role="tooltip" hidden></div>
   <div id="shortHelp" hidden></div>
-  <header id="status" class="cw-plate row"><span id="lifeIcon"></span><b id="life">12</b><em></em><span id="goldIcon"></span><b id="gold">0</b></header>
+  <header id="status" class="cw-plate row"><span id="lifeIcon"></span><b id="life">12</b><em></em><span id="goldIcon"></span><b id="gold">0</b><button id="upgradeMode" aria-pressed="false" aria-label="升级技能">＋</button></header>
   <section id="top" class="cw-plate"><div class="row"><span id="place">潮汐大道</span><em></em><span id="wave">第 1 / 8 波</span></div><div id="track"></div><div id="missionBar"><i></i></div></section>
   <div id="tools" class="row">  <section id="framing" class="cw-plate" role="group" aria-label="第三人称人物位置" hidden>
    <span><kbd>Z</kbd> 人物</span>
@@ -1086,9 +1435,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <button aria-label="人物居中" title="人物居中 · 正后方" data-side="0">中</button>
    <button aria-label="人物靠右" title="人物靠右 · 左肩镜头" data-side="1">右</button>
   </section>
-<button id="speaker" class="cw-button" aria-label="音效开关" title="音效开关 (M)"><svg viewBox="0 0 24 22" width="21"><path fill="currentColor" d="M1 8h4l7-6v18l-7-6H1z"/><g stroke="currentColor" fill="none" stroke-width="2.2"><path d="M15 6q5 5 0 10m3-14q9 9 0 18"/><path d="m15 7 8 8m0-8-8 8"/></g></svg></button><button class="cw-button" id="quiet" aria-pressed="false" aria-keyshortcuts="N" title="精简界面 (N)" aria-label="精简界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 10V4H8M16 4H22V10M22 14V20H16M8 20H2V14M9 12H15M12 9V15"/></svg></button><button id="cam" class="cw-button" title="切换视角 (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6H14V18H3ZM14 10L21 6V18L14 14"/></svg><kbd>V</kbd><span id="mode">第三人称</span></button><button id="pause" class="cw-button" aria-label="暂停与操作说明" title="暂停与操作说明 (Esc)">Ⅱ</button></div>
+<button id="shiftCam" hidden aria-label="调整越肩位置">中</button><button id="speaker" class="cw-button" aria-label="音效开关" title="音效开关 (M)"><svg viewBox="0 0 24 22" width="21"><path fill="currentColor" d="M1 8h4l7-6v18l-7-6H1z"/><g stroke="currentColor" fill="none" stroke-width="2.2"><path d="M15 6q5 5 0 10m3-14q9 9 0 18"/><path d="m15 7 8 8m0-8-8 8"/></g></svg></button><button class="cw-button" id="quiet" aria-pressed="false" aria-keyshortcuts="N" title="精简界面 (N)" aria-label="精简界面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2 10V4H8M16 4H22V10M22 14V20H16M8 20H2V14M9 12H15M12 9V15"/></svg></button><button id="cam" class="cw-button" title="切换视角 (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6H14V18H3ZM14 10L21 6V18L14 14"/></svg><kbd>V</kbd><span id="mode">第三人称</span></button><button id="pause" class="cw-button" aria-label="暂停与操作说明" title="暂停与操作说明 (Esc)">Ⅱ</button></div>
   <div id="orders" hidden></div><div id="frostcue" hidden><b id="frostLabel"></b></div><div id="rangeNote" hidden>超出攻击距离</div>
-  <div id="field" hidden><button id="mark" class="cw-button"><kbd>G</kbd> 请求冻结</button><button id="grid" class="cw-button"><kbd>X</kbd> <span id="gridLabel">路口电网</span></button></div>
+  <div id="field" hidden><button id="mark" class="cw-button"><kbd>G</kbd><span id="markLabel">请求冻结</span></button><button id="grid" class="cw-button"><kbd>X</kbd> <span id="gridLabel">路口电网</span></button></div>
   <div id="call" hidden></div>
   <div id="reticle"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="hit"></div><div id="load" hidden><div id="hold"></div></div>
@@ -1102,9 +1451,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <button class="cw-button" id="dodgeButton" aria-label="C 翻滚" title="C 或鼠标中键，按移动方向翻滚">
     <svg viewBox="0 0 48 42" fill="none" stroke="currentColor" stroke-width="2"><path fill="#49e6ba32" d="M25 3L45 21L25 39L5 21Z" stroke="#52887e"/>
      <path d="M12 35L28 20L13 6L24 9L39 21L24 32Z" fill="#7af4ce"/><path d="M10 14L18 21L10 28M2 17L7 21L2 25" stroke-width="2.8"/></svg>
-    <kbd>C</kbd><span id="rollTime"></span><span class="spell">翻滚</span>
+    <kbd>C</kbd><span id="rollTime"></span><span class="spell">翻滚</span><span class="rollLabel">闪避</span>
    </button></div></div>
-  <div id="mobile"><button class="cw-button" id="step" aria-label="移动摇杆"><span>移动</span></button><button class="cw-button" id="jumpButton">跳跃</button><button class="cw-button" id="survey">全局</button></div>
+  <div id="mobile"><button class="cw-button" id="step" aria-label="移动摇杆"><span>移动</span></button><button id="fire" aria-label="射击，按住连射并拖动跟枪">
+   <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="24" cy="24" r="15" stroke-dasharray="19 4.56" transform="rotate(9 24 24)"/><path d="M24 2v12m0 20v12M2 24h12m20 0h12"/><path fill="currentColor" stroke="none" d="M21 21h6v6h-6z"/></svg><span>射击</span></button>
+   <button id="jumpButton" aria-label="跳跃或翻窗"><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 15 16 4l11 11M16 5v18M4 20v5h5m14 0h5v-5"/></svg><span>跳跃</span></button>
+   <button id="snapAim" aria-label="对准目标"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 11V4h7m12 0h7v7M3 21v7h7m12 0h7v-7"/><path d="m16 9 7 7-7 7-7-7z"/></svg><span>对敌</span></button>
+   <button id="survey" aria-label="按住俯瞰全局"><svg viewBox="0 0 32 28" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 7 12 3l9 4 8-4v18l-8 4-9-4-9 4zM12 3v18m9-14v18"/></svg><span>俯瞰</span></button>
+   <span id="cancelCast" hidden>取消</span></div>
 </div>
 <div id="veil" role="dialog" aria-modal="true" aria-labelledby="title" hidden><div class="cw-plate" id="sheet">
  <div id="summary"></div><h1 id="title">守塔暂停</h1><div id="normalPause"><div id="helpTabs" class="row"><button data-page="moves">操作</button><button data-page="kit">角色技能</button><button data-page="prefs">画面与声音</button></div><div id="help"></div>
@@ -1118,6 +1472,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="mappings"></div>
   <p id="keyStatus" aria-live="polite"></p>
   <div id="fixedKeys"><span id="lookKeys"><kbd>方向键</kbd> 转向</span><span><kbd id="moveKeys">WASD</kbd> 移动</span><span><kbd id="fireKeys">I / 左键</kbd> 攻击</span><span><kbd>1 / 2 / 3</kbd> 换人</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Tab</kbd> 俯瞰</span><span><kbd>V / Z</kbd> 视角</span><span><kbd>F</kbd> 对敌</span><span><kbd>U + 技能</kbd> 升级</span><span><kbd>N</kbd> 精简界面</span><span><kbd>O</kbd> 战前菜单</span></div>
+  <div id="touchPrefs">
+   <label for="padOpacity">战斗按钮不透明度 <output id="opacityValue" for="padOpacity"></output></label>
+   <input type="range" id="padOpacity" min="45" max="100" step="5" value="90">
+   <label for="aimSpeed">滑动灵敏度 <output id="aimValue" for="aimSpeed"></output></label>
+   <input type="range" min="25" max="175" value="85" id="aimSpeed">
+  </div>
   <label id="styleToggle"><input type="checkbox" id="instant"> 按下立即施法，关闭按住预瞄</label>
   <button class="cw-button" id="restoreKeys">恢复此方案默认键位</button>
  </section>
@@ -4474,7 +4834,9 @@ void main(){
   const hdr=renderer.extensions.has('EXT_color_buffer_float');
   function resize(dw,dh,nice){
   R.dw=dw;R.dh=dh;
-  const scale=Math.min(1,(nice?812:380)/dh,(nice?1500:738)/dw);
+  // Apply the same pixel budget when a handset rotates to portrait.
+  const portrait=phoneMode&&dh>dw;
+  const scale=Math.min(1,(nice?812:phoneMode?414:380)/(portrait?dw:dh),(nice?1500:phoneMode?896:738)/(portrait?dh:dw));
   const iw=R.iw=Math.max(8,Math.round(dw*scale)),ih=R.ih=Math.max(8,Math.round(dh*scale));
   for (const k in R.rt) { R.rt[k].dispose(); if (R.rt[k].depthTexture) R.rt[k].depthTexture.dispose(); }
   const mk = (w, h, type, filter, depth) => {
@@ -4651,7 +5013,7 @@ function drawBar(g,players,selected,topView,first){
    setText(btn.querySelector('.rank'),buy?'+'+cost:'');
    btn.classList.toggle('afford',buy);
    btn.classList.toggle('secondCast',!!again);
-   const label=skillKey(j)+' '+(again?'引爆':kitNames[h.job][j+1])+' · '+(h.ranks[j]+1)+' 级'+(buy?' · 可用 '+cost+' 金币升级':'');
+   const label=(phoneMode?'':skillKey(j)+' ')+(again?'引爆':kitNames[h.job][j+1])+' · '+(h.ranks[j]+1)+' 级'+(buy?' · 可用 '+cost+' 金币升级':'');
    if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
    setText(btn.querySelector('.level'),'◆'.repeat(h.ranks[j]+1));
  }
@@ -4674,7 +5036,7 @@ function panel(g,slot,paused){
    byId('report').innerHTML=rows.map(([a,b])=>'<span>'+a+'<b>'+b+'</b></span>').join('');
    if(g.end==='loss'){
      const guide=document.createElement('p');
-     guide.textContent=episode===1?'先打重甲，侧翼入网后开电网。命中可让队友多打 25% 伤害。':chapter().tip;
+     guide.textContent=episode===1?'先打重甲，侧翼入网后开电网。命中可让队友多打 25% 伤害。':touchHint(chapter().tip);
      byId('report').appendChild(guide);
    }
    if(g.end==='win'&&episode<8)byId('report').insertAdjacentHTML('beforeend','<p>继续保留金币和技能等级，防线恢复至 12 点</p>');
@@ -4814,13 +5176,13 @@ function syncPractice(){
  setText(byId('mapHelp'),training?'T 重试  ·  B 返回部署':roomTip?roomTip:episode>1?chapter().tip:active===1?'瞄准红眼  ·  '+skillKey(3)+' 发射冷冻弹  ·  按 1 切回星灯':active===2?'向前逼近  ·  空格起跳后左键重击':'等准星提示变亮  ·  '+(pressCast?'按下':'松开')+' '+skillKey(3)+' 接住冷冻弹');
  if(training){
    setText(byId('wave'),'冰光练习');
-   if(drill.result){setText(byId('call'),drill.result.replace('按 R','按 '+skillKey(3)));byId('call').hidden=false;setText(byId('hint'),'')}
+   if(drill.result){setText(byId('call'),drill.result.replace('按 R','按 '+combatKey(3)));byId('call').hidden=false;setText(byId('hint'),'')}
    else if(!team[0].charge){
      let note=pressCast||primed?'瞄准中央红眼  ·  等待冷冻弹':'按住 R 瞄准红眼  ·  等待冷冻弹';
      if(drill.beamAt!==null)note='正在等待冷冻弹命中';
      else if(drill.freezeAt!==null)note=drill.m.freeze>timing.charge?'已冻结  ·  现在按 R':'冻结将结束';
      else if((g.ice||g.launched)&&cueTime(g.ice||g.launched)<=.91)note='现在按 R  ·  光束蓄力一秒';
-     setText(byId('call'),note.replace(' R',' '+skillKey(3)));byId('call').hidden=false;
+     setText(byId('call'),note.replace(' R',' '+combatKey(3)));byId('call').hidden=false;
    }
  }
 }
@@ -5342,7 +5704,11 @@ function showConfig(visible){
  byId('editKeys').hidden=visible||!!g.end;
  byId('nextWave').hidden=true;byId('other').hidden=byId('reset').hidden=byId('mix').hidden=visible;
  byId('returnMenu').hidden=!visible;
- if(visible){setText(byId('title'),'键位设置');paintControls()}
+ if(visible){
+   setText(byId('title'),phoneMode?'触控设置':'键位设置');
+   if(!phoneMode)paintControls();
+   byId('keyConfig').scrollTop=0;
+ }
  else if(paused)panel(g,active,true);
 }
 function listenKey(e){
@@ -5538,7 +5904,7 @@ function startJump(link=false){
  if(room){
    const target=!link&&vaultOption(h);
    if(target)startVault(h,target);
-   else say(!link&&floorRoom(room,h.p)===1?'面向有落脚点的二楼窗户，靠近后按空格':'室内按 L 上楼，K 下楼',1.2);
+   else say(!link&&floorRoom(room,h.p)===1?(phoneMode?'靠近二楼窗户，面向窗外点跳跃':'面向有落脚点的二楼窗户，靠近后按空格'):(phoneMode?'点左侧的楼层按钮上下楼':'室内按 L 上楼，K 下楼'),1.2);
    return;
  }
  h.stairTrip=null;
@@ -5641,7 +6007,7 @@ function airborneTip(h){
  if(h.jump.slam)return '落地重击  ◆';
  if(h.jump.vault)return h.jump.roof?'翻窗  ·  '+h.jump.roof.name:'翻窗  ·  街面';
  if(h.job>=2&&h.slamReady>g.t)return '重击冷却  '+(h.slamReady-g.t).toFixed(1)+' 秒';
- if(h.job>=2&&h.atk<=h.jump.duration-h.jump.age)return matchMedia('(pointer:coarse)').matches?'空中点按画面  ·  落地重击':'空中按左键  ·  落地重击';
+ if(h.job>=2&&h.atk<=h.jump.duration-h.jump.age)return phoneMode?'空中点近战  ·  落地重击':'空中按左键  ·  落地重击';
  return '';
 }
 
@@ -5957,9 +6323,9 @@ function dropSkillPointer(){
  if(!skillContact)return;
  const strip=byId('skills'),id=skillContact.id;
  skillContact=null;
+ if(phoneMode)setCancelZone(false);
  if(strip.hasPointerCapture(id))strip.releasePointerCapture(id);
 }
-try{pressCast=localStorage.getItem('tidewatch.castStyle')==='instant'}catch{}
 function cancelSight(){
  dropSkillPointer();
  if(!primed)return;
@@ -5996,11 +6362,12 @@ function renderSight(loc){
  setText(byId('castKeys'),primed.key==='touch'?'松手施放':('松开 '+skillKey(j)+' 施放  ·  右键取消'));
 }
 function initTargeting(){
- const pref=byId('instant');
+ const pref=byId('instant'),styleKey=phoneMode?'tidewatch.phone.castStyle':'tidewatch.castStyle';
+ try{pressCast=localStorage.getItem(styleKey)==='instant'}catch{}
  pref.checked=pressCast;
  pref.onchange=()=>{
    pressCast=pref.checked;cancelSight();
-   try{localStorage.setItem('tidewatch.castStyle',pressCast?'instant':'release')}catch{}
+   try{localStorage.setItem(styleKey,pressCast?'instant':'release')}catch{}
  };
  const strip=byId('skills');
  const slot=btn=>[...strip.children].indexOf(btn);
@@ -6008,21 +6375,25 @@ function initTargeting(){
    const btn=e.target.closest('button');
    if(!btn||e.button!==0||paused||topView||g.ending||skillContact)return;
    e.preventDefault();leaveAtlas();
-   if(e.ctrlKey||held.KeyU||e.target.closest('.rank')){cancelSight();buy(slot(btn));return}
+   if(upgradeMode||e.ctrlKey||held.KeyU||e.target.closest('.rank')){
+     cancelSight();buy(slot(btn));if(upgradeMode)toggleUpgrade(false);return;
+   }
    beginSight(slot(btn),'touch');
    if(primed?.key==='touch'){
      skillContact={x:e.clientX,y:e.clientY,id:e.pointerId};
      strip.setPointerCapture(e.pointerId);
+     if(phoneMode)setCancelZone(true);
    }
  });
  strip.addEventListener('pointermove',e=>{
    if(primed?.key!=='touch'||skillContact?.id!==e.pointerId)return;
-   const mul=e.pointerType==='touch'?2.1:1;
-   turn((e.clientX-skillContact.x)*mul,(e.clientY-skillContact.y)*mul);
+   if(phoneMode){dragCast(e);return}
+   turn(e.clientX-skillContact.x,e.clientY-skillContact.y);
    skillContact.x=e.clientX;skillContact.y=e.clientY;
  });
  strip.addEventListener('pointerup',e=>{
    if(skillContact?.id!==e.pointerId)return;
+   if(phoneMode&&cancelZoneHit(e)){cancelSight();say('已取消瞄准',.65);return}
    releaseSight('touch');
  });
  const discard=e=>{if(skillContact?.id===e.pointerId)cancelSight()};
@@ -6138,7 +6509,7 @@ function strikeFoe(w){
    return;
  }
  if(practice){
-   redUntil=g.t+.14;dodgeMessage(h,'被击中  ·  金色时按 C',1.32);return;
+   redUntil=g.t+.14;dodgeMessage(h,phoneMode?'被击中  ·  变金时点闪避':'被击中  ·  金色时按 C',1.32);return;
  }
  if(h===player())sfx(h.shield>0?'shield':'injury',null,.87);
  wound(h,(m.type==='boss'?21:m.type==='brute'?10:5)+g.wave*.8);
@@ -6203,7 +6574,7 @@ function showThreat(){
    const front=rel.x*Math.sin(yaw)-rel.z*Math.cos(yaw),right=rel.x*Math.cos(yaw)+rel.z*Math.sin(yaw);
    const bearing=Math.abs(front)>Math.abs(right)*1.6?(front<0?'后方':'前方'):(right<0?'左侧':'右侧');
    const cue=w.m.hunt?bearing+'追猎犬':raid&&w.m.p.y>1?bearing+(raid.kind==='air'?'空袭':'高台'):'攻击将至';
-   setText(byId('dangerText'),!inside?'已离开攻击范围':gold?'现在按 C':h.roll?'翻滚中':!canRoll?'移出红圈':cue+'  ·  变金按 C');
+   setText(byId('dangerText'),!inside?'已离开攻击范围':gold?(phoneMode?'现在闪避':'现在按 C'):h.roll?'翻滚中':!canRoll?'移出红圈':cue+(phoneMode?'  ·  变金闪避':'  ·  变金按 C'));
    byId('dangerClock').style.transform='scaleX('+t+')';
    byId('perfectBand').style.width=100*perfectTime/w.time+'%';
  }
@@ -7479,7 +7850,7 @@ function makeTideSound(){
 // simulated key events. A held skill or joystick owns its initial pointerdown;
 // its subsequent browser-generated click must not trigger another sound.
 function installTideFeedback(){
- const pointerButtons=new Set(['step','jumpButton','survey']);
+ const pointerButtons=new Set(['step','jumpButton','survey',...(phoneMode?['fire','dodgeButton']:[])]);
  const commands={
    brand:'uiOpen',dismiss:'uiClose',showKeys:'uiOpen',editKeys:'uiOpen',
    returnMenu:'uiClose',other:'uiClose',resume:'uiClose',pause:'uiOpen',
@@ -7498,6 +7869,7 @@ function installTideFeedback(){
    else cue(!ready||h.dead||drill?.result?'uiNo':'uiHold',.86);
  }
  function press(id){
+   if(id==='fire')return cue('uiHold',.4);
    if(id==='brand'&&menuOpen)return cue('uiClose');
    if(id==='speaker'){
      // The existing unmute confirmation runs after volume is restored.
@@ -7513,7 +7885,7 @@ function installTideFeedback(){
    const strip=byId('skills');
    if(btn.parentNode===strip){
      const j=Array.prototype.indexOf.call(strip.children,btn);
-     skillPress(j,e.ctrlKey||held.KeyU||e.target.closest('.rank'));
+     skillPress(j,upgradeMode||e.ctrlKey||held.KeyU||e.target.closest('.rank'));
    }else if(btn.parentNode===byId('party'))cue('uiMap');
    else if(btn.hasAttribute('data-side'))cue('uiView');
    else press(btn.id);
@@ -8056,7 +8428,7 @@ function strikeBoss(m,n,kind,h,part){
 }
 function celebrate(){
  if(g.ending)return;
- cancelSight();mouseDown=false;
+ cancelSight();mouseDown=false;if(phoneMode)clearInputs();
  for(const h of team){h.charge?.cancel?.();h.charge=null}
  g.ending=g.t+1.95;g.ice=g.launched=null;g.gridUntil=0;windups.length=0;
  atmosphere.event('gridOff');atmosphere.event('restore');sfx('restore',relay.tower);
@@ -8066,7 +8438,7 @@ function requestFrost(){
  if(!g.running||paused||g.ending||topView)return;
  const h=team[1],m=aim().m;
  if(h===player()){say('你已接管霜弦  ·  '+skillKey(3)+' 发射冷冻弹');return}
- if(!m||m.dead){say('准星对准目标再按 G');return}
+ if(!m||m.dead){say(phoneMode?'先对准目标，再点冰援':'准星对准目标再按 G');return}
  if(h.dead){say('霜弦正在归队');return}
  if(!canTarget(h,m)){say('霜弦射界受阻  ·  换个目标');return}
  if(g.launched?.until>g.t){say('冷冻弹已发射');return}
@@ -8322,13 +8694,13 @@ function syncFrost(target,mark){
  if(go&&!mark.noted){sfx('prime',team[1].p);mark.noted=true}
  const priming=primed?.j===3,action=priming?'松开 ':pressCast?'按 ':'轻按 ';
  const axis=castAxis(h,target.p),hasLine=beamVictim(axis.start,axis.to,m)>=0;
- const text=late?'冻结将结束':!hasLine?'对准冰晶标记':go?action+skillKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+skillKey(3);
+ const text=late?'冻结将结束':!hasLine?'对准冰晶标记':go?action+combatKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+combatKey(3);
  cue.classList.toggle('ready',go&&hasLine);cue.classList.toggle('late',late);
  setText(byId('frostLabel'),text);
  const gap=clamp((eta-.9)*.85,0,1);
  cue.style.setProperty('--gap',(gap*42).toFixed(1)+'px');
  if(g.running&&!hasLine){setText(byId('call'),'沿冰晶标记调整准星');byId('call').hidden=false}
- else if(g.running&&go){setText(byId('call'),'冷冻弹已锁定  ·  现在'+action+skillKey(3));byId('call').hidden=false}
+ else if(g.running&&go){setText(byId('call'),'冷冻弹已锁定  ·  现在'+action+combatKey(3));byId('call').hidden=false}
 }
 function drawBoss(target){
  const b=encounter;if(!b||b.m.dead)return;
@@ -8425,7 +8797,7 @@ function missionUI(){
  const order=ship?.order;
  const urgent=middleWave()?streetOrder():episode===1&&g.running&&!g.ending?openingCue():'';
  byId('orders').hidden=(!order&&!urgent)||topView;
- if(urgent)setText(byId('orders'),urgent);
+ if(urgent)setText(byId('orders'),touchHint(urgent));
  if(order){
    setText(byId('orders'),({drone:'侦察机放飞',dash:'冲刺  ·  翻滚或开轨道炮',pulse:'吸能脉冲  ·  冰光打断'})[order.type]+'  '+Math.max(0,order.at-g.t).toFixed(1)+'s');
  }
@@ -14026,8 +14398,8 @@ function refreshHouseUI(h,d,bird){
  byId('downstairs').hidden=!open;
  byId('lure').hidden=!open||g.running;
  if(!valid)return;
- setText(byId('upstairs'),i===0&&r.flights.length===2?'L 上二楼':'L 上屋顶');
- setText(byId('downstairs'),i||stair?'K 下楼':'K 出门');
+ setText(byId('upstairs'),(phoneMode?'':'L ')+(i===0&&r.flights.length===2?'上二楼':'上屋顶'));
+ setText(byId('downstairs'),(phoneMode?'':'K ')+(i||stair?'下楼':'出门'));
  if(byDoor||indoors||stair){
    setText(byId('altitude'),r.d.name+' · '+(byDoor?r.local(h.p).v<0?'后门':'门前':stair?'楼梯':i?'二楼':'一楼'));
    setText(byId('highHint'),h.p.y.toFixed(1)+' m');
@@ -14401,7 +14773,7 @@ function drawJumpAim(){
  ctx.save();ctx.translate(p.x,p.y);ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(0,1);ctx.lineTo(8,-5);
  ctx.lineWidth=5;ctx.strokeStyle='#112439';ctx.stroke();
  ctx.lineWidth=2.6;ctx.strokeStyle='#90ffe5';ctx.stroke();
- label('空格 · '+d.name,0,-12,'#abfff1',13);
+ label((phoneMode?'跳跃 · ':'空格 · ')+d.name,0,-12,'#abfff1',13);
  ctx.restore();
 }
 function drawCompass(){
@@ -14903,10 +15275,11 @@ function mapPlate(x,y,w,h){
  ctx.restore();
 }
 function radarBox(indoor){
- if(topView||inAtlas()||paused||quietMode||menuOpen||onDrill()||g.ending||height<334)return null;
+ if(topView||inAtlas()||paused||quietMode||menuOpen||onDrill()||g.ending||(!phoneMode&&height<334))return null;
  // A single corner is shared by the outdoor radar and the floor plan.
  const h=player();
  if(indoor!==!!(!h.jump&&roomAt(h.p)))return null;
+ if(phoneMode)return phoneRadar();
  const small=width<720||height<545;
  const s=small?Math.min(90,Math.max(72,Math.round(width*.21))):Math.min(120,Math.round(width*.118));
  const margin=small?10:Math.max(14,Math.min(23,width*.016));
@@ -14934,8 +15307,26 @@ function paintHelp(){
  byId('help').hidden=prefs;
  if(prefs)return;
  const line=(key,title)=>'<p><b>'+key+'</b><span>'+title+'</span></p>';
- const mobileHelp=line('左侧摇杆','按住前进，拖动控制行走方向')+line('滑动画面','环顾四周，轻点射击，按住连射')+line('按住技能','拖动瞄准，松手施放，点加号升级');
- const help=touchScreen.matches?mobileHelp:keys?line('W A S D','跟随视角移动，松开停止')+line('方向键 / 右键拖动','环顾，开战后也可直接移动鼠标')+line('I / 左键','按住射击'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
+ byId('help').scrollTop=0;
+ if(phoneMode){
+   const castHelp=pressCast?'轻点立即施放':'按住拖动预瞄，松手施放，滑到「取消」再松手可撤回';
+   byId('help').innerHTML=helpPage==='kit'?
+     '<h2>'+kitNames[role][0]+'　·　技能从左到右</h2>'+
+     descriptions[role].map((d,i)=>line(kitNames[role][i+1],d)).join('')+
+     line('协同集火','亲手命中后队友伤害提高 25%，母机本体除外')+
+     line('金币旁的 ＋','点一下，再点亮起的技能升级。点空白处退出')+
+     line('精准闪避','在提示变金的 0.24 秒内闪避，反击伤害提高 50%'):
+     line('左下摇杆','轻推慢走，推远加速，松手停下')+
+     line('右侧滑动','环顾四周，点「对敌」找目标')+
+     line('射击 / 近战','按住连续攻击，同时拖动可跟枪')+
+     line('下方四技能',castHelp)+
+     line('跳跃 / 闪避','靠窗跳出，推摇杆指定闪避方向')+
+     line('队员 / 冰援','点头像切人，点冰援请求冷冻弹')+
+     line('俯瞰 / 视角','按住右上小地图俯瞰，点相机切换视角')+
+     line('技能升级','点金币旁的 ＋，再点技能');
+   return;
+ }
+ const help=keys?line('W A S D','跟随视角移动，松开停止')+line('方向键 / 右键拖动','环顾，开战后也可直接移动鼠标')+line('I / 左键','按住射击'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
  byId('help').innerHTML=helpPage==='kit'?
   '<h2>'+kitNames[role][0]+'　'+(pressCast?'按下施法':'按住预瞄，松开施法，右键取消')+'</h2>'+
   descriptions[role].map((d,i)=>line(skillKey(i)+'　'+kitNames[role][i+1],d)).join('')+
@@ -15005,12 +15396,13 @@ function syncUI(){
    welcomeEnd=g.t+4.2;
    helpPage='moves';
    setText(byId('brief'),'强度 '+episode+'/8　·　'+chapter().name+'　·　'+chapter().tool);
-   byId('begin').title='第 '+episode+' 波　'+chapter().tip;
+   byId('begin').title='第 '+episode+' 波　'+touchHint(chapter().tip);
    const gauge=byId('strain');
    gauge.style.setProperty('--risk',episode<=2?'#84ffe5':episode<=5?'#ffdb86':'#ff9879');
    gauge.setAttribute('aria-label','强度 '+episode+'/8');
    gauge.innerHTML='<b>强度</b>'+Array.from({length:8},(_,i)=>'<i style="height:'+(6+i)+'px" class="'+(i<episode?'lit':'')+'"></i>').join('');
  }
+ syncPhone();
  const body=document.body.classList;
  body.toggle('practising',training);
  body.toggle('compactGround',!bird&&byId('floors').hidden&&byId('altitude').textContent==='地面');
@@ -15022,8 +15414,192 @@ function syncUI(){
  if(shownTip&&(!shownTip.isConnected||primed||topView||document.pointerLockElement))hideFieldTip();
  const hint=byId('shortHelp');
  hint.hidden=bird||training||playing||topView||quietMode||menuOpen||g.t>welcomeEnd||!!primed||!!byId('hint').textContent;
- if(!hint.hidden)setText(hint,touchScreen.matches?'拖动摇杆移动　·　滑动画面转向':walking()?'WASD 移动　·　方向键或右键拖动转向':'右键点地移动　·　方向键移动');
- if(bird)setText(byId('mapHelp'),touchScreen.matches?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
+ if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'WASD 移动　·　方向键或右键拖动转向':'右键点地移动　·　方向键移动');
+ if(bird)setText(byId('mapHelp'),phoneMode?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
+}
+
+// The canvas owns viewing only. A contact stays with the control it started on,
+// even after the thumb crosses a different target or another finger lifts.
+const previewTouch=new URLSearchParams(location.search).get('touch')==='1';
+const phoneMode=touchScreen.matches||(navigator.maxTouchPoints>0&&matchMedia('(any-pointer: coarse) and (hover: none)').matches)||previewTouch;
+document.body.classList.toggle('phone',phoneMode);
+let fireFinger=null,viewFinger=null,upgradeMode=false,radarPosition=null;
+function endPhonePress(){
+ for(const p of [fireFinger,viewFinger]){
+   if(p?.el.hasPointerCapture(p.id))p.el.releasePointerCapture(p.id);
+ }
+ if(fireFinger)mouseDown=false;
+ fireFinger=viewFinger=null;
+ byId('fire').classList.remove('pressed');
+ if(upgradeMode)toggleUpgrade(false);
+}
+function toggleUpgrade(on){
+ upgradeMode=on;
+ document.body.classList.toggle('upgrading',on);
+ const button=byId('upgradeMode');
+ button.setAttribute('aria-pressed',String(on));setText(button,on?'×':'＋');
+ if(on){cancelSight();say('点亮起的技能升级',1.6)}
+}
+function phoneSwipe(p,e,scale=1){
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ // Ignore tiny thumb tremors without swallowing a slow deliberate stroke.
+ if(!p.moved&&Math.hypot(dx,dy)<3)return;
+ p.moved=true;p.x=e.clientX;p.y=e.clientY;
+ const gain=scale*clamp(2100/Math.min(width,height),2.85,4.65);
+ turn(dx*gain,dy*gain*.78);
+}
+function grabFinger(el,e){
+ el.setPointerCapture(e.pointerId);
+ return {id:e.pointerId,x:e.clientX,y:e.clientY,el};
+}
+function touchCanvas(e){
+ e.preventDefault();
+ if(upgradeMode)toggleUpgrade(false);
+ // A floating movement pad is also available on the left, away from
+ // the player portraits. The right half is reserved for camera gestures.
+ if(e.clientX<width*.42&&e.clientY>height*.4){
+   if(!stickPointer)beginStick(e,true);
+   return;
+ }
+ if(!viewFinger)viewFinger=grabFinger(canvas,e);
+}
+function setCancelZone(on){
+ const target=byId('cancelCast');
+ target.hidden=!on;target.classList.remove('armed');
+ if(on){
+   const rect=target.getBoundingClientRect();
+   skillContact.cancel={x:rect.left+rect.width/2,y:rect.top+rect.height/2,r:rect.width/2+6};
+ }
+}
+function cancelZoneHit(e){
+ const c=skillContact?.cancel;
+ return !!c&&Math.hypot(e.clientX-c.x,e.clientY-c.y)<=c.r;
+}
+function dragCast(e){
+ const p=skillContact,over=cancelZoneHit(e);
+ if(over!==!!p.over){
+   byId('cancelCast').classList.toggle('armed',over);
+   if(over)sfx('uiClose',null,.75);
+ }
+ if(over||p.over){p.x=e.clientX;p.y=e.clientY}
+ else phoneSwipe(p,e,.62);
+ p.over=over;
+}
+function combatKey(i){return phoneMode?kitNames[player().job][i+1]:skillKey(i)}
+function touchHint(msg){
+ if(!phoneMode||!msg)return msg;
+ return msg.replace(/按 X|X /g,'点'+chapter().tool+' ').replace('按 C','点闪避')
+   .replace('按 T 重新练习','点「再试一次」').replace('按 H 退出练习','点「退出练习」')
+   .replace('按 F','点对敌').replace('按 Y','点包抄').replace('按 J','点跃向按钮')
+   .replace('再按 L / K','再点楼层按钮');
+}
+function syncPhone(){
+ if(!phoneMode||inAtlas())return;
+ byId('shiftCam').hidden=eye||topView;
+ setText(byId('shiftCam'),['左','中','右'][framing+1]);
+ setText(byId('fire').lastElementChild,player().job>=2?'近战':'射击');
+ setText(byId('jumpButton').lastElementChild,byId('vault').hidden?'跳跃':'翻窗');
+ const available=player().ranks.some(r=>r<3&&g.gold>=6*(r+1));
+ if(upgradeMode&&!available)toggleUpgrade(false);
+ byId('upgradeMode').disabled=!available;
+ const survey=byId('survey');
+ const radar=!quietMode&&!menuOpen&&!onDrill()&&!g.ending&&
+   (g.running||!player().jump&&roomAt(player().p));
+ survey.classList.toggle('onMap',!!radar);
+}
+function phoneRadar(){
+ if(!radarPosition){
+   const r=byId('survey').getBoundingClientRect();
+   if(!r.width)return null;
+   radarPosition={x:Math.round(r.left),y:Math.round(r.top),s:Math.round(r.width)};
+ }
+ return radarPosition;
+}
+function initPhone(){
+ if(!phoneMode)return;
+ const opacity=byId('padOpacity'),speed=byId('aimSpeed');
+ const mirrorSpeed=()=>{speed.value=byId('sens').value;setText(byId('aimValue'),speed.value+'%')};
+ speed.oninput=()=>{byId('sens').value=speed.value;updateSensitivity();mirrorSpeed()};
+ byId('sens').addEventListener('input',mirrorSpeed);mirrorSpeed();
+ const applyOpacity=()=>{
+   document.body.style.setProperty('--pad-alpha',String(+opacity.value/100));
+   setText(byId('opacityValue'),opacity.value+'%');
+ };
+ try{opacity.value=localStorage.getItem('tidewatch.padOpacity')||90}catch{}
+ applyOpacity();
+ opacity.oninput=()=>{
+   applyOpacity();try{localStorage.setItem('tidewatch.padOpacity',opacity.value)}catch{}
+ };
+ byId('markLabel').textContent='冰援';
+ byId('lure').textContent='包抄练习';
+ byId('editKeys').textContent='触控设置';
+ byId('currentInput').hidden=true;byId('showKeys').lastChild.textContent='触控设置';
+ byId('showKeys').setAttribute('aria-label','触控设置');byId('showKeys').title='触控设置';
+ byId('jumpButton').title='跳跃或翻窗';
+ byId('dodgeButton').title='按移动方向闪避';
+ byId('dodgeButton').setAttribute('aria-label','沿移动方向闪避');
+ byId('cam').setAttribute('aria-label','切换第一或第三人称');
+ byId('shiftCam').onclick=()=>setFraming(framing===0?-1:framing===-1?1:0);
+ byId('upgradeMode').onclick=()=>toggleUpgrade(!upgradeMode);
+ byId('snapAim').onclick=()=>{if(!paused&&!topView&&!g.ending)center()};
+ // Browsers may omit click for a second touch. Trigger only taps that
+ // began on a click-driven control, and deduplicate any compatibility click.
+ const tapTargets='#tools button,#party button,#field button,#elevation button,#practiceTools button,#begin,#upgradeMode,#snapAim,#brand';
+ const extras=new Map();
+ let recent=null;
+ document.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='touch'||e.isPrimary||paused||menuOpen||inAtlas())return;
+   const el=e.target.closest(tapTargets);
+   if(el&&!el.disabled)extras.set(e.pointerId,{el,x:e.clientX,y:e.clientY});
+ },true);
+ document.addEventListener('pointercancel',e=>extras.delete(e.pointerId),true);
+ document.addEventListener('pointerup',e=>{
+   const start=extras.get(e.pointerId);
+   extras.delete(e.pointerId);
+   if(!start||paused||inAtlas()||menuOpen||topView)return;
+   const {el,x,y}=start;
+   if(Math.hypot(e.clientX-x,e.clientY-y)>18||!el.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+   recent={el,id:e.pointerId,time:e.timeStamp};
+   e.preventDefault();el.click();
+ },true);
+ window.addEventListener('click',e=>{
+   if(e.isTrusted&&recent&&recent.el.contains(e.target)&&e.timeStamp-recent.time<450&&
+      (e.pointerId===recent.id||e.pointerId==null)){
+     recent=null;e.preventDefault();e.stopImmediatePropagation();
+   }
+ },true);
+ const fire=byId('fire');
+ fire.onpointerdown=e=>{
+   if(e.button!==0||fireFinger||paused||topView||g.ending||player().dead||primed||inAtlas())return;
+   e.preventDefault();fireFinger=grabFinger(fire,e);
+   if(upgradeMode)toggleUpgrade(false);
+   fire.classList.add('pressed');mouseDown=true;shootOnce();
+ };
+ fire.onpointermove=e=>{if(fireFinger?.id===e.pointerId)phoneSwipe(fireFinger,e,.78)};
+ fire.onpointerup=fire.onpointercancel=fire.onlostpointercapture=e=>{
+   if(fireFinger?.id!==e.pointerId)return;
+   fireFinger=null;mouseDown=false;fire.classList.remove('pressed');
+ };
+ fire.onclick=e=>{if(!e.detail)shootOnce()};
+ canvas.addEventListener('pointermove',e=>{
+   if(viewFinger?.id===e.pointerId)phoneSwipe(viewFinger,e,primed?.key==='touch'?.62:1);
+ });
+ for(const name of ['pointercancel','lostpointercapture','pointerup']){
+   canvas.addEventListener(name,e=>{if(viewFinger?.id===e.pointerId)viewFinger=null});
+ }
+ const roll=byId('dodgeButton');
+ roll.onpointerdown=e=>{if(e.button===0){e.preventDefault();rollNow()}};
+ roll.onclick=e=>{if(!e.detail)rollNow()};
+ // The mobile UI has no right mouse button. A second tap on the visible
+ // cancel zone should also work while the first finger is still aiming.
+ byId('cancelCast').onpointerdown=e=>{
+   e.preventDefault();cancelSight();sfx('uiClose');say('已取消瞄准',.65);
+ };
+ addEventListener('resize',()=>{
+   radarPosition=null;
+   if(stickPointer||viewFinger||fireFinger||skillContact||surveyPointer!==null||atlasDrag)clearInputs();
+ });
+ addEventListener('pagehide',clearInputs);
 }
 
 // Projection is a view of the simulation. Only switchHero changes control ownership.
@@ -15036,8 +15612,8 @@ scene.add(cam);high.position.set(0,65,22);high.lookAt(0,1,3.5);
 const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const marks=byId('markers'),ctx=marks.getContext('2d');
-const viewSettings='tidewatch.v09.view';
-let nice=true,width,height;
+const viewSettings=phoneMode?'tidewatch.phone.view':'tidewatch.v09.view';
+let nice=!phoneMode,width,height;
 try{
  const saved=JSON.parse(localStorage.getItem(viewSettings)||'null');
  if(typeof saved?.nice==='boolean')nice=saved.nice;
@@ -15050,15 +15626,16 @@ function saveView(){
 }
 function resize(){
  width=Math.max(innerWidth,1);height=Math.max(innerHeight,1);
- const ratio=width/height,dpr=nice?Math.min(devicePixelRatio||1,1.65,Math.sqrt(3250000/(width*height))):Math.min(.82,Math.sqrt(1300000/(width*height)));
+ const ratio=width/height,dpr=nice?Math.min(devicePixelRatio||1,1.65,Math.sqrt(3250000/(width*height))):Math.min(phoneMode?1.15:.82,Math.sqrt((phoneMode?750000:1300000)/(width*height)));
  renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
  cam.aspect=ratio;cam.fov=56+clamp(21*(1.55/ratio-1),0,21);cam.updateProjectionMatrix();
  const h=Math.max(32,29/ratio);high.top=h;high.bottom=-h;high.left=-h*ratio;high.right=h*ratio;high.updateProjectionMatrix();
- marks.width=width*2;marks.height=height*2;ctx.setTransform(2,0,0,2,0,0);
+ const scale=phoneMode?Math.min(2,Math.sqrt(2000000/(width*height))):2;
+ marks.width=width*scale;marks.height=height*scale;ctx.setTransform(scale,0,0,scale,0,0);
 }
 resize();
 function redrawSize(){
- resize();
+ radarPosition=null;resize();
  // Resizing a canvas clears its buffer, including under the pause sheet.
  if(paused&&team.length){render(g.t,0);overlay()}
 }
@@ -15272,7 +15849,7 @@ function render(t,dt){
 const durations=[[4.2,7,6,13],[4.3,5.4,8,12],[3.1,7.4,5.6,10.7],[3,6.5,4.65,11.2],[3.25,8.2,6.1,12.5],[3.65,7,5.4,12]];
 const actives=[],stats={perfect:0,casts:[0,0,0,0],hits:0,shots:0,tower:0,freezes:0,changes:0};
 const later=(seconds,fn)=>pending.push({at:g.t+seconds,fn});
-function say(msg,seconds=1.5){g.notice=msg;g.until=g.t+seconds}
+function say(msg,seconds=1.5){g.notice=touchHint(msg);g.until=g.t+seconds}
 function textAt(p,s,color='#fff0bd'){
  floaters.push({pos:p.clone(),s,color,t:g.t,ox:(Math.random()-.5)*22});
 }
@@ -15378,7 +15955,7 @@ function drive(h,dt,charging){
    // Start and stop on the input frame. Ease only the transition through a doorway.
    h.pace=charging||!h.pace?cap:h.pace+(cap-h.pace)*(1-Math.exp(-dt*15));
    const slope=incline?(incline.high-incline.low)/(2*r.run):0;
-   go(h,h.p.clone().add(new V(dx,0,dz)),dt,h.pace/Math.hypot(1,slope));
+   go(h,h.p.clone().add(new V(dx,0,dz)),dt,h.pace*(touchAxis?.strength??1)/Math.hypot(1,slope));
  }else if(h.charge)return;
  else if(chase&&!chase.dead){
    if(dist(h.p,chase.p)>(h.job>=2?2.1:18))go(h,chase.p,dt);
@@ -15620,11 +16197,11 @@ function overlay(){
  if(h.dead)line='归队倒计时  '+Math.ceil(h.dead);
  else if(topView)line='';
 
- else if(predicted&&predicted.type!=='boss'&&h.job===0&&!h.charge&&h.cds[3]<=.05)line=cueTime(lockMark)>.91?(pressCast||primed?'冷冻弹准备中  ·  瞄准蓝色标记':'按住 '+skillKey(3)+' 预瞄  ·  等待冷冻弹'):predicted.freeze>0?(predicted.freeze<timing.charge?'冻结即将结束':'已冻结  ·  现在按 '+skillKey(3)):'冷冻弹已锁定  ·  现在按 '+skillKey(3);
+ else if(predicted&&predicted.type!=='boss'&&h.job===0&&!h.charge&&h.cds[3]<=.05)line=cueTime(lockMark)>.91?(pressCast||primed?'冷冻弹准备中  ·  瞄准蓝色标记':'按住 '+combatKey(3)+' 预瞄  ·  等待冷冻弹'):predicted.freeze>0?(predicted.freeze<timing.charge?'冻结即将结束':'已冻结  ·  现在按 '+combatKey(3)):'冷冻弹已锁定  ·  现在按 '+combatKey(3);
  else if(g.rest>0)line='波间休整  ·  技能冷却已重置';
  else if(h.shield>0)line='守护盾  +'+Math.ceil(h.shield);
  bar.hidden=!line;setText(bar,line);
- setText(byId('hint'),airborneTip(h)||(g.t<g.until?g.notice:h.charge?'昼耀蓄力中':h.zone?'再按 '+skillKey(2)+' 引爆星涡':''));
+ setText(byId('hint'),airborneTip(h)||(g.t<g.until?g.notice:h.charge?'昼耀蓄力中':h.zone?phoneMode?'再点星涡引爆':'再按 '+skillKey(2)+' 引爆星涡':''));
  refreshElevation();finishDrill();syncPractice();dodgeCaption();updateWatchHUD();drawBoss(target);missionUI();syncFrost(target,lockMark);
  if(primed&&primed.j===3&&h.job===0&&!bar.hidden)setText(bar,bar.textContent.replace('现在按 ','现在松开 '));
  syncUI();
@@ -15637,7 +16214,7 @@ function turn(dx,dy){
  feedback.pan(dx,dy);focus=null;yaw+=clamp(dx,-150,150)*sensitivity;pitch=clamp(pitch-dy*sensitivity,-1.12,.69);cameraAt();
 }
 function lock(){
- if(!g.running||!walking()||document.pointerLockElement===canvas||!canvas.requestPointerLock||matchMedia('(pointer:coarse)').matches)return;
+ if(!g.running||!walking()||document.pointerLockElement===canvas||!canvas.requestPointerLock||phoneMode)return;
  try{const result=canvas.requestPointerLock();result?.catch(()=>say('右键拖动或方向键转向，F 对敌',2.2))}catch{say('右键拖动或方向键转向，F 对敌',2.2)}
 }
 function rightClick(e){
@@ -15659,12 +16236,12 @@ function shootOnce(strike=true){
 }
 function dropCanvasHold(){
  const pointer=drag?.id??shotPointer;
- if(drag?.timer)clearTimeout(drag.timer);
+ if(phoneMode)endPhonePress();
  drag=null;mouseDown=false;shotPointer=null;
  if(pointer!=null&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
 }
 function enterOverview(){
- dropCanvasHold();cancelSight();held.KeyI=false;atlasDrag=null;topView=true;
+ resetStick();dropCanvasHold();cancelSight();held.KeyI=false;atlasDrag=null;topView=true;
 }
 function clearInputs(){
  cancelSight();dropCanvasHold();resetStick();
@@ -15691,16 +16268,8 @@ canvas.addEventListener('pointerdown',e=>{
    return;
  }
  if(e.button!==0)return;
- if(e.pointerType==='touch'){
-   // A swipe looks around without spending a shot. Tap to fire once,
-   // or hold briefly before dragging to track with continuous fire.
-   e.preventDefault();canvas.setPointerCapture(id);
-   const finger=drag={id,x:e.clientX,y:e.clientY,touch:true,moved:false,held:false};
-   finger.timer=setTimeout(()=>{
-     if(drag!==finger||finger.moved||paused||topView||primed||g.ending)return;
-     finger.held=true;shotPointer=id;mouseDown=true;shootOnce();
-   },170);
-   return;
+ if(phoneMode&&(e.pointerType!=='mouse'||previewTouch)){
+   touchCanvas(e);return;
  }
  if(!document.pointerLockElement){
    if(!walking()){
@@ -15715,15 +16284,11 @@ document.addEventListener('mousemove',e=>{
 canvas.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId||document.pointerLockElement)return;
  const x=e.clientX-drag.x,y=e.clientY-drag.y;
- if(drag.touch&&!drag.moved&&!drag.held&&Math.hypot(x,y)<6)return;
- drag.moved=true;
- turn(x*(drag.touch?2.1:1),y*(drag.touch?2.1:1));drag.x=e.clientX;drag.y=e.clientY;
+ turn(x,y);drag.x=e.clientX;drag.y=e.clientY;
 });
 document.addEventListener('pointerup',e=>{
  if(drag?.id===e.pointerId){
-   const tap=drag.touch&&!drag.moved&&!drag.held;
    dropCanvasHold();
-   if(tap)shootOnce();
  }else if(shotPointer===e.pointerId)dropCanvasHold();
 });
 canvas.addEventListener('pointercancel',e=>{
@@ -15757,37 +16322,42 @@ byId('party').addEventListener('click',e=>{
 });
 byId('practice').onclick=repeatCombo;byId('cam').onclick=swap;byId('begin').onclick=run;byId('pause').onclick=()=>pause(true);byId('resume').onclick=()=>pause(false);
 byId('reset').onclick=retryEpisode;
-byId('sens').oninput=e=>{sensitivity=+e.target.value*.000022;saveView()};
+function updateSensitivity(){sensitivity=+byId('sens').value*.000022;saveView()}
+byId('sens').oninput=updateSensitivity;
 byId('quality').onclick=()=>{
  nice=!nice;renderer.shadowMap.enabled=nice;redrawSize();saveView();setText(byId('quality'),nice?'精细画质':'流畅画质')
 };
 // The movement, overview and skill pointers are independent. Releasing
 // the second finger must not stop the first or cause it to fire.
 function resetStick(){
- const pad=byId('step');const id=stickPointer?.id;
+ const pad=byId('step'),id=stickPointer?.id;
  stickPointer=touchAxis=null;
  pad.classList.remove('pressed');
- pad.style.removeProperty('--stick-x');pad.style.removeProperty('--stick-y');
+ for(const k of ['--stick-x','--stick-y','--pad-x','--pad-y'])pad.style.removeProperty(k);
  if(id!=null&&pad.hasPointerCapture(id))pad.releasePointerCapture(id);
 }
 function steerStick(e){
  const p=stickPointer;
  if(!p||p.id!==e.pointerId)return;
- const pad=byId('step'),dx=e.clientX-p.x,dy=e.clientY-p.y,d=Math.hypot(dx,dy);
- if(d>5)p.moved=true;
- const x=d>5?dx/d:0,f=d>5?-dy/d:p.moved?0:1;
- touchAxis={x,f};
- const length=p.moved?Math.min(d,p.radius):p.radius*.65;
- pad.style.setProperty('--stick-x',x*length+'px');pad.style.setProperty('--stick-y',-f*length+'px');
+ const dx=e.clientX-p.x,dy=e.clientY-p.y,d=Math.hypot(dx,dy);
+ const strength=clamp((d-p.dead)/(p.radius-p.dead),0,1);
+ const x=strength?dx/d:0,f=strength?-dy/d:0;
+ touchAxis={x,f,strength};
+ const len=strength?Math.min(d,p.radius):0;
+ stick.style.setProperty('--stick-x',x*len+'px');stick.style.setProperty('--stick-y',-f*len+'px');
 }
-const stick=byId('step'),overviewButton=byId('survey');
-stick.title='按住前进，拖动控制方向';stick.setAttribute('aria-label',stick.title);
-stick.onpointerdown=e=>{
+function beginStick(e,floating=false){
  if(paused||topView||g.ending||stickPointer||e.button!==0)return;
  e.preventDefault();leaveAtlas();stick.setPointerCapture(e.pointerId);
- stickPointer={id:e.pointerId,x:e.clientX,y:e.clientY,radius:stick.getBoundingClientRect().width*.33,moved:false};
+ const r=stick.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+ const x=floating?e.clientX:cx,y=floating?e.clientY:cy;
+ stick.style.setProperty('--pad-x',x-cx+'px');stick.style.setProperty('--pad-y',y-cy+'px');
+ stickPointer={id:e.pointerId,x,y,radius:r.width*.32,dead:r.width*.075};
  stick.classList.add('pressed');steerStick(e);
-};
+}
+const stick=byId('step'),overviewButton=byId('survey');
+stick.title='左摇杆，轻推慢走，推到底全速移动';stick.setAttribute('aria-label',stick.title);
+stick.onpointerdown=e=>beginStick(e);
 stick.onpointermove=steerStick;
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(stickPointer?.id===e.pointerId)resetStick()};
 overviewButton.onpointerdown=e=>{
@@ -15798,6 +16368,7 @@ overviewButton.onpointerdown=e=>{
 overviewButton.onpointerup=overviewButton.onpointercancel=overviewButton.onlostpointercapture=e=>{
  if(surveyPointer===e.pointerId){surveyPointer=null;topView=!!held.Tab}
 };
+initPhone();
 let previous=performance.now(),bank=0;
 function frame(now){
  const dt=clamp((now-previous)/1000,0,.1);previous=now;

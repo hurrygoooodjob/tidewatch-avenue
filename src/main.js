@@ -8,8 +8,8 @@ scene.add(cam);high.position.set(0,65,22);high.lookAt(0,1,3.5);
 const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false});
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const marks=byId('markers'),ctx=marks.getContext('2d');
-const viewSettings='tidewatch.v09.view';
-let nice=true,width,height;
+const viewSettings=phoneMode?'tidewatch.phone.view':'tidewatch.v09.view';
+let nice=!phoneMode,width,height;
 try{
  const saved=JSON.parse(localStorage.getItem(viewSettings)||'null');
  if(typeof saved?.nice==='boolean')nice=saved.nice;
@@ -22,15 +22,16 @@ function saveView(){
 }
 function resize(){
  width=Math.max(innerWidth,1);height=Math.max(innerHeight,1);
- const ratio=width/height,dpr=nice?Math.min(devicePixelRatio||1,1.65,Math.sqrt(3250000/(width*height))):Math.min(.82,Math.sqrt(1300000/(width*height)));
+ const ratio=width/height,dpr=nice?Math.min(devicePixelRatio||1,1.65,Math.sqrt(3250000/(width*height))):Math.min(phoneMode?1.15:.82,Math.sqrt((phoneMode?750000:1300000)/(width*height)));
  renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);
  cam.aspect=ratio;cam.fov=56+clamp(21*(1.55/ratio-1),0,21);cam.updateProjectionMatrix();
  const h=Math.max(32,29/ratio);high.top=h;high.bottom=-h;high.left=-h*ratio;high.right=h*ratio;high.updateProjectionMatrix();
- marks.width=width*2;marks.height=height*2;ctx.setTransform(2,0,0,2,0,0);
+ const scale=phoneMode?Math.min(2,Math.sqrt(2000000/(width*height))):2;
+ marks.width=width*scale;marks.height=height*scale;ctx.setTransform(scale,0,0,scale,0,0);
 }
 resize();
 function redrawSize(){
- resize();
+ radarPosition=null;resize();
  // Resizing a canvas clears its buffer, including under the pause sheet.
  if(paused&&team.length){render(g.t,0);overlay()}
 }
@@ -244,7 +245,7 @@ function render(t,dt){
 const durations=[[4.2,7,6,13],[4.3,5.4,8,12],[3.1,7.4,5.6,10.7],[3,6.5,4.65,11.2],[3.25,8.2,6.1,12.5],[3.65,7,5.4,12]];
 const actives=[],stats={perfect:0,casts:[0,0,0,0],hits:0,shots:0,tower:0,freezes:0,changes:0};
 const later=(seconds,fn)=>pending.push({at:g.t+seconds,fn});
-function say(msg,seconds=1.5){g.notice=msg;g.until=g.t+seconds}
+function say(msg,seconds=1.5){g.notice=touchHint(msg);g.until=g.t+seconds}
 function textAt(p,s,color='#fff0bd'){
  floaters.push({pos:p.clone(),s,color,t:g.t,ox:(Math.random()-.5)*22});
 }
@@ -350,7 +351,7 @@ function drive(h,dt,charging){
    // Start and stop on the input frame. Ease only the transition through a doorway.
    h.pace=charging||!h.pace?cap:h.pace+(cap-h.pace)*(1-Math.exp(-dt*15));
    const slope=incline?(incline.high-incline.low)/(2*r.run):0;
-   go(h,h.p.clone().add(new V(dx,0,dz)),dt,h.pace/Math.hypot(1,slope));
+   go(h,h.p.clone().add(new V(dx,0,dz)),dt,h.pace*(touchAxis?.strength??1)/Math.hypot(1,slope));
  }else if(h.charge)return;
  else if(chase&&!chase.dead){
    if(dist(h.p,chase.p)>(h.job>=2?2.1:18))go(h,chase.p,dt);
@@ -592,11 +593,11 @@ function overlay(){
  if(h.dead)line='归队倒计时  '+Math.ceil(h.dead);
  else if(topView)line='';
 
- else if(predicted&&predicted.type!=='boss'&&h.job===0&&!h.charge&&h.cds[3]<=.05)line=cueTime(lockMark)>.91?(pressCast||primed?'冷冻弹准备中  ·  瞄准蓝色标记':'按住 '+skillKey(3)+' 预瞄  ·  等待冷冻弹'):predicted.freeze>0?(predicted.freeze<timing.charge?'冻结即将结束':'已冻结  ·  现在按 '+skillKey(3)):'冷冻弹已锁定  ·  现在按 '+skillKey(3);
+ else if(predicted&&predicted.type!=='boss'&&h.job===0&&!h.charge&&h.cds[3]<=.05)line=cueTime(lockMark)>.91?(pressCast||primed?'冷冻弹准备中  ·  瞄准蓝色标记':'按住 '+combatKey(3)+' 预瞄  ·  等待冷冻弹'):predicted.freeze>0?(predicted.freeze<timing.charge?'冻结即将结束':'已冻结  ·  现在按 '+combatKey(3)):'冷冻弹已锁定  ·  现在按 '+combatKey(3);
  else if(g.rest>0)line='波间休整  ·  技能冷却已重置';
  else if(h.shield>0)line='守护盾  +'+Math.ceil(h.shield);
  bar.hidden=!line;setText(bar,line);
- setText(byId('hint'),airborneTip(h)||(g.t<g.until?g.notice:h.charge?'昼耀蓄力中':h.zone?'再按 '+skillKey(2)+' 引爆星涡':''));
+ setText(byId('hint'),airborneTip(h)||(g.t<g.until?g.notice:h.charge?'昼耀蓄力中':h.zone?phoneMode?'再点星涡引爆':'再按 '+skillKey(2)+' 引爆星涡':''));
  refreshElevation();finishDrill();syncPractice();dodgeCaption();updateWatchHUD();drawBoss(target);missionUI();syncFrost(target,lockMark);
  if(primed&&primed.j===3&&h.job===0&&!bar.hidden)setText(bar,bar.textContent.replace('现在按 ','现在松开 '));
  syncUI();
@@ -609,7 +610,7 @@ function turn(dx,dy){
  feedback.pan(dx,dy);focus=null;yaw+=clamp(dx,-150,150)*sensitivity;pitch=clamp(pitch-dy*sensitivity,-1.12,.69);cameraAt();
 }
 function lock(){
- if(!g.running||!walking()||document.pointerLockElement===canvas||!canvas.requestPointerLock||matchMedia('(pointer:coarse)').matches)return;
+ if(!g.running||!walking()||document.pointerLockElement===canvas||!canvas.requestPointerLock||phoneMode)return;
  try{const result=canvas.requestPointerLock();result?.catch(()=>say('右键拖动或方向键转向，F 对敌',2.2))}catch{say('右键拖动或方向键转向，F 对敌',2.2)}
 }
 function rightClick(e){
@@ -631,12 +632,12 @@ function shootOnce(strike=true){
 }
 function dropCanvasHold(){
  const pointer=drag?.id??shotPointer;
- if(drag?.timer)clearTimeout(drag.timer);
+ if(phoneMode)endPhonePress();
  drag=null;mouseDown=false;shotPointer=null;
  if(pointer!=null&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
 }
 function enterOverview(){
- dropCanvasHold();cancelSight();held.KeyI=false;atlasDrag=null;topView=true;
+ resetStick();dropCanvasHold();cancelSight();held.KeyI=false;atlasDrag=null;topView=true;
 }
 function clearInputs(){
  cancelSight();dropCanvasHold();resetStick();
@@ -663,16 +664,8 @@ canvas.addEventListener('pointerdown',e=>{
    return;
  }
  if(e.button!==0)return;
- if(e.pointerType==='touch'){
-   // A swipe looks around without spending a shot. Tap to fire once,
-   // or hold briefly before dragging to track with continuous fire.
-   e.preventDefault();canvas.setPointerCapture(id);
-   const finger=drag={id,x:e.clientX,y:e.clientY,touch:true,moved:false,held:false};
-   finger.timer=setTimeout(()=>{
-     if(drag!==finger||finger.moved||paused||topView||primed||g.ending)return;
-     finger.held=true;shotPointer=id;mouseDown=true;shootOnce();
-   },170);
-   return;
+ if(phoneMode&&(e.pointerType!=='mouse'||previewTouch)){
+   touchCanvas(e);return;
  }
  if(!document.pointerLockElement){
    if(!walking()){
@@ -687,15 +680,11 @@ document.addEventListener('mousemove',e=>{
 canvas.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId||document.pointerLockElement)return;
  const x=e.clientX-drag.x,y=e.clientY-drag.y;
- if(drag.touch&&!drag.moved&&!drag.held&&Math.hypot(x,y)<6)return;
- drag.moved=true;
- turn(x*(drag.touch?2.1:1),y*(drag.touch?2.1:1));drag.x=e.clientX;drag.y=e.clientY;
+ turn(x,y);drag.x=e.clientX;drag.y=e.clientY;
 });
 document.addEventListener('pointerup',e=>{
  if(drag?.id===e.pointerId){
-   const tap=drag.touch&&!drag.moved&&!drag.held;
    dropCanvasHold();
-   if(tap)shootOnce();
  }else if(shotPointer===e.pointerId)dropCanvasHold();
 });
 canvas.addEventListener('pointercancel',e=>{
@@ -729,37 +718,42 @@ byId('party').addEventListener('click',e=>{
 });
 byId('practice').onclick=repeatCombo;byId('cam').onclick=swap;byId('begin').onclick=run;byId('pause').onclick=()=>pause(true);byId('resume').onclick=()=>pause(false);
 byId('reset').onclick=retryEpisode;
-byId('sens').oninput=e=>{sensitivity=+e.target.value*.000022;saveView()};
+function updateSensitivity(){sensitivity=+byId('sens').value*.000022;saveView()}
+byId('sens').oninput=updateSensitivity;
 byId('quality').onclick=()=>{
  nice=!nice;renderer.shadowMap.enabled=nice;redrawSize();saveView();setText(byId('quality'),nice?'精细画质':'流畅画质')
 };
 // The movement, overview and skill pointers are independent. Releasing
 // the second finger must not stop the first or cause it to fire.
 function resetStick(){
- const pad=byId('step');const id=stickPointer?.id;
+ const pad=byId('step'),id=stickPointer?.id;
  stickPointer=touchAxis=null;
  pad.classList.remove('pressed');
- pad.style.removeProperty('--stick-x');pad.style.removeProperty('--stick-y');
+ for(const k of ['--stick-x','--stick-y','--pad-x','--pad-y'])pad.style.removeProperty(k);
  if(id!=null&&pad.hasPointerCapture(id))pad.releasePointerCapture(id);
 }
 function steerStick(e){
  const p=stickPointer;
  if(!p||p.id!==e.pointerId)return;
- const pad=byId('step'),dx=e.clientX-p.x,dy=e.clientY-p.y,d=Math.hypot(dx,dy);
- if(d>5)p.moved=true;
- const x=d>5?dx/d:0,f=d>5?-dy/d:p.moved?0:1;
- touchAxis={x,f};
- const length=p.moved?Math.min(d,p.radius):p.radius*.65;
- pad.style.setProperty('--stick-x',x*length+'px');pad.style.setProperty('--stick-y',-f*length+'px');
+ const dx=e.clientX-p.x,dy=e.clientY-p.y,d=Math.hypot(dx,dy);
+ const strength=clamp((d-p.dead)/(p.radius-p.dead),0,1);
+ const x=strength?dx/d:0,f=strength?-dy/d:0;
+ touchAxis={x,f,strength};
+ const len=strength?Math.min(d,p.radius):0;
+ stick.style.setProperty('--stick-x',x*len+'px');stick.style.setProperty('--stick-y',-f*len+'px');
 }
-const stick=byId('step'),overviewButton=byId('survey');
-stick.title='按住前进，拖动控制方向';stick.setAttribute('aria-label',stick.title);
-stick.onpointerdown=e=>{
+function beginStick(e,floating=false){
  if(paused||topView||g.ending||stickPointer||e.button!==0)return;
  e.preventDefault();leaveAtlas();stick.setPointerCapture(e.pointerId);
- stickPointer={id:e.pointerId,x:e.clientX,y:e.clientY,radius:stick.getBoundingClientRect().width*.33,moved:false};
+ const r=stick.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+ const x=floating?e.clientX:cx,y=floating?e.clientY:cy;
+ stick.style.setProperty('--pad-x',x-cx+'px');stick.style.setProperty('--pad-y',y-cy+'px');
+ stickPointer={id:e.pointerId,x,y,radius:r.width*.32,dead:r.width*.075};
  stick.classList.add('pressed');steerStick(e);
-};
+}
+const stick=byId('step'),overviewButton=byId('survey');
+stick.title='左摇杆，轻推慢走，推到底全速移动';stick.setAttribute('aria-label',stick.title);
+stick.onpointerdown=e=>beginStick(e);
 stick.onpointermove=steerStick;
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(stickPointer?.id===e.pointerId)resetStick()};
 overviewButton.onpointerdown=e=>{
@@ -770,6 +764,7 @@ overviewButton.onpointerdown=e=>{
 overviewButton.onpointerup=overviewButton.onpointercancel=overviewButton.onlostpointercapture=e=>{
  if(surveyPointer===e.pointerId){surveyPointer=null;topView=!!held.Tab}
 };
+initPhone();
 let previous=performance.now(),bank=0;
 function frame(now){
  const dt=clamp((now-previous)/1000,0,.1);previous=now;

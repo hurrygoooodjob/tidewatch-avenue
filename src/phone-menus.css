@@ -1,0 +1,173 @@
+/* Keep deployment on the perimeter. Allow for a cutout on either long edge. */
+body.phone{
+ --menu-l:max(10px,env(safe-area-inset-left));
+ --menu-r:max(10px,env(safe-area-inset-right));
+ --menu-t:max(8px,env(safe-area-inset-top));
+ --menu-b:max(10px,env(safe-area-inset-bottom));
+ --menu-width:calc(100vw - var(--menu-l) - var(--menu-r));
+ --menu-height:calc(100dvh - var(--menu-t) - var(--menu-b));
+}
+body.phone.maplook #hudLayer #brand{
+ left:var(--menu-l);top:var(--menu-t);height:44px;
+ padding:4px 7px;gap:2px 5px
+}
+body.phone.maplook #hudLayer #brand>svg{display:block;width:21px;grid-row:1/3}
+body.phone.maplook #scenery{font-size:15px;letter-spacing:1px}
+body.phone.maplook #forecast{display:block;font-size:11px;letter-spacing:0}
+body.phone.maplook #brand em{grid-column:3;grid-row:1/3;font-size:12px;padding-left:5px;gap:1px}
+body.phone.maplook #brand em svg{width:13px}
+body.phone.maplook #planner{--wave-top:var(--menu-t);--rail:210px}
+body.phone.maplook #sorties{
+ top:var(--wave-top);left:calc(var(--menu-l) + var(--rail));right:calc(var(--menu-r) + 132px);
+ transform:none;max-width:444px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+ margin:0 auto;gap:1px;padding:2px
+}
+body.phone.maplook #hudLayer #sorties button{height:38px;gap:3px;width:auto;padding:0}
+body.phone.maplook #hudLayer #sorties svg{width:clamp(16px,4.9vw,23px)}
+body.phone.maplook #hudLayer #sorties small{font-size:12px}
+body.phone.maplook #sorties button[aria-pressed=true]:after{bottom:-3px}
+body.phone.maplook #hudLayer #sorties span{display:none}
+body.phone.maplook #hudLayer #deploy{
+ left:var(--menu-l);bottom:var(--menu-b);padding:2px;gap:2px;transform:none;
+ width:max-content;max-width:var(--menu-width)
+}
+body.phone.maplook #hudLayer #deploy button{min-height:38px;padding:4px clamp(6px,1.25vw,13px);font-size:14px}
+body.phone.maplook #hudLayer #intro{
+ right:var(--menu-r);bottom:var(--menu-b);transform:none;max-width:none
+}
+body.phone.maplook #hudLayer #intro #begin{
+ min-width:218px;height:44px;letter-spacing:1px;font-size:17px;padding:6px 13px
+}
+body.phone.maplook #begin kbd,body.phone #planner kbd{display:none}
+body.phone.maplook #tip{
+ display:flex;font-size:12px;gap:8px;bottom:calc(100% + 7px);
+ right:0;transform:none;justify-content:space-between
+}
+body.phone.maplook #strain{display:inline-flex}
+body.phone.maplook #strain b{margin-right:2px}
+body.phone.maplook #extras{
+ left:var(--menu-l);top:calc(var(--wave-top) + 51px);width:min(284px,var(--menu-width));
+ max-height:calc(100dvh - var(--wave-top) - var(--menu-b) - 51px);
+ padding:4px 10px 10px;overflow:auto;overscroll-behavior:contain;
+ touch-action:pan-y;scrollbar-width:thin
+}
+body.phone #hudLayer #extras button{min-height:39px;font-size:14px}
+body.phone #extras #brief{font-size:13px;text-align:center;margin:7px 0 10px}
+body.phone:not(.maplook) #hudLayer #planner{
+ top:calc(var(--menu-t) + 50px);left:var(--menu-l);width:min(364px,var(--menu-width));
+ max-height:calc(var(--menu-height) - 50px);padding:8px 10px 10px;scrollbar-width:thin
+}
+body.phone:not(.maplook) #dismiss{width:38px;height:38px}
+body.phone:not(.maplook) #sorties{margin:4px 0 10px}
+body.phone:not(.maplook) #sorties small{top:2px;left:3px}
+body.phone:not(.maplook) #hudLayer #sorties button{font-size:13px}
+body.phone:not(.maplook) #hudLayer #deploy button{font-size:14px;min-height:38px;padding:4px}
+body.phone:not(.maplook) #deploy{padding-block:8px}
+@media(max-width:799px){
+ body.phone.maplook #planner{--rail:150px}
+ body.phone.maplook #forecast{display:none}
+ body.phone.maplook #hudLayer #brand>svg{width:19px}
+ body.phone.maplook #scenery{font-size:14px;letter-spacing:0}
+ body.phone.maplook #hudLayer #brand{gap:0 4px;padding-inline:6px}
+ body.phone.maplook #hudLayer #sorties svg{width:18px}
+}
+@media(max-width:654px){
+ body.phone.maplook #planner{--wave-top:calc(var(--menu-t) + 50px)}
+ body.phone.maplook #sorties{left:var(--menu-l);right:var(--menu-r)}
+ body.phone.maplook #hudLayer #deploy button{padding-inline:6px;font-size:13px}
+}
+/* A second full-width row would cover selectable roofs on a short phone. */
+@media(min-width:540px) and (max-width:654px) and (min-height:280px) and (orientation:landscape){
+ body.phone.maplook #sorties{
+  grid-template-columns:repeat(2,47px);margin:0;right:auto;
+  top:calc(var(--menu-t) + var(--menu-height)/2 - 80px)
+ }
+ body.phone.maplook #extras{top:var(--wave-top)}
+ body.phone.maplook.menuOpen #sorties{visibility:hidden}
+}
+@media(max-width:539px){
+ body.phone.maplook #hudLayer #deploy{
+  bottom:calc(var(--menu-b) + 52px);right:var(--menu-r);
+  width:auto;justify-content:space-evenly;gap:0
+ }
+ body.phone.maplook #deploy :is(#perches,#visit){flex:auto}
+ body.phone.maplook #hudLayer #deploy button{flex:auto;padding-inline:2px}
+ body.phone.maplook #hudLayer #intro{
+  left:var(--menu-l);display:flex;align-items:center;justify-content:space-between
+ }
+ body.phone.maplook #hudLayer #intro #begin{
+  min-width:0;width:51%;font-size:clamp(14px,4.3vw,17px);padding:5px;letter-spacing:0
+ }
+ body.phone.maplook #tip{
+  position:static;order:-1;flex-direction:column;width:auto;gap:5px;
+  padding-left:3px;align-items:flex-start;
+  text-shadow:0 1px 2px #020917,0 0 4px #061020,0 0 9px #061020
+ }
+ body.phone.maplook #hudLayer #sorties button{gap:2px}
+ body.phone.maplook #hudLayer #sorties svg{width:clamp(16px,5.6vw,22px)}
+}
+@media(min-width:366px) and (max-width:654px){
+ body.phone.maplook #forecast{display:block}
+ body.phone.maplook #hudLayer #brand{gap:2px 5px}
+}
+@media(max-width:361px){
+ body.phone.maplook #hudLayer #sorties svg{width:16px}
+ body.phone.maplook #tip{font-size:11px}
+ body.phone.maplook #hudLayer #deploy button{font-size:12px}
+ body.phone:not(.maplook) #hudLayer #sorties button{font-size:12px}
+}
+
+/* Keep the pause actions in view while the guide, results or bindings scroll. */
+body.phone #veil{
+ padding:var(--menu-t) var(--menu-r) var(--menu-b) var(--menu-l);
+ grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)
+}
+body.phone #sheet{
+ display:flex;flex-direction:column;max-width:100%;width:min(578px,var(--menu-width));
+ max-height:100%;padding:14px;scrollbar-width:thin
+}
+body.phone #sheet button{touch-action:pan-y;min-height:39px}
+body.phone #normalPause{display:contents}
+body.phone :is(#help,#keyConfig,#report){
+ min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ touch-action:pan-y;scrollbar-color:#8ac4b9a8 transparent
+}
+body.phone #sheet #options{
+ position:static;margin:10px 0 0;padding:0;gap:5px;background:none;flex:none
+}
+body.phone #sheet #options button{
+ white-space:nowrap;flex:auto;padding:5px 3px;min-height:41px;font-size:14px
+}
+body.phone #sheet #options #resume,body.phone #sheet #options #nextWave{flex-grow:1.6}
+body.phone #summary{font-size:13px;letter-spacing:0}
+body.phone #title{font-size:22px;margin:3px 0 10px}
+body.phone #helpTabs{margin-bottom:6px;flex:none}
+body.phone #helpTabs button{font-size:14px}
+body.phone #help p{margin:0;padding:7px 3px;column-gap:7px;grid-template-columns:32% 1fr;font-size:14px}
+body.phone #help h2{margin:7px auto}
+body.phone :is(#mix,#tweak){display:flex;justify-content:space-between;margin:5px 0;gap:6px;flex:none;min-height:40px}
+body.phone #sheet input[type=range]{flex:1;min-width:60px;width:0;height:36px}
+body.phone #sheet input[type=checkbox]{vertical-align:middle;width:17px;height:17px}
+body.phone #sheet #quality{font-size:14px;padding:4px 7px}
+body.phone #report{margin:5px 0}
+body.phone #report span{font-size:13px}
+body.phone #mappings{gap:5px}
+body.phone #mappings button{padding:6px 1px;font-size:13px}
+body.phone #mappings kbd{min-width:38px;font-size:14px}
+body.phone #fixedKeys{font-size:13px}
+body.phone #styleToggle{display:block;font-size:14px;line-height:2}
+@media(max-height:480px),(max-width:375px){
+ body.phone #sheet{padding:9px}
+ body.phone #title{font-size:19px;margin:0 0 6px}
+ body.phone #summary{font-size:12px}
+ body.phone #help p{padding:5px 2px;font-size:13px}
+ body.phone #sheet #options button{font-size:13px;padding-inline:1px;min-height:38px}
+ body.phone #sheet #options{margin-top:6px;gap:4px}
+ body.phone #helpTabs button{min-height:36px;padding-block:5px}
+ body.phone :is(#tweak,#mix){font-size:13px;margin:2px 0;gap:4px}
+}
+@media(max-height:300px){
+ body.phone #summary{display:none}
+ body.phone #sheet{padding:6px}
+ body.phone #styleToggle{line-height:1.4}
+}

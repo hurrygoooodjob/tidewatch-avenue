@@ -187,7 +187,7 @@ function strikeBoss(m,n,kind,h,part){
 }
 function celebrate(){
  if(g.ending)return;
- cancelSight();mouseDown=false;
+ cancelSight();mouseDown=false;if(phoneMode)clearInputs();
  for(const h of team){h.charge?.cancel?.();h.charge=null}
  g.ending=g.t+1.95;g.ice=g.launched=null;g.gridUntil=0;windups.length=0;
  atmosphere.event('gridOff');atmosphere.event('restore');sfx('restore',relay.tower);
@@ -197,7 +197,7 @@ function requestFrost(){
  if(!g.running||paused||g.ending||topView)return;
  const h=team[1],m=aim().m;
  if(h===player()){say('你已接管霜弦  ·  '+skillKey(3)+' 发射冷冻弹');return}
- if(!m||m.dead){say('准星对准目标再按 G');return}
+ if(!m||m.dead){say(phoneMode?'先对准目标，再点冰援':'准星对准目标再按 G');return}
  if(h.dead){say('霜弦正在归队');return}
  if(!canTarget(h,m)){say('霜弦射界受阻  ·  换个目标');return}
  if(g.launched?.until>g.t){say('冷冻弹已发射');return}

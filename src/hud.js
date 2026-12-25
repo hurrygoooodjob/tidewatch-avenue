@@ -80,7 +80,7 @@ function drawBar(g,players,selected,topView,first){
    setText(btn.querySelector('.rank'),buy?'+'+cost:'');
    btn.classList.toggle('afford',buy);
    btn.classList.toggle('secondCast',!!again);
-   const label=skillKey(j)+' '+(again?'引爆':kitNames[h.job][j+1])+' · '+(h.ranks[j]+1)+' 级'+(buy?' · 可用 '+cost+' 金币升级':'');
+   const label=(phoneMode?'':skillKey(j)+' ')+(again?'引爆':kitNames[h.job][j+1])+' · '+(h.ranks[j]+1)+' 级'+(buy?' · 可用 '+cost+' 金币升级':'');
    if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
    setText(btn.querySelector('.level'),'◆'.repeat(h.ranks[j]+1));
  }
@@ -103,7 +103,7 @@ function panel(g,slot,paused){
    byId('report').innerHTML=rows.map(([a,b])=>'<span>'+a+'<b>'+b+'</b></span>').join('');
    if(g.end==='loss'){
      const guide=document.createElement('p');
-     guide.textContent=episode===1?'先打重甲，侧翼入网后开电网。命中可让队友多打 25% 伤害。':chapter().tip;
+     guide.textContent=episode===1?'先打重甲，侧翼入网后开电网。命中可让队友多打 25% 伤害。':touchHint(chapter().tip);
      byId('report').appendChild(guide);
    }
    if(g.end==='win'&&episode<8)byId('report').insertAdjacentHTML('beforeend','<p>继续保留金币和技能等级，防线恢复至 12 点</p>');

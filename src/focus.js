@@ -37,10 +37,11 @@ function mapPlate(x,y,w,h){
  ctx.restore();
 }
 function radarBox(indoor){
- if(topView||inAtlas()||paused||quietMode||menuOpen||onDrill()||g.ending||height<334)return null;
+ if(topView||inAtlas()||paused||quietMode||menuOpen||onDrill()||g.ending||(!phoneMode&&height<334))return null;
  // A single corner is shared by the outdoor radar and the floor plan.
  const h=player();
  if(indoor!==!!(!h.jump&&roomAt(h.p)))return null;
+ if(phoneMode)return phoneRadar();
  const small=width<720||height<545;
  const s=small?Math.min(90,Math.max(72,Math.round(width*.21))):Math.min(120,Math.round(width*.118));
  const margin=small?10:Math.max(14,Math.min(23,width*.016));
@@ -68,8 +69,26 @@ function paintHelp(){
  byId('help').hidden=prefs;
  if(prefs)return;
  const line=(key,title)=>'<p><b>'+key+'</b><span>'+title+'</span></p>';
- const mobileHelp=line('左侧摇杆','按住前进，拖动控制行走方向')+line('滑动画面','环顾四周，轻点射击，按住连射')+line('按住技能','拖动瞄准，松手施放，点加号升级');
- const help=touchScreen.matches?mobileHelp:keys?line('W A S D','跟随视角移动，松开停止')+line('方向键 / 右键拖动','环顾，开战后也可直接移动鼠标')+line('I / 左键','按住射击'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
+ byId('help').scrollTop=0;
+ if(phoneMode){
+   const castHelp=pressCast?'轻点立即施放':'按住拖动预瞄，松手施放，滑到「取消」再松手可撤回';
+   byId('help').innerHTML=helpPage==='kit'?
+     '<h2>'+kitNames[role][0]+'　·　技能从左到右</h2>'+
+     descriptions[role].map((d,i)=>line(kitNames[role][i+1],d)).join('')+
+     line('协同集火','亲手命中后队友伤害提高 25%，母机本体除外')+
+     line('金币旁的 ＋','点一下，再点亮起的技能升级。点空白处退出')+
+     line('精准闪避','在提示变金的 0.24 秒内闪避，反击伤害提高 50%'):
+     line('左下摇杆','轻推慢走，推远加速，松手停下')+
+     line('右侧滑动','环顾四周，点「对敌」找目标')+
+     line('射击 / 近战','按住连续攻击，同时拖动可跟枪')+
+     line('下方四技能',castHelp)+
+     line('跳跃 / 闪避','靠窗跳出，推摇杆指定闪避方向')+
+     line('队员 / 冰援','点头像切人，点冰援请求冷冻弹')+
+     line('俯瞰 / 视角','按住右上小地图俯瞰，点相机切换视角')+
+     line('技能升级','点金币旁的 ＋，再点技能');
+   return;
+ }
+ const help=keys?line('W A S D','跟随视角移动，松开停止')+line('方向键 / 右键拖动','环顾，开战后也可直接移动鼠标')+line('I / 左键','按住射击'):line('方向键 / 右键点地','移动，右键点敌人追击')+line('左键','按住攻击并拖动转向');
  byId('help').innerHTML=helpPage==='kit'?
   '<h2>'+kitNames[role][0]+'　'+(pressCast?'按下施法':'按住预瞄，松开施法，右键取消')+'</h2>'+
   descriptions[role].map((d,i)=>line(skillKey(i)+'　'+kitNames[role][i+1],d)).join('')+
@@ -139,12 +158,13 @@ function syncUI(){
    welcomeEnd=g.t+4.2;
    helpPage='moves';
    setText(byId('brief'),'强度 '+episode+'/8　·　'+chapter().name+'　·　'+chapter().tool);
-   byId('begin').title='第 '+episode+' 波　'+chapter().tip;
+   byId('begin').title='第 '+episode+' 波　'+touchHint(chapter().tip);
    const gauge=byId('strain');
    gauge.style.setProperty('--risk',episode<=2?'#84ffe5':episode<=5?'#ffdb86':'#ff9879');
    gauge.setAttribute('aria-label','强度 '+episode+'/8');
    gauge.innerHTML='<b>强度</b>'+Array.from({length:8},(_,i)=>'<i style="height:'+(6+i)+'px" class="'+(i<episode?'lit':'')+'"></i>').join('');
  }
+ syncPhone();
  const body=document.body.classList;
  body.toggle('practising',training);
  body.toggle('compactGround',!bird&&byId('floors').hidden&&byId('altitude').textContent==='地面');
@@ -156,6 +176,6 @@ function syncUI(){
  if(shownTip&&(!shownTip.isConnected||primed||topView||document.pointerLockElement))hideFieldTip();
  const hint=byId('shortHelp');
  hint.hidden=bird||training||playing||topView||quietMode||menuOpen||g.t>welcomeEnd||!!primed||!!byId('hint').textContent;
- if(!hint.hidden)setText(hint,touchScreen.matches?'拖动摇杆移动　·　滑动画面转向':walking()?'WASD 移动　·　方向键或右键拖动转向':'右键点地移动　·　方向键移动');
- if(bird)setText(byId('mapHelp'),touchScreen.matches?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
+ if(!hint.hidden)setText(hint,phoneMode?'左侧移动 · 右侧滑动转向':walking()?'WASD 移动　·　方向键或右键拖动转向':'右键点地移动　·　方向键移动');
+ if(bird)setText(byId('mapHelp'),phoneMode?'拖动旋转 · 轻点屋顶':'拖动旋转 · 点击屋顶');
 }

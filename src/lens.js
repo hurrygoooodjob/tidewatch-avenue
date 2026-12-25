@@ -209,7 +209,9 @@ void main(){
   const hdr=renderer.extensions.has('EXT_color_buffer_float');
   function resize(dw,dh,nice){
   R.dw=dw;R.dh=dh;
-  const scale=Math.min(1,(nice?812:380)/dh,(nice?1500:738)/dw);
+  // Apply the same pixel budget when a handset rotates to portrait.
+  const portrait=phoneMode&&dh>dw;
+  const scale=Math.min(1,(nice?812:phoneMode?414:380)/(portrait?dw:dh),(nice?1500:phoneMode?896:738)/(portrait?dh:dw));
   const iw=R.iw=Math.max(8,Math.round(dw*scale)),ih=R.ih=Math.max(8,Math.round(dh*scale));
   for (const k in R.rt) { R.rt[k].dispose(); if (R.rt[k].depthTexture) R.rt[k].depthTexture.dispose(); }
   const mk = (w, h, type, filter, depth) => {

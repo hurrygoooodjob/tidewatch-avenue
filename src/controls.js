@@ -56,7 +56,11 @@ function showConfig(visible){
  byId('editKeys').hidden=visible||!!g.end;
  byId('nextWave').hidden=true;byId('other').hidden=byId('reset').hidden=byId('mix').hidden=visible;
  byId('returnMenu').hidden=!visible;
- if(visible){setText(byId('title'),'键位设置');paintControls()}
+ if(visible){
+   setText(byId('title'),phoneMode?'触控设置':'键位设置');
+   if(!phoneMode)paintControls();
+   byId('keyConfig').scrollTop=0;
+ }
  else if(paused)panel(g,active,true);
 }
 function listenKey(e){

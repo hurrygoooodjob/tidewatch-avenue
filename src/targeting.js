@@ -4,9 +4,9 @@ function dropSkillPointer(){
  if(!skillContact)return;
  const strip=byId('skills'),id=skillContact.id;
  skillContact=null;
+ if(phoneMode)setCancelZone(false);
  if(strip.hasPointerCapture(id))strip.releasePointerCapture(id);
 }
-try{pressCast=localStorage.getItem('tidewatch.castStyle')==='instant'}catch{}
 function cancelSight(){
  dropSkillPointer();
  if(!primed)return;
@@ -43,11 +43,12 @@ function renderSight(loc){
  setText(byId('castKeys'),primed.key==='touch'?'松手施放':('松开 '+skillKey(j)+' 施放  ·  右键取消'));
 }
 function initTargeting(){
- const pref=byId('instant');
+ const pref=byId('instant'),styleKey=phoneMode?'tidewatch.phone.castStyle':'tidewatch.castStyle';
+ try{pressCast=localStorage.getItem(styleKey)==='instant'}catch{}
  pref.checked=pressCast;
  pref.onchange=()=>{
    pressCast=pref.checked;cancelSight();
-   try{localStorage.setItem('tidewatch.castStyle',pressCast?'instant':'release')}catch{}
+   try{localStorage.setItem(styleKey,pressCast?'instant':'release')}catch{}
  };
  const strip=byId('skills');
  const slot=btn=>[...strip.children].indexOf(btn);
@@ -55,21 +56,25 @@ function initTargeting(){
    const btn=e.target.closest('button');
    if(!btn||e.button!==0||paused||topView||g.ending||skillContact)return;
    e.preventDefault();leaveAtlas();
-   if(e.ctrlKey||held.KeyU||e.target.closest('.rank')){cancelSight();buy(slot(btn));return}
+   if(upgradeMode||e.ctrlKey||held.KeyU||e.target.closest('.rank')){
+     cancelSight();buy(slot(btn));if(upgradeMode)toggleUpgrade(false);return;
+   }
    beginSight(slot(btn),'touch');
    if(primed?.key==='touch'){
      skillContact={x:e.clientX,y:e.clientY,id:e.pointerId};
      strip.setPointerCapture(e.pointerId);
+     if(phoneMode)setCancelZone(true);
    }
  });
  strip.addEventListener('pointermove',e=>{
    if(primed?.key!=='touch'||skillContact?.id!==e.pointerId)return;
-   const mul=e.pointerType==='touch'?2.1:1;
-   turn((e.clientX-skillContact.x)*mul,(e.clientY-skillContact.y)*mul);
+   if(phoneMode){dragCast(e);return}
+   turn(e.clientX-skillContact.x,e.clientY-skillContact.y);
    skillContact.x=e.clientX;skillContact.y=e.clientY;
  });
  strip.addEventListener('pointerup',e=>{
    if(skillContact?.id!==e.pointerId)return;
+   if(phoneMode&&cancelZoneHit(e)){cancelSight();say('已取消瞄准',.65);return}
    releaseSight('touch');
  });
  const discard=e=>{if(skillContact?.id===e.pointerId)cancelSight()};

@@ -121,13 +121,13 @@ function syncPractice(){
  setText(byId('mapHelp'),training?'T 重试  ·  B 返回部署':roomTip?roomTip:episode>1?chapter().tip:active===1?'瞄准红眼  ·  '+skillKey(3)+' 发射冷冻弹  ·  按 1 切回星灯':active===2?'向前逼近  ·  空格起跳后左键重击':'等准星提示变亮  ·  '+(pressCast?'按下':'松开')+' '+skillKey(3)+' 接住冷冻弹');
  if(training){
    setText(byId('wave'),'冰光练习');
-   if(drill.result){setText(byId('call'),drill.result.replace('按 R','按 '+skillKey(3)));byId('call').hidden=false;setText(byId('hint'),'')}
+   if(drill.result){setText(byId('call'),drill.result.replace('按 R','按 '+combatKey(3)));byId('call').hidden=false;setText(byId('hint'),'')}
    else if(!team[0].charge){
      let note=pressCast||primed?'瞄准中央红眼  ·  等待冷冻弹':'按住 R 瞄准红眼  ·  等待冷冻弹';
      if(drill.beamAt!==null)note='正在等待冷冻弹命中';
      else if(drill.freezeAt!==null)note=drill.m.freeze>timing.charge?'已冻结  ·  现在按 R':'冻结将结束';
      else if((g.ice||g.launched)&&cueTime(g.ice||g.launched)<=.91)note='现在按 R  ·  光束蓄力一秒';
-     setText(byId('call'),note.replace(' R',' '+skillKey(3)));byId('call').hidden=false;
+     setText(byId('call'),note.replace(' R',' '+combatKey(3)));byId('call').hidden=false;
    }
  }
 }

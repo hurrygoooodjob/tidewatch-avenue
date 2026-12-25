@@ -1,0 +1,174 @@
+/* Touch HUD. Measurements are CSS px, the 3D render scale is independent. */
+#upgradeMode,.rollLabel,#touchPrefs{display:none}
+.phone #keyConfig :is(#presets,#styleInfo,#mappings,#keyStatus,#fixedKeys,#restoreKeys){display:none}
+.phone #keyConfig #touchPrefs{display:grid;grid-template-columns:max-content 1fr;gap:5px 14px;text-align:left;align-items:center;font-size:14px;padding:4px 8px}
+.phone #touchPrefs output{color:#91ffdc}
+.phone #sheet #touchPrefs input[type=range]{height:40px;min-width:0;width:100%;touch-action:pan-y}
+.phone #sheet #touchPrefs output{display:inline-block;width:39px}
+.phone #sheet #styleToggle{margin:6px 0}
+.phone #hudLayer :is(#skills button:not(.aiming),#mobile button:not(.pressed),#dodgeButton,#field button,#elevation button):not(:active){opacity:var(--pad-alpha,.9)}
+.phone #hudLayer #party{opacity:var(--pad-alpha,.9)}
+body.phone{
+ --inset:max(8px,env(safe-area-inset-top));--left:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));
+ --base:max(10px,env(safe-area-inset-bottom));--s:clamp(43px,12.5vmin,55px);--pitch:calc(var(--s) + 7px);
+ --pad:clamp(94px,30vmin,138px);--radar:clamp(58px,18vmin,86px);
+ --edge:#ffe7b875;--pool:linear-gradient(150deg,#20455b70,#06152c9c);
+ -webkit-touch-callout:none;-webkit-user-select:none;-webkit-text-size-adjust:100%
+}
+.phone #hudLayer button:active{translate:none}
+.phone #hudLayer #tools{padding:1px;right:var(--right);top:var(--inset)}
+.phone #hudLayer #tools button,.phone #hudLayer #tools #cam{padding:0;width:39px;min-width:0;height:36px}
+.phone #tools #framing,.phone #mode,.phone #quiet:after,.phone #field kbd,.phone #party kbd,
+.phone #hotrow kbd,.phone:not(.maplook) #brand #forecast,.phone:not(.maplook) #hudLayer #begin kbd,
+.phone #fieldTip,.phone #highHint,.phone #vault,.phone #levelText,.phone #sight small{display:none!important}
+.phone.maplook #hudLayer #tools #shiftCam,.phone #tools:has(#shiftCam:not([hidden])) #speaker{display:none}
+.phone:not(.maplook) #hudLayer #brand{height:39px;padding:5px 7px}
+.phone:not(.maplook) #brand>svg,.phone:not(.maplook) #brand em{grid-row:auto}
+.phone:not(.maplook) #scenery{font-size:14px}
+.phone:not(.maplook) #hudLayer #intro{bottom:var(--base);left:calc(var(--left) + var(--pad) + 35px);right:auto;transform:none;max-width:none}
+.phone:not(.maplook) #hudLayer #intro #begin{font-size:14px;height:42px;padding:0 12px;letter-spacing:0}
+.phone #hudLayer #status{font-size:14px;gap:5px;height:38px;padding:0 0 0 7px;white-space:nowrap}
+.phone #status em{margin:0 2px}
+.phone #status svg{width:16px;height:16px}
+.phone #upgradeMode{display:block;min-width:36px;padding:0 5px;height:36px;background:#ffe3a318;border-left:1px solid #ffdb822b;color:#ffda8d;font-size:21px}
+.phone #upgradeMode:disabled{opacity:.4}
+.phone #upgradeMode:not(:disabled){background:#fab53f52;box-shadow:inset 0 0 0 1px #ffdb8266}
+.phone #upgradeMode[aria-pressed=true]{background:#d68028ce;color:white}
+.phone #top{padding:5px 10px;top:var(--inset);font-size:13px;max-width:45vw}
+.phone #missionBar{margin-top:3px}
+.phone #hudLayer #party{top:calc(var(--inset) + 45px);bottom:auto;left:var(--left);gap:3px}
+.phone #hudLayer #party button{width:41px;min-width:0;height:40px;display:grid;place-items:center;grid-template-columns:1fr;padding:2px 0 6px}
+.phone #party button .name{display:contents}
+.phone #party button .name span{display:none}
+.phone #party svg{width:25px;height:25px}
+.phone #party button::after{position:absolute;right:2px;bottom:4px;font-size:11px;min-width:0}
+.phone #party .health{height:3px;bottom:4px}
+.phone #hudLayer #practiceTools{left:var(--left);height:39px}
+.phone #hudLayer #practiceTools button{padding:4px 6px;font-size:12px}
+.phone #practiceTools kbd{display:none}
+.phone #hudLayer #elevation{top:calc(var(--inset) + 91px);max-width:155px;gap:3px}
+.phone #hudLayer #elevation button{padding:4px 7px;min-height:35px;font-size:12px}
+.phone #elevation kbd{display:none}
+.phone #hudLayer #field{flex-direction:row;bottom:var(--base);right:auto;left:calc(var(--left) + var(--pad) + 35px);gap:5px;align-items:center}
+.phone #hudLayer #field button{font-size:13px;padding:4px 9px;height:41px;text-align:center}
+.phone #field #mark{color:#b1efff;border-color:#82dbff8c}
+.phone #hudLayer #field #grid{color:#ffe19f}
+.phone #field #grid.live{color:#95ffdc}
+.phone #hudLayer #mobile,.phone #hudLayer #hotrow{display:contents;transform:none;opacity:1}
+.phone #hudLayer #skills{position:absolute;bottom:var(--base);right:var(--right);align-items:center;gap:7px}
+.phone #hudLayer #skills button{width:var(--s);height:var(--s);padding:2px 2px 4px;border-radius:11px;--plate-edge:var(--edge);--plate-fill:var(--pool)}
+.phone #hudLayer #skills button:last-child{--plate-edge:#ffe29eca;--plate-fill:linear-gradient(145deg,#97602a94,#381c2fb5);box-shadow:var(--lift),inset 0 0 0 3px #ffdf9738}
+.phone #hudLayer #skills button.aiming{translate:0 -4px;border-color:#96ffef;box-shadow:0 0 13px #7dfde586}
+.phone #skills .level{top:0;bottom:auto;font-size:6px;letter-spacing:1px;line-height:8px}
+.phone #hudLayer #skills button svg{width:75%;height:75%;margin-bottom:6px}
+.phone #hudLayer #skills .spell{display:block;position:absolute;bottom:2px;inset-inline:0;font-size:11px;color:#fff6d8;line-height:13px;text-shadow:0 1px 2px black,0 0 2px #071531,0 1px 6px #10223c}
+.phone #hudLayer #skills button:last-child .spell{color:#ffe5a0}
+.phone #hudLayer #skills button:has(.cd:not(:empty)) .spell{visibility:hidden}
+.phone #hudLayer #skills button .cd{z-index:1}
+.phone #hudLayer #skills .secondCast .spell{background:#0d333ccc;color:#a2fff0}
+.phone #hudLayer #field #grid{max-width:120px}
+.phone #hudLayer #party button[data-ult-state=casting]:after{content:'◈';color:#9affff}
+.phone #skills .cd{border-radius:10px}
+.phone #skills .rank{display:none}
+.phone.upgrading #skills button:not(.afford){opacity:.55}
+.phone.upgrading #hudLayer #skills button.afford{border-color:#81ffdd}
+.phone.upgrading #hudLayer #skills .afford .rank{display:block;inset:0;transform:none;line-height:normal;text-align:center;align-content:center;font-size:16px;background:#093c40c9;border-radius:10px}
+.phone #hudLayer #mobile button,.phone #hudLayer #dodgeButton{
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;position:absolute;min-width:0;min-height:0;
+ width:var(--s);height:var(--s);padding:2px;border-radius:50%;font-size:11px;
+ color:#fff0ca;border:1px solid var(--edge);background:var(--pool);box-shadow:var(--lift);touch-action:none
+}
+.phone #hudLayer #mobile button>svg,.phone #hudLayer #dodgeButton svg{width:53%;height:52%;filter:drop-shadow(0 1px 2px #010c23)}
+.phone #hudLayer #dodgeButton{right:var(--right);bottom:calc(var(--base) + var(--pitch));color:#98ffea;border-color:#7fffe489}
+.phone #rollTime{border-radius:50%;font-size:16px}
+.phone .rollLabel{display:block}
+.phone #hudLayer #mobile #jumpButton{right:var(--right);bottom:calc(var(--base) + var(--pitch)*2)}
+.phone #hudLayer #mobile #fire{
+ width:calc(1.48 * var(--s));height:calc(1.48 * var(--s));right:calc(var(--right) + var(--pitch) + 3px);bottom:calc(var(--base) + var(--pitch)*1.28);
+ border:1.5px solid #ffe9b3e3;color:#fff1c9;background:radial-gradient(circle,#78442c40 20%,#6338209e 67%,#ffd79735 70%);font-size:12px;
+ box-shadow:inset 0 0 0 4px #ffe6b23d,0 2px 8px #180b1d5c
+}
+.phone #hudLayer #mobile #fire.pressed{background:#ce752d9c;box-shadow:inset 0 0 0 5px #ffe6b260,0 0 16px #ffbf747f}
+.phone #hudLayer #mobile #snapAim{right:calc(var(--right) + var(--pitch) + 1.48*var(--s) + 12px);bottom:calc(var(--base) + var(--pitch)*1.1);color:#baf6ff;border-color:#86eef482}
+.phone #hudLayer #mobile #survey{
+ right:var(--right);top:calc(var(--inset) + 46px);width:var(--radar);height:var(--radar);border-radius:6px
+}
+.phone #hudLayer #mobile #survey.onMap{background:none;border-color:transparent;box-shadow:none}
+.phone #mobile #survey.onMap>*{display:none}
+.phone.surveying #hudLayer #mobile button:not(#survey){display:none}
+.phone.surveying #hudLayer #mobile #survey{background:var(--pool);border-color:#a2fced}
+.phone.surveying #hudLayer #mobile #survey>*{display:block}
+.phone #hudLayer #mobile #step{
+ position:absolute;left:calc(var(--left) + 22px);bottom:calc(var(--base) + 20px);width:var(--pad);height:var(--pad);
+ background:radial-gradient(circle,#0a1b3144 53%,#091c354b 54%,#10233670);border:1.3px solid #fff4d274;
+ transform:translate(var(--pad-x,0px),var(--pad-y,0px));box-shadow:inset 0 0 0 6px #f2faff14,0 3px 9px #00132730
+}
+.phone #step:before,.phone #step:after{content:'';position:absolute;inset:7%;background:#fff1c1b8;clip-path:polygon(50% 0,55% 6%,45% 6%,50% 0,50% 100%,45% 94%,55% 94%,50% 100%)}
+.phone #step:after{rotate:90deg}
+.phone #hudLayer #step span{inset:30%;display:grid;place-items:center;border:1px solid #ffeeccb0;border-radius:50%;color:#ffefcd;font-size:12px;background:#112f4ba1;transform:translate(var(--stick-x,0px),var(--stick-y,0px));box-shadow:inset 0 0 0 3px #fff1c523,0 1px 5px #00132755}
+.phone #hudLayer #step.pressed span{background:#1c646acc;border-color:#90ffde;color:#c0fff0}
+.phone #cancelCast{
+ position:absolute;bottom:calc(var(--base) + 2.18*var(--pitch));right:calc(var(--right) + var(--pitch) + 1.48*var(--s) + 10px);
+ z-index:3;display:grid;place-items:center;border-radius:50%;width:var(--s);height:var(--s);border:1px solid #ffafa8;
+ background:#542232a6;color:#ffeae6;font-size:13px;pointer-events:auto;touch-action:none
+}
+.phone #cancelCast.armed{background:#dc453cdc;box-shadow:0 0 0 7px #ff958567}
+.phone:has(#dangerGauge.now:not([hidden])) #hudLayer #dodgeButton,
+.phone:has(#frostcue.ready:not([hidden])) #hudLayer #skills button:last-child{color:#fff2a8;border-color:currentColor;box-shadow:0 0 0 2px currentColor,0 0 16px currentColor}
+.phone:has(#frostcue.ready:not([hidden])) #hudLayer #skills button:last-child{color:#94ffeb}
+.phone #hint,.phone #shortHelp,.phone #sight,.phone #orders,.phone #call{padding:4px 10px;font-size:12px;line-height:1.3;text-align:center;max-width:calc(100vw - 316px);white-space:normal;width:max-content}
+.phone #orders,.phone #call{top:calc(var(--inset) + 44px)}
+.phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + var(--pitch) + 5px)}
+.phone #rangeNote,.phone #frostcue{top:calc(50% + 30px);font-size:13px}
+.phone #dangerGauge,.phone #reward{bottom:calc(50% + 30px);font-size:13px}
+.phone #breachAlert{top:43%;transform:none;padding:3px}
+.phone #breachAlert small{display:none}
+.phone #breachAlert b{font-size:12px}
+.phone:not(.maplook).menuOpen #hudLayer :is(#party,#hotrow,#mobile,#intro,#reticle){display:none}
+.phone:not(.maplook).quiet:not(.surveying) #hudLayer #hotrow{display:contents!important}
+.phone.quiet #hudLayer :is(#mobile #snapAim,#mobile #survey,#shiftCam){display:none}
+.phone.quiet #hudLayer :is(#mobile button:not(.pressed),#skills button:not(.aiming),#dodgeButton):not(:active){opacity:min(.62,var(--pad-alpha,.9))}
+@media(max-width:740px){
+ .phone #top #place,.phone #top em{display:none}
+ .phone #hudLayer #field,.phone:not(.maplook) #hudLayer #intro{left:calc(var(--left) + var(--pad) + 16px)}
+ .phone #hudLayer #mobile #step{left:calc(var(--left) + 7px)}
+ .phone #hudLayer #field button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .phone{--s:clamp(43px,12.6vw,54px);--pad:clamp(92px,28vw,126px)}
+ .phone #hudLayer #mobile #step{left:calc(var(--left) + 5px);bottom:calc(var(--base) + var(--pitch) + 14px)}
+ .phone #hudLayer #mobile #snapAim{right:calc(var(--right) + 1.2*var(--pitch));bottom:calc(var(--base) + 2.79*var(--pitch))}
+ .phone #cancelCast{right:calc(var(--right) + 2.2*var(--pitch));bottom:calc(var(--base) + 2.72*var(--pitch))}
+ .phone #hudLayer #field,.phone:not(.maplook) #hudLayer #intro{left:var(--left)}
+ .phone #hudLayer #field button{font-size:12px;padding:3px 5px}
+ .phone #hudLayer #field #grid{max-width:calc(100vw - 4*var(--pitch) - var(--left) - var(--right) - 40px);white-space:normal}
+ .phone:not(.maplook) #hudLayer #intro #begin{font-size:12px;padding:0 6px;max-width:calc(100vw - 4*var(--pitch) - var(--left) - var(--right));white-space:normal}
+ .phone #top{top:calc(var(--inset) + 49px);left:calc(var(--left) + 144px);transform:none;max-width:calc(100% - 247px);padding:4px;font-size:12px}
+ .phone #hudLayer #top .row{white-space:normal}
+ .phone #orders,.phone #call{top:calc(var(--inset) + 99px)}
+ .phone #hint,.phone #shortHelp,.phone #sight{bottom:calc(var(--base) + 3.85*var(--pitch))}
+ .phone #hint,.phone #shortHelp,.phone #sight,.phone #orders,.phone #call{max-width:90vw}
+ .phone #hudLayer #elevation{top:calc(var(--inset) + 142px)}
+}
+@media(max-width:345px){
+ .phone:not(.maplook) #hudLayer #brand>svg{display:none}
+ .phone #hudLayer #tools button,.phone #hudLayer #tools #cam{width:36px}
+ .phone:not(.maplook) #hudLayer #intro #begin{letter-spacing:0;font-size:11px}
+ .phone #hudLayer #intro #startTitle:before{display:none}
+ .phone #hudLayer #party button{width:36px}
+ .phone #top{left:calc(var(--left) + 120px);max-width:calc(100vw - 209px)}
+}
+@media(max-width:555px) and (orientation:landscape){
+ .phone{--s:41px;--pitch:46px;--pad:86px}
+ .phone #hudLayer #mobile #step{bottom:calc(var(--base) + 50px)}
+ .phone:not(.maplook) #hudLayer #intro,.phone #hudLayer #field{left:var(--left)}
+ .phone #hudLayer #intro #begin{max-width:calc(100vw - 219px)}
+ .phone #hudLayer #mobile #snapAim{bottom:calc(var(--base) + 2.88*var(--pitch));right:calc(var(--right) + 1.22*var(--pitch))}
+ .phone #hint,.phone #sight,.phone #orders,.phone #call{max-width:calc(100vw - 278px)}
+ .phone #hudLayer #intro #startTitle:before{display:none}
+}
+@media(max-height:365px) and (orientation:landscape){
+ .phone{--s:42px;--pitch:47px;--pad:90px;--radar:52px}
+ .phone #hudLayer #elevation{display:flex;max-width:none}
+ .phone #hudLayer #mobile #step{bottom:calc(var(--base) + 5px)}
+}

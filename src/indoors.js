@@ -194,8 +194,8 @@ function refreshHouseUI(h,d,bird){
  byId('downstairs').hidden=!open;
  byId('lure').hidden=!open||g.running;
  if(!valid)return;
- setText(byId('upstairs'),i===0&&r.flights.length===2?'L 上二楼':'L 上屋顶');
- setText(byId('downstairs'),i||stair?'K 下楼':'K 出门');
+ setText(byId('upstairs'),(phoneMode?'':'L ')+(i===0&&r.flights.length===2?'上二楼':'上屋顶'));
+ setText(byId('downstairs'),(phoneMode?'':'K ')+(i||stair?'下楼':'出门'));
  if(byDoor||indoors||stair){
    setText(byId('altitude'),r.d.name+' · '+(byDoor?r.local(h.p).v<0?'后门':'门前':stair?'楼梯':i?'二楼':'一楼'));
    setText(byId('highHint'),h.p.y.toFixed(1)+' m');
