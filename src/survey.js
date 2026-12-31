@@ -158,6 +158,11 @@ function drawCompass(){
      ctx.beginPath();ctx.arc(m.p.x*unit,m.p.z*unit,4+2.5*(g.t*1.5%1),0,Math.PI*2);
      ctx.strokeStyle='#ffaf67';ctx.lineWidth=1.3;ctx.stroke();
    }
+   if(streetSignal(m)){
+     const x=m.p.x*unit,y=m.p.z*unit,r=5+.55*Math.sin(6*g.t);
+     ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.closePath();
+     ctx.lineWidth=1.45;ctx.strokeStyle='#ffe68c';ctx.stroke();
+   }
    dot(m.p,c,m.type==='boss'?5:2.75);
    if(m.p.y>terrainY(episode,m.p.x,m.p.z)+1.2){
      const px=m.p.x*unit,py=m.p.z*unit;

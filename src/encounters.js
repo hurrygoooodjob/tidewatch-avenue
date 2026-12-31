@@ -21,6 +21,7 @@ function newSession(wave,carry=null){
  clearRockets();checkpoint=carry;battleStart=null;
  releaseLook();
  paused=false;g.running=false;g.end='';showConfig(false);panel(g,active,false);
+ g.forgeUntil=0;g.forgeCount=0;
  episode=validWave(wave);
  if(mixLevel&&channelVolumes.music&&!document.getElementById('score-'+episode))districtMusic(episode);
  atlas.load(episode);
@@ -237,6 +238,9 @@ function activateGrid(){
  if(middleWave()){
    const c=chapter();g.gridUntil=g.t+c.duration;g.gridAt=g.t+c.cool;
    sfx(c.sound,null,1,'field');say(c.tool+'  ·  已启动 '+c.duration+' 秒');
+   if(episode===2||episode===3)bgTrigger();
+   if(episode===4)forgeTrigger();
+   if(episode===6||episode===7)adTrigger();
    streetTool(0);return;
  }
  g.gridUntil=g.t+5;g.gridAt=g.t+17;atmosphere.event('grid',relay.tower);
@@ -356,6 +360,8 @@ function planWave(dt){
    const [time,type,x,z,hp]=list[g.sent++];
    const health=time>=4?Math.round(hp*reinforcementVitality[episode]):hp;
    const m=deploy(type,x,z,health,elevatedOrder(episode,g.sent));
+   if(episode===2||episode===3)bgDeploy(m,g.sent);
+   if(episode===6||episode===7)adDeploy(m,g.sent);
    if(episode===1&&time>=19.5&&m.approach.sector===4&&type==='brute'){
      m.flanker=true;
      sfx('incoming',m.p,.85);

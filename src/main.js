@@ -227,7 +227,7 @@ function center(){
    const h=player(),combo=g.ice?.m||(g.launched?.until>g.t?g.launched.m:null);
    const threat=nextDanger(h)?.m;
    const chosen=canTarget(h,combo)?combo:canTarget(h,threat)?threat:canTarget(h,encounter?.m)?encounter.m:
-    !g.running&&canTarget(h,mobs[0])?mobs[0]:nearest(h.p,52,true,h);
+    !g.running&&canTarget(h,mobs[0])?mobs[0]:streetFocus(h)||nearest(h.p,52,true,h);
    if(chosen){pointAt(mid(chosen));cameraAt();return}
  }
  if(deckAt(player().p.x,player().p.z)){pointAt(relay.tower);cameraAt();return}
@@ -300,7 +300,7 @@ function nearest(p,max=50,visibleOnly=false,hero=null){
 // Immediate attacks use the current pilot. Delayed attacks keep the pilot
 // who initiated the cast, even if control has moved to a different hero.
 function damage(m,amount,kind,h,part,pilot=h===player()){
- if(!m||m.dead)return;
+ if(!m||m.dead||m.falling)return;
  const boosted=h&&h.furyUntil>g.t;
  const n=modifyDamage(m,Math.round(amount*(boosted?1.5:1)),kind,h,pilot);
  if(m.type==='boss'){strikeBoss(m,n,kind,h,part,pilot);return}
@@ -317,6 +317,10 @@ function damage(m,amount,kind,h,part,pilot=h===player()){
  magic.burst(mid(m),kind,.87);sfx('kill',m.p,pilot?.84:.52);
  feedback.sparks(mid(m),0xff8563,13);
  if(m.dummy){m.hp=m.max;return}
+ // Secondary explosions may revisit the source while its model is still alive.
+ m.falling=true;
+ if(episode===2||episode===3)bgKill(m);
+ if(episode===6||episode===7)adKill(m,pilot);
  splitBrood(m);g.gold+=m.hunt?0:m.young?1:m.special||m.type==='brute'?4:2;g.kills++;
  removeMob(m);
 }
@@ -620,9 +624,10 @@ function overlay(){
      // Short teal end caps mark boosted allied hits without adding a new label.
      ctx.fillStyle='#76ffe0';ctx.fillRect(v.x-l/2-4,v.y-1,2,6);ctx.fillRect(v.x+l/2+2,v.y-1,2,6);
    }
-   if(m.armor>0){ctx.fillStyle='#97dfff';ctx.fillRect(v.x-l/2,v.y+6,l*m.armor/118,2)}
+   if(m.armor>0){ctx.fillStyle=m.heat>=1?'#ff8354':'#97dfff';ctx.fillRect(v.x-l/2,v.y+6,l*m.armor/118,2)}
+   if(!topView&&!m.dummy)streetMeter(m,v,l);
    const status=enemyStatus(m);
-   if(status&&!topView&&!ice&&(m===target.m||m.cast>0||m.linked)&&!m.lift&&!m.petal)
+   if(status&&!topView&&!ice&&(m===target.m||m.cast>0||m.linked||m.bgPerfect||m.bgBrood>.72||m.heat>=1&&m.armor>0)&&!m.lift&&!m.petal)
      label(status,v.x,v.y-6,'#ffdd97',13);
    if(m===predicted||m.freeze>0||m.type==='boss'||m.petal>0||m.lift>0){
      label(m.freeze>0?'冻结':m===predicted?'◆ 冷冻弹':m.lift>0?'击飞':m.petal>0?'✧ 莲印':'重装母机',v.x,v.y-7,ice?'#81faff':m.petal>0?'#ffafff':'#ffbb84',14);

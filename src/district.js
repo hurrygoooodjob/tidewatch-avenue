@@ -1,19 +1,19 @@
 // Chapter data is shared by the live preview, checkpoints, street controls and encounters.
 const chapters=[null,
  {name:'冰光连携',type:'brute',enemy:'重甲机',tool:'路口电网',tip:'等待青色提示，松开 R 接住冷冻弹',ranks:[0,0,0,0],gold:0,tint:'#9cffff'},
- {name:'极速封锁',type:'racer',enemy:'疾轮机',tool:'升降路障',tip:'疾轮机加速时，按 X 升起环形路障',ranks:[1,0,0,0],gold:4,tint:'#ffce69',duration:5,cool:12,sound:'barrier'},
- {name:'卵舱危机',type:'hive',enemy:'孵化蟹',tool:'消防水幕',tip:'先按 X 冲洗卵舱，再击破孵化蟹',ranks:[1,0,0,1],gold:6,tint:'#83f4b0',duration:5,cool:13,sound:'hydrant'},
- {name:'重盾压境',type:'bastion',enemy:'盾甲龟',tool:'电磁脉冲',tip:'等盾阵汇合，按 X 同时击穿多面重盾',ranks:[1,0,1,1],gold:8,tint:'#80caff',duration:4,cool:14,sound:'emp'},
+ {name:'极速封锁',type:'racer',enemy:'疾轮机',tool:'升降路障',tip:'等疾轮冲到黄线，升闸弹回撞击后车',ranks:[1,0,0,0],gold:4,tint:'#ffce69',duration:4,cool:12,sound:'barrier'},
+ {name:'卵舱危机',type:'hive',enemy:'孵化蟹',tool:'消防水幕',tip:'开水幕封舱  ·  击破蓝色卵舱连锁封舱',ranks:[1,0,0,1],gold:6,tint:'#83f4b0',duration:5,cool:13,sound:'hydrant'},
+ {name:'重盾压境',type:'bastion',enemy:'盾甲龟',tool:'电磁脉冲',tip:'从侧面打穿盾甲  ·  或等盾阵汇合再放脉冲',ranks:[1,0,1,1],gold:8,tint:'#80caff',duration:4,cool:14,sound:'emp'},
  {name:'雾中猎影',type:'manta',enemy:'幻影鳐',tool:'探照灯',tip:'灯塔照出首只飞鳐  ·  先集火金色目标',ranks:[1,1,1,1],gold:10,tint:'#f3a0ff',duration:7,cool:14,sound:'searchlight'},
- {name:'高空截击',type:'mortar',enemy:'迫击蛛',tool:'防空炮',tip:'炮击倒计时时按 X，防空炮会同时打击空中护卫',ranks:[1,1,1,2],gold:12,tint:'#ff956a',duration:7,cool:11.5,sound:'flak'},
- {name:'断链风暴',type:'warden',enemy:'织网使',tool:'高压过载',tip:'紫色修复链出现后，按 X 断链并集火核心',ranks:[2,1,1,2],gold:15,tint:'#ddadff',duration:5,cool:15,sound:'overload'},
+ {name:'高空截击',type:'mortar',enemy:'迫击蛛',tool:'防空炮',tip:'登高射击打断蓄力，等炮弹升空再拦截可反击',ranks:[1,1,1,2],gold:12,tint:'#ff956a',duration:7,cool:11.5,sound:'flak'},
+ {name:'断链风暴',type:'warden',enemy:'织网使',tool:'高压过载',tip:'击破亮起的链核反噬护卫，等两链重叠再过载',ranks:[2,1,1,2],gold:15,tint:'#ddadff',duration:5,cool:15,sound:'overload'},
  {name:'母机决战',type:'boss',enemy:'重装母机',tool:'轨道炮',tip:'先拆两翼，按 X 打断冲刺或核心吸能',ranks:[2,1,2,2],gold:18,tint:'#ffb57f'}
 ];
 const chapter=()=>chapters[episode];
 const middleWave=()=>episode>1&&episode<8;
 const validWave=value=>/^[1-8]$/.test(String(value))?Number(value):1;
 // Opening targets retain their original combo timings. Later groups vary by chapter.
-const reinforcementVitality=[null,1.13,1.10,1.17,1.24,1.012,.995,1.015,1];
+const reinforcementVitality=[null,1.13,1.3632,1.35,1.38,1.012,.94,1,1];
 const supportPower=[null,.425,.47,.68,.74,.76,.79,.75,1];
 const specialTypes={
  racer:  {wave:2,speed:2.30,size:.87, hp:144,leak:1},
@@ -28,7 +28,7 @@ const specialTypes={
 const formations={
  2:[[0,'rrb'],[5.1,'rwr'],[10.4,'wrrb'],[15.4,'rrB'],[20.4,'rwrB'],[23.6,'rrw']],
  3:[[0,'hbb'],[4.8,'whw'],[9.4,'hhr'],[14.65,'rhrb'],[20,'hwrh'],[21.85,'r']],
- 4:[[0,'sww'],[4.2,'ssb'],[9.8,'rsh'],[15,'swsw'],[20.4,'srsh'],[23.4,'ss']],
+ 4:[[0,'sww'],[4.2,'ssb'],[9.6,'rsh'],[14.1,'swsw'],[19.4,'srsh'],[23.2,'ss']],
  5:[[0,'mb'],[3.9,'mwm'],[6.8,'rm'],[11.2,'mhs'],[16.8,'mmrB'],[22.4,'srmm'],[28,'mwm']],
  6:[[0,'awb'],[4,'rmah'],[9.2,'asrw'],[14.1,'amm'],[19.8,'saaw'],[26.4,'mwra']],
  7:[[0,'ksw'],[4.4,'krhm'],[9.2,'ksa'],[14.5,'mrkw'],[19.1,'kams'],[24.6,'skrm'],[28.6,'khw']]
@@ -75,9 +75,9 @@ function splitBrood(m){
  const v=m.p.clone();g.hatched+=2;
  sfx('hatch',v);textAt(mid(m),'孵化 × 2','#aaffa6');
  for(const sign of [-1,1]){
-   const child=deploy('bug',sign*1.1,Math.min(v.z-.6,10),47+episode*2);
+   const child=deploy('bug',sign*1.1,Math.min(v.z-.6,10),episode===3?41:47+episode*2);
    redirectStreet(child,v.x+sign*.8,v.z-.25*sign);
-   child.spd=episode===3?3.6:2.68;child.young=true;child.brawl=1;
+   child.spd=episode===3?3.28:2.68;child.young=true;child.brawl=1;
    magic.line(mid(m),mid(child),'shield',.27);
  }
 }
@@ -93,11 +93,22 @@ function modifyDamage(m,n,kind,h,pilot=h===player()){
  if(pilot)m.tagged=true;
  else if(h)n*=supportPower[episode]*(m.tagged?1.25:1);
  if(!middleWave())return Math.max(1,Math.round(n));
+ if(episode===3&&m.hatch&&pilot&&kind==='slash'&&h&&m.p.distanceToSquared(h.p)<=3.4**2){
+   // At arm's length a manual strike can crimp the lid. It does not store
+   // another water pulse. Jets still reach an entire group at once.
+   if(!m.sealed){
+     bgSeal(m);m.bgEcho=true;textAt(mid(m),'近身封舱','#92ffec');
+     sfx('metal',m.p,.6);
+   }
+   n*=1.28;
+ }
+ if(episode===4&&m.type==='bastion')return forgeDamage(m,n,kind,h,pilot);
  if(m.armor>0){
    const loss=n*(kind==='sun'?1.2:.7);
    if(loss>=m.armor)breakArmor(m);else m.armor-=loss;
    n*=kind==='sun'?.72:.34;
  }
+ if(episode===6||episode===7)n=adDamage(m,n,h,pilot);
  if(m.cover>g.t&&kind!=='sun')n*=.75;
  if(m.cloaked){
    if(pilot||kind==='ice'||kind==='sun'){m.cloaked=false;m.exposed=1.08}
@@ -129,7 +140,7 @@ function incomingRocket(m){
    arc=Math.max(arc,(y+.48-p.y)/Math.sin(t*Math.PI));
  }
  dot.position.copy(a);
- g.rockets.push({a,b,dot,halo,arc,time:0,duration:2.05});
+ g.rockets.push({a,b,dot,halo,arc,time:0,duration:2.05,source:m});
  m.fired=true;m.cast=0;m.walk=1;sfx('launch',a);
 }
 function removeRocket(i){
@@ -145,8 +156,9 @@ function advanceRockets(dt){
    r.dot.rotation.x+=dt*8;r.dot.rotation.y+=dt*3;
    if(episode===6&&cellFull()){
      magic.line(new V(Math.sign(p.x||1)*2.76,1.65,-2.65),p,'tower',.19);
+     const reply=adIntercept(r);
      magic.burst(p,'spark',1.1);sfx('break',p);removeRocket(i);
-     g.deviceHits++;say('防空炮  ·  拦截成功');continue;
+     g.deviceHits++;say(reply||'防空炮  ·  拦截成功');continue;
    }
    if(u>=1){
      magic.burst(p,'claw',1.58);removeRocket(i);breach(2,'炮弹命中');
@@ -156,6 +168,8 @@ function advanceRockets(dt){
 }
 function specialMove(m,dt){
  m.age+=dt;
+ if(episode===2||episode===3)bgMove(m,dt);
+ if((episode===6||episode===7)&&adMove(m,dt))return true;
  if(m.type==='racer'){
    if(!m.dashed&&threatDistance(m)<14.85&&!m.root){
      m.dashed=true;m.boost=1.62;sfx('motor',m.p,.68);
@@ -174,7 +188,7 @@ function specialMove(m,dt){
      if(m.cast>=1)incomingRocket(m);
      return true;
    }
- }else if(m.type==='warden'){
+ }else if(m.type==='warden'&&episode!==7){
    m.pulse-=dt;
    if(m.silenced>0)m.linked=false;
    else if(m.pulse<=0){repairLink(m);m.pulse=.72}
@@ -188,76 +202,86 @@ function streetTool(dt){
    if(m.dead||m.dummy)continue;
    m.silenced=Math.max(0,(m.silenced||0)-dt);
    if(!on||m.trapped===g.gridUsed)continue;
-   const range=dist(m.p,relay.tower),height=m.p.y-terrainY(episode,m.p.x,m.p.z);
-   if(episode===2&&(range<6.36||range>9.22||height>1)||episode===3&&(range>18.3||height>2.45))continue;
-   if(episode===6){
-     if(m.type!=='mortar'){
-       // A flak burst catches the flying escort but never stuns the ground column.
-       if(m.approach?.kind!=='air')continue;
+   if(episode===2||episode===3){bgTool(m);continue}
+   if(episode===4){forgeTool(m);continue}
+   if(episode===6||episode===7){
+     if(!adTool(m)&&m.approach?.kind==='air'){
        m.trapped=g.gridUsed;g.deviceHits++;damage(m,73,'device');
-       magic.burst(mid(m),'spark',.87);continue;
+       magic.burst(mid(m),'spark',.87);
      }
-     if(m.fired||m.cast<=0)continue;
-     m.fired=true;m.cast=0;m.root=2.1;
-     magic.line(new V(Math.sign(m.p.x||1)*2.76,1.65,-2.65),mid(m),'tower',.22);
-     textAt(mid(m),'拦截','#fff3ac');sfx('break',m.p,.72);
+     continue;
    }
+   // In the harbor a lit ray stays exposed briefly after the lamps cool.
    m.trapped=g.gridUsed;g.deviceHits++;
-   let amount=0;
-   switch(episode){
-     case 2:
-       m.boost=0;m.dashed=true;m.root=Math.max(m.root,2.05);
-       if(m.approach){m.cursor=Math.max(0,m.cursor-.49);m.p.copy(approachPoint(m.approach,m.cursor))}amount=64;sfx('metal',m.p);break;
-     case 3:
-       m.slow=3.3;m.sealed=true;amount=m.hatch?96:40;
-       if(m.hatch)textAt(mid(m),'卵舱封闭','#82ffe3');break;
-     case 4:
-       breakArmor(m);m.root=Math.max(m.root,1.13);amount=41;break;
-     case 5:
-       m.silenced=g.gridUntil-g.t;
-       m.cloaked=false;
-       m.exposed=m.silenced+.65;
-       m.slow=3.4;
-       if(m.type==='manta'){
-         magic.burst(mid(m),'spark',.8);
-         m.tagged=true;
-         amount=57;
-       }else amount=19;
-       break;
-     case 6:amount=115;break;
-     case 7:
-       m.silenced=g.gridUntil-g.t;m.cover=0;m.linked=false;m.root=Math.max(m.root,.86);
-       amount=m.type==='warden'?135:68;
-       magic.line(new V(Math.sign(m.p.x||1)*2.72,1.89,-3.02),mid(m),'link',.18);
-       break;
-   }
-   feedback.sparks(mid(m),episode===3?0x90e7ff:0xffcc7b,7);
-   if(amount)damage(m,amount,'device');
+   m.silenced=g.gridUntil-g.t;m.cloaked=false;
+   m.exposed=m.silenced+.65;m.slow=3.4;
+   if(m.type==='manta'){magic.burst(mid(m),'spark',.8);m.tagged=true}
+   feedback.sparks(mid(m),0xffcc7b,7);
+   damage(m,m.type==='manta'?57:19,'device');
  }
  advanceRockets(dt);
 }
+// Shared by the compass and the F / 对敌 action. Never override an explicit
+// lock, an active ice combo, an immediate attacker or a closer breach.
+function streetSignal(m){
+ if(m.dead||m.dummy||m.hunt||m.cloaked)return false;
+ switch(episode){
+   case 2:return !!m.bgPerfect||m.bgRecoil>0;
+   case 3:return m.hatch&&(m.sealed&&!m.bgEcho||m.bgBrood>.62);
+   case 4:return m.forgeOpen>g.t||m.armor&&m.heat>=1;
+   case 6:return m.cast>0||m.adExposed>g.t;
+   case 7:return m.linked||m.adExposed>g.t&&m.type==='warden';
+ }
+ return false;
+}
+function streetFocus(h){
+ if(!g.running||g.elapsed<2.85||!middleWave()||episode===5)return null;
+ let best=null,score=Infinity;
+ for(const m of mobs){
+   const signal=streetSignal(m);
+   if(!signal&&(m.dead||m.hunt||m.cloaked||m.dummy))continue;
+   const d=threatDistance(m);
+   if(!signal&&d>6.5)continue;
+   const weight=d-(d<6.5?50:0);
+   if(weight<score&&canTarget(h,m)){best=m;score=weight}
+ }
+ return best;
+}
 function streetOrder(){
  if(g.ending||!g.running)return '';
- if(g.rockets.length)return '炮弹来袭  ·  '+(episode===6&&g.gridAt<=g.t?'按 X 拦截':'中继站告急')+'  '+Math.max(0,g.rockets[0].duration-g.rockets[0].time).toFixed(1)+'s';
- const charging=mobs.find(m=>m.cast>0&&!m.dead);
- if(charging)return '迫击蛛蓄力  ·  '+(episode===6&&g.gridAt<=g.t?'X 防空拦截':'优先击毁')+'  '+((1-charging.cast)*2.55).toFixed(1)+'s';
- if(episode===5){
-   const rays=mobs.filter(m=>m.type==='manta'&&!m.dead&&!m.dummy);
-   if(cellFull()&&rays.length)return '已照出 '+rays.length+' 只飞鳐  ·  集火';
-   const hidden=rays.find(m=>m.cloaked);
-   if(!hidden)return '';
-   const side=relativeBearing(hidden.p);
-   if(g.gridAt<=g.t)return side+'隐形飞鳐  ·  '+(phoneMode?'点探照灯':'按 X 照明');
-   return side+'隐形飞鳐  ·  开火显形';
+ if(episode===2||episode===3)return bgOrder();
+ if(episode===4)return forgeOrder();
+ if(episode===6||episode===7)return adOrder();
+ const rays=mobs.filter(m=>m.type==='manta'&&!m.dead&&!m.dummy);
+ if(cellFull()&&rays.length)return '已照出 '+rays.length+' 只飞鳐  ·  集火';
+ const hidden=rays.find(m=>m.cloaked);
+ if(!hidden)return '';
+ const side=relativeBearing(hidden.p);
+ if(g.gridAt<=g.t)return side+'隐形飞鳐  ·  '+(phoneMode?'点探照灯':'按 X 照明');
+ return side+'隐形飞鳐  ·  开火显形';
+}
+// Use the existing health plate. Only draw an extra timer for an actionable state.
+function streetMeter(m,pos,w){
+ let p=0,c='#ffd878',dy=6;
+ if(episode===2&&m.bgBrake){p=m.bgBrake;c=m.bgPerfect?'#ffeb6b':'#ff9d5b'}
+ if(episode===3&&m.hatch){
+   p=m.sealed?1:m.bgBrood;
+   c=m.sealed?'#64fff3':p>.72?'#ff875f':'#e5a1ff';
  }
- if(g.gridAt>g.t||!mobs.some(m=>!m.dead&&m.special?.wave===episode))return '';
- const prompt=['','','疾轮冲刺  ·  X 升路障','卵舱未封  ·  X 开水幕','重盾来袭  ·  X 破甲','','','修复链  ·  X 过载'];
- const ready=mobs.some(m=>!m.dead&&[false,false,m.boost>0,m.hatch&&!m.sealed&&dist(m.p,relay.tower)<=18.3,m.armor>0,m.cloaked,false,m.linked][episode]);
- return ready?prompt[episode]:'';
+ if(episode===4&&m.armor&&m.heat){p=m.heat;dy=9;c='#ffac58'}
+ else if(episode===4&&m.forgeOpen>g.t)p=(m.forgeOpen-g.t)/2.45;
+ if(episode===6&&m.cast>0){p=m.cast;c=p>.67?'#ff7765':'#ffc464'}
+ if(episode===7&&m.linked){p=m.adSurge;c=p>=.75?'#ffdb68':'#da8bff'}
+ if(m.adExposed>g.t){p=(m.adExposed-g.t)/2;dy=m.armor?9:6}
+ if(!(p>0))return;
+ ctx.fillStyle='#181124bb';ctx.fillRect(pos.x-w/2-1,pos.y+dy-1,w+2,4);
+ ctx.fillStyle=c;ctx.fillRect(pos.x-w/2,pos.y+dy,w*clamp(p,0,1),2);
 }
 function enemyStatus(m){
  if(m.dummy)return '';
  if(m.hunt)return ({front:'前门',back:'后门',window:'攀窗'})[m.hunt.entry]+'追猎犬';
+ const custom=episode===2||episode===3?bgStatus(m):episode===4?forgeStatus(m):episode===6||episode===7?adStatus(m):'';
+ if(custom)return custom;
  if(m.boost>0)return '冲刺';
  if(m.armor>0)return '重盾';
  if(m.sealed&&m.hatch)return '封舱';

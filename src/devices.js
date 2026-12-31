@@ -281,7 +281,12 @@ function makeStreetDevices(scene,glow){
    tubeRack.build();
    const muzzle=glow(pivot,0,0,-1.62,gold,1,.3);
    return (t,a)=>{
-     const pan=s*(.24+.11*sin(t*1.66)),f=fract(t*1.84+s*.24),tilt=.677+.181*sin(t*1.95)+a*.21;
+     const shell=g.rockets?.[0]?.dot.position;
+     const gun=shell?null:mobs.find(m=>!m.dead&&m.cast>0&&!m.fired);
+     const target=shell||(gun&&mid(gun));
+     const dx=target?target.x-x:0,dz=target?target.z-z:0;
+     const pan=target?Math.atan2(-dx,-dz):s*(.24+.11*sin(t*1.66)),f=fract(t*1.84+s*.24);
+     const tilt=target?Math.max(.08,Math.atan2(target.y-1.74,Math.hypot(dx,dz))):.677+.181*sin(t*1.95)+a*.21;
      turn.rotation.y=pan;pivot.rotation.x=tilt;
      const kick=Math.max(0,1-5*f)*a;
      pivot.position.z=-.075+.149*kick;muzzle.material.opacity=kick*gain;
@@ -361,6 +366,69 @@ function makeStreetDevices(scene,glow){
    if(wave===2)ticks.push(stopLine(frame));
    return {frame,ticks,z,color:colors[wave]};
  }
+ // The markers live in the same two instance buffers as the street hardware.
+ // Gate segments lie across the actual approach tangent, including sloped lanes.
+ function laneGate(q,up,armed,t){
+   const {x,y,z,dx,dz}=q,h=y+.07,bright=armed?.89:.55;
+   for(const i of [-1,0,1]){
+     const cx=x+dz*.76*i,cz=z-dx*.76*i;
+     const k=.315;
+     stroke(cx-dz*k,h,cz+dx*k,cx+dz*k,h,cz-dx*k,.082,gold,bright);
+     if(up>.02){
+       const a=h+.6*up;
+       stroke(cx-dz*k,a,cz+dx*k,cx+dz*k,a,cz-dx*k,.103,armed?jade:red,.99);
+       for(const j of [-1,1])
+         stroke(cx+dz*k*j,h,cz-dx*k*j,cx+dz*k*j,a,cz-dx*k*j,.061,amber,.92);
+     }
+   }
+   if(!armed||up>.02)return;
+   const f=fract(t*2.15);
+   for(const sign of side)stroke(x-dx*f,h,z-dz*f,x-dx*f+dz*.46*sign-dx*.44,h,z-dz*f-dx*.46*sign-dz*.44,.065,gold,.7);
+ }
+ function liveMarkers(t,a){
+   if(!g.running||g.ending||episode===5)return;
+   if(episode===2&&g.bg?.gates)for(const q of g.bg.gates){
+     if(q.until>g.t)laneGate(q,sat((q.until-g.t)*3)*a,q.armed,t);
+   }
+   for(const m of mobs){
+     if(m.dead||m.dummy||m.hunt)continue;
+     const {x,y,z}=m.p;
+     if(episode===2&&m.bgLine&&m.bgBrake>0&&m.trapped!==g.gridUsed){
+       laneGate(m.bgLine,0,m.bgPerfect||m.bgArmed===g.gridUsed,t);
+     }else if(episode===3&&m.hatch){
+       const pulse=m.sealed?jade:m.bgBrood>.72?red:pink;
+       const phase=fract(t*(m.sealed?1.3:.6));
+       const r=m.sealed?1.04-.22*phase:.71+.31*m.bgBrood;
+       halo(x,y+.08+(m.sealed?phase*.9:0),z,r,r,pulse,m.sealed?.66:.5);
+       if(m.sealed)for(let j=0;j<6;j++){
+         const f=t*2+j*PI/3,dx=cos(f),dz=sin(f);
+         stroke(x+dx,y+.16,z+dz,x+dx*r,y+.45+phase,z+dz*r,.041,blue,.68);
+       }
+     }else if(episode===4&&m.type==='bastion'){
+       const hot=m.armor&&m.heat>=1,open=m.forgeOpen>g.t;
+       if(!hot&&!open)continue;
+       const r=open?1.1:1.36;
+       halo(x,y+.104,z,r,r,hot?red:gold,.85);
+       for(let j=0;j<5;j++){
+         const f=fract(t*1.4+j/5),theta=j*TW/5+t;
+         const u=x+cos(theta)*r,v=z+sin(theta)*r;
+         stroke(u,y+f*.9,v,u,y+.18+f,v,.057,hot?amber:gold,1-f);
+       }
+     }else if(episode===6&&m.cast>0){
+       const r=1.65-.8*m.cast;
+       halo(x,y+.08,z,r,r,m.cast>.67?red:amber,.81);
+     }else if(episode===7&&m.linked&&m.adLinks){
+       for(const v of m.adLinks){
+         if(v.dead||v.falling||v.cover<=g.t)continue;
+         const k=fract(t*1.47+m.id*.2),q=v.p;
+         const dx=q.x-x,dy=q.y+v.size-y-m.size,dz=q.z-z;
+         const f=Math.min(1,k+.081);
+         stroke(x+dx*k,y+m.size+dy*k,z+dz*k,x+dx*f,y+m.size+dy*f,z+dz*f,.092,m.adSurge>=.75?gold:jade,.95);
+       }
+       if(m.adSurge>=.75)halo(x,y+1,z,1.32,1.32,gold,.88);
+     }
+   }
+ }
  let current=null,onAt=null;
  function reset(wave){
    if(current)current.frame.visible=false;
@@ -376,6 +444,7 @@ function makeStreetDevices(scene,glow){
    gain=lowFlash?.43:1;
    sparks.count=rings.count=0;
    for(const run of current.ticks)run(t,a);
+   liveMarkers(t,a);
    for(const k of side){
      const r=.681+.046*sin(t*3)+a*.069;
      halo(k*X,.038,current.z,r,r,current.color,.38+.61*a);

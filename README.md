@@ -6,6 +6,18 @@
 
 ![第一波，右键选中街口的重甲机](assets/first-wave.jpg)
 
+## v17 街区协防
+
+桌面端按 **X**，手机端点本关的机关按钮。按 **P** 或点暂停查看本关提示。用同一台设备和原来的浏览器访问这个站点，横竖屏各自保存的按键位置、尺寸和透明度会继续生效。
+
+| 入口 | 先做什么 | 什么时候用机关 |
+| --- | --- | --- |
+| [2　赤帆海桥](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=2&perch=ground) | 看来车方向，先把火力留给后面的车 | 看到「弹回」再升闸。疾轮机会倒退，有机会把紧跟的后车一起撞停。提前开启只能普通截停 |
+| [3　樱川水庭](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=3&perch=ground) | 看紫色卵舱的孵化进度，注意藏经阁屋顶 | 地面出现「封舱」就开水幕，击破直接封闭的蓝舱，封闭效果可传给另一只。场上暂时没有下一只时保留 4.8 秒。没封就打爆会放出幼体 |
+| [4　熔心铸厂](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=4&perch=ground) | 从侧面或高处破盾。正面交火时看盾甲热度 | 等盾甲烧红，或至少两面盾同时在场再放电。借电弧打到护卫，集中火力攻击暴露的弱点。下次脉冲提前 2 秒可用 |
+| [6　霜峰空港](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=6&perch=ground) | [登上救援站](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=6&perch=1&view=first)后，等「射击打断」出现，按 F 对准炮手再左键开火 | 在街面可以早开防空炮压制。也能等炮弹升空再按 X，拦截后轰回炮位。错过约 2 秒的窗口会损失 2 点防线 |
+| [7　雷涌大坝](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=7&perch=ground) | 沿修复电流找链核。金色亮起时亲手打掉，能反噬护卫 | 看到「链核 × 2」再过载，一次掐断多组修复。接着有 5 秒可以清理失去保护的敌人 |
+
 ## v16 三人接力
 
 | 关卡 | 试试这样守塔 |

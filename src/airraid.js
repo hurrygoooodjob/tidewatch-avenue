@@ -2,12 +2,12 @@
 // 6 west). r = roof runner, a = flyer. Reuse exactly these paths on Tab.
 const entryScripts=[null,
  '0 7 1 r7 a1 2 r1 4 6 3 r5 a5 r3 4 r1 6 3 5 4',
- '0 6 a1 2 r7 3 r1 4 6 a5 2 7 0 6 r3 4 2 1 5 r7',
- '0 a7 2 r7 5 r1 4 3 6 7 2 1 a3 0 4 r5 6 r2',
+ '0 6 a1 2 r7 6 4 4 6 a5 2 6 0 6 6 2 2 1 5 r7',
+ '0 a7 1 r7 5 r1 r0 1 6 7 2 1 a3 r0 4 r5 1 r2',
  '0 r1 r7 6 2 a5 r3 4 1 5 2 7 a3 6 r5 4 0 3 7',
  '0 6 a1 r7 a5 r1 a3 a6 2 4 a7 a1 5 0 3 r5 a4 a2 a6 r3 a7',
  '0 r7 a1 2 a3 7 4 6 1 2 r5 3 a2 a6 0 5 4 r7 a5 r1 6 2',
- '0 0 r1 2 r7 2 a5 4 4 6 a7 r3 6 r5 7 1 a3 7 5 5 r2 a6 3 3 r6',
+ '0 0 r1 2 r7 2 a5 6 6 4 a7 r3 3 3 7 1 a3 7 1 1 r2 a6 5 5 r6',
  'a2 6 r7 a3 4 r1 a5 2'
 ].map(line=>line?.split(' '));
 const bossEntries=entryScripts[8].map(()=>[0,'wolf',0,-12,80]);

@@ -70,6 +70,14 @@ function paintHelp(){
  if(prefs)return;
  const line=(key,title)=>'<p><b>'+key+'</b><span>'+title+'</span></p>';
  byId('help').scrollTop=0;
+ const localHint={
+   2:'看黄线，冲刺时升闸可把疾轮弹回后车。提前升闸只能截停。',
+   3:'击破水幕封住的蓝色卵舱可引水封住下一只。趁紫条未满，贴近挥击也能单独封舱。',
+   4:'侧击或登高可绕过正盾。正面射到盾甲烧红，或等两盾并场，再放脉冲。',
+   6:'屋顶射中蓄力炮手可停炮。地面等炮弹升空再拦截，能反击炮位。',
+   7:'打掉链核可反噬护卫，变金时效果更强。高压过载能同时切断所有修复链。'
+ }[episode];
+ const advice=localHint?line((phoneMode?'':'X · ')+chapter().tool,localHint):'';
  if(phoneMode){
    const castHelp=pressCast?'轻点立即施放':'按住拖动预瞄，松手施放，滑到「取消」再松手可撤回';
    byId('help').innerHTML=helpPage==='kit'?
@@ -78,7 +86,7 @@ function paintHelp(){
      line('协同集火','亲手命中后队友伤害提高 25%，母机本体除外')+
      line('金币旁的 ＋','点一下，再点亮起的技能升级。点空白处退出')+
      line('精准闪避','在提示变金的 0.24 秒内闪避，反击伤害提高 50%'):
-     line('移动摇杆','轻推慢走，推远加速，松手停下')+
+     advice+line('移动摇杆','轻推慢走，推远加速，松手停下')+
      line('右侧滑动','环顾四周，点「对敌」找目标')+
      line('射击 / 近战','按住连续攻击，同时拖动可跟枪')+
      line('四个技能',castHelp)+
@@ -98,7 +106,7 @@ function paintHelp(){
   line('G / X','请求冷冻弹 / 启动'+chapter().tool)+
   line('C / 鼠标中键','受击前 0.24 秒内翻滚，伤害提高 50%，持续 2.5 秒')+
   line('空中',role>=2?'攻击触发落地重击，冷却 2.4 秒':'可以施法，光束蓄力时方向锁定'):
-  help+line('V','切换第一人称和第三人称')+line('Z','第三人称下切换人物位置（左、中、右）')+
+  advice+help+line('V','切换第一人称和第三人称')+line('Z','第三人称下切换人物位置（左、中、右）')+
   line('1 2 3 / F',keys?'切换队员 / 优先对准选中目标':'切换队员 / 对准可见敌人')+
   line('空格 / J / C','跳跃或翻窗 / 跳到推荐屋顶 / 翻滚')+line('L / K','上楼 / 下楼或出门，移动可中断')+
   line('Tab / N / M','按住俯瞰 / 精简界面 / 静音')+line('O / B','战前选关与部署 / 归位或退出练习')+
