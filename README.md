@@ -6,7 +6,19 @@
 
 ![第一波，右键选中街口的重甲机](assets/first-wave.jpg)
 
-## v15 动态配乐
+## v16 三人接力
+
+| 关卡 | 试试这样守塔 |
+| --- | --- |
+| [第一关 · 潮汐大道](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=1&perch=ground) | 按 G 请求冻结，按住 R，等青色提示再松手。出手后可立即换人，光束仍按原来的伤害结算。留意南巷的预警，等重甲进入电网范围再按 X。 |
+| [第五关 · 雾灯渔港](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=5&perch=ground) | 灯塔先照出第一只飞鳐。等下一批隐形飞鳐靠近再按 X 开探照灯，利用 7 秒照明时间集火金色目标。 |
+| [第八关 · 蚀日星环](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=8&perch=ground) | 拆引擎阻止空中冲刺，拆发射巢阻止增援。迫降后以轨道炮或冰光连携打断蓄力，接下来 2 秒亲手攻击有 25% 增伤。 |
+
+[影院二楼](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=1&room=window&view=first)和[藏经阁二楼](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=3&room=window&view=first)可以直接瞄准首敌。按住 Alt 操作技能图标时也可以用 B 取消预瞄。母机两翼的血条分别按实际耐久显示。
+
+手机快速转向按滑动距离计算。用原设备、原浏览器打开上面的试玩链接，继续使用已保存的横竖屏按键布局。
+
+## 动态配乐
 
 [第八波 · 母机决战](https://hurrygoooodjob.github.io/tidewatch-avenue/?wave=8&perch=ground) 进入街面后先按 V 或点相机，听几秒低弦，再按 Enter 或点「开始」。母机登场时低铜管只响一次。击破双翼后转入迫降段，核心血量降到 52% 后进入过载段。暂停后从原来的乐句继续。
 

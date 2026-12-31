@@ -224,17 +224,33 @@ function makeStreetDevices(scene,glow){
      fragmentShader:'uniform float alpha;varying vec2 v;void main(){gl_FragColor=vec4(1.,.91,.43,alpha*(.14+.86*v.y*v.y));}'
    }));
    pivot.add(beam);beam.position.z=.52;
-   const aim=new V();
+   const aim=new V(),source=new V(x,2.28,z);
+   pivot.rotation.order='YXZ';
    return (t,a)=>{
-     const f=.5+.5*sin(t*1.31+s*.65),tx=-s*(.9+1.7*cos(t*1.77)),tz=-5-12*f;
-     aim.set(tx-x,-2.24,tz-z);beam.scale.z=aim.length()-.52;
-     pivot.rotation.order='YXZ';pivot.rotation.set(Math.atan2(2.24,Math.hypot(aim.x,aim.z)),Math.atan2(aim.x,aim.z),0);
-     beam.material.uniforms.alpha.value=(.083+.203*a)*gain;
-     flare.material.opacity=(.36+.57*a)*gain;
-     halo(tx,.054,tz,1.7,3.78,gold,.31+.51*a);
+     // Each lamp tracks its own half of the pier, with a shared opening pass.
+     let tracked=null,nearest=Infinity;
+     for(const m of mobs){
+       if(m.type!=='manta'||m.dead||m.dummy||m.cloaked)continue;
+       if(!(m.beacon&&m.age<3.65)&&(!a||s*m.p.x<0))continue;
+       const distance=threatDistance(m);
+       if(distance<nearest&&clearLine(source,mid(m))){
+         nearest=distance;
+         tracked=m;
+       }
+     }
+     const f=.5+.5*sin(t*1.31+s*.65);
+     const spot=tracked?mid(tracked):aim.set(-s*(.9+1.7*cos(t*1.77)),.04,-5-12*f);
+     const tx=spot.x,tz=spot.z;
+     aim.subVectors(spot,source);
+     beam.scale.z=Math.max(.01,aim.length()-.52);
+     pivot.rotation.set(Math.atan2(-aim.y,Math.hypot(aim.x,aim.z)),Math.atan2(aim.x,aim.z),0);
+     const light=tracked?1:a;
+     beam.material.uniforms.alpha.value=(.083+.203*light)*gain;
+     flare.material.opacity=(.36+.57*light)*gain;
+     if(!tracked)halo(tx,.054,tz,1.7,3.78,gold,.31+.51*a);
      if(!a)return;
      for(let i=0;i<44;i++){
-       const f=fract(i*.613+t*.27),u=.29+f*1.31,y=2.28-2.21*f,px=x+aim.x*f+u*sin(i*14),pz=z+aim.z*f+u*cos(i*14);
+       const f=fract(i*.613+t*.27),u=.29+f*1.31,y=2.28+aim.y*f,px=x+aim.x*f+u*sin(i*14),pz=z+aim.z*f+u*cos(i*14);
        stroke(px,y,pz,px,y+.05,pz,.026,gold,.8*a);
      }
      for(let k=0;k<3;k++){

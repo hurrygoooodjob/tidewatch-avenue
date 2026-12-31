@@ -40,7 +40,9 @@ function renderSight(loc){
  box.classList.toggle('unready',!valid&&!h.roll);
  setText(byId('castTitle'),kitNames[h.job][j+1]);
  setText(byId('castInfo'),h.roll?'翻滚结束后出手':note);
- setText(byId('castKeys'),primed.key==='touch'?'松手施放':('松开 '+skillKey(j)+' 施放  ·  '+(mousePilot()?'B':'右键')+' 取消'));
+ const release=primed.key==='touch'?'松手施放':'松开 '+skillKey(j)+' 施放';
+ const cancel=mousePilot()?'B':'右键';
+ setText(byId('castKeys'),phoneMode?release:release+'  ·  '+cancel+' 取消');
 }
 function initTargeting(){
  const pref=byId('instant'),styleKey=phoneMode?'tidewatch.phone.castStyle':'tidewatch.castStyle';

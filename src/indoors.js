@@ -6,7 +6,27 @@ function doorPoint(r,offset=0){
  return p;
 }
 function landingSpot(r,i){
- return r.at(0,r.levels[i],i===1&&r.flights.length===2?r.D/2-1.88:0);
+ // Stand within the clear landing in front of both staircases. The
+ // lower firing line must clear the sill at a downward angle too.
+ const windowLanding=i===1&&r.flights.length===2;
+ return r.at(0,r.levels[i],windowLanding?r.D/2-.68:0);
+}
+function sillBlocksShot(h,m){
+ const r=roomAt(h.p);
+ if(!r||r.flights.length!==2||Math.abs(h.p.y-r.levels[1])>.04)return false;
+ const from=chest(h),target=mid(m);
+ if(target.y>=from.y)return false;
+ const fraction=roomClip(r,from,target,1);
+ if(fraction>=1||!clearLine(eyePos(),target))return false;
+ // Only identify the player's own sill. Targets behind a partition,
+ // a window post or another building need a different line of fire.
+ const hit=from.lerp(target,fraction),{u,v}=r.local(hit);
+ return r.windows.some(win=>{
+   if(win.i!==1||hit.y>win.lo+.001)return false;
+   const side=win.face==='left'||win.face==='right';
+   const sign=win.face==='front'||win.face==='right'?1:-1;
+   return Math.abs(side?v:u)<win.half&&sign*(side?u:v)>=(side?r.W:r.D)*.5-.181;
+ });
 }
 function doorRoom(h){
  const d=deckAt(h.p.x,h.p.z);
@@ -27,7 +47,11 @@ function turnOut(r,h){
    if(!canTarget(h,m))continue;
    const q=r.local(m.p);
    if(q.v<r.D/2)continue;
-   const cost=Math.abs(q.u)+dist(h.p,m.p)*.09-(m.rangeDummy?100:0);
+   // Use the real opening formation as the preview target when it is
+   // visible through this window. Keep the practice fallback for side lanes.
+   const lead=!g.running&&m===mobs[0]&&m.dummy&&m.type!=='boss'&&
+     q.v-r.local(h.p).v>dist(h.p,m.p)*.5&&clearLine(eyePos(),mid(m));
+   const cost=Math.abs(q.u)+dist(h.p,m.p)*.09-(lead?200:m.rangeDummy?100:0);
    if(cost<score){chosen=m;score=cost}
  }
  pointAt(chosen?mid(chosen):target);cameraAt();

@@ -15,13 +15,13 @@ function castAxis(h,p){
  const lock=start.clone().lerp(to,Math.min(1,start.distanceTo(p)/Math.max(.001,start.distanceTo(to))));
  return {start,to,lock,origin:start.clone()};
 }
-function iceBurst(m,h){
+function iceBurst(m,h,pilot){
  const center=mid(m);feedback.sparks(center,0x91f7ff,19);
  let jumped=0;
  for(const v of mobs){
    if(v===m||v.dead||jumped>=3||Math.abs(m.p.y-v.p.y)>1.45||m.p.distanceTo(v.p)>5.25||!clearLine(center,mid(v)))continue;
    jumped++;magic.line(center,mid(v),'ice',.22);
-   damage(v,24+g.wave,'ice',h);v.slow=1.05;
+   damage(v,24+g.wave,'ice',h,2,pilot);v.slow=1.05;
  }
 }
 function makeFeedback(){
@@ -97,12 +97,13 @@ function syncFrost(target,mark){
  if(go&&!mark.noted){sfx('prime',team[1].p);mark.noted=true}
  const priming=primed?.j===3,action=priming?'松开 ':pressCast?'按 ':'轻按 ';
  const axis=castAxis(h,target.p),hasLine=beamVictim(axis.start,axis.to,m)>=0;
- const text=late?'冻结将结束':!hasLine?'对准冰晶标记':go?action+combatKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+combatKey(3);
+ const blocked=!hasLine&&sillBlocksShot(h,m);
+ const text=late?'冻结将结束':blocked?'靠近窗沿':!hasLine?'对准冰晶标记':go?action+combatKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+combatKey(3);
  cue.classList.toggle('ready',go&&hasLine);cue.classList.toggle('late',late);
  setText(byId('frostLabel'),text);
  const gap=clamp((eta-.9)*.85,0,1);
  cue.style.setProperty('--gap',(gap*42).toFixed(1)+'px');
- if(g.running&&!hasLine){setText(byId('call'),'沿冰晶标记调整准星');byId('call').hidden=false}
+ if(g.running&&!hasLine){setText(byId('call'),blocked?'窗沿挡住射线  ·  靠近窗口':'沿冰晶标记调整准星');byId('call').hidden=false}
  else if(g.running&&go){setText(byId('call'),'冷冻弹已锁定  ·  现在'+action+combatKey(3));byId('call').hidden=false}
 }
 function drawBoss(target){
@@ -122,7 +123,23 @@ function drawBoss(target){
        ctx.beginPath();ctx.moveTo(r*.55,-r);ctx.lineTo(r,-r);ctx.lineTo(r,-r*.55);ctx.stroke();ctx.rotate(Math.PI/2)
      }
      if(!hot||r>28)label(shipNames[i],0,-r-13,tone,width<590?11:14);
-     ctx.fillStyle='#120f21';ctx.fillRect(-r,-r-9,r*2,5);ctx.fillStyle=tone;ctx.fillRect(1-r,-r-8,(2*r-2)*b.arms[i]/162,3);
+     const integrity=i===0?s.left:s.right;
+     ctx.fillStyle='#120f21';ctx.fillRect(-r,-r-9,r*2,5);
+     ctx.fillStyle=tone;ctx.fillRect(1-r,-r-8,(2*r-2)*integrity,3);
+     ctx.restore();
+   }
+ }
+ // Keep the warning on the charging part, including in a shoulder view.
+ if(g.running&&(b.order||s.exposed)){
+   const part=b.order?.part??2;
+   const anchor=partPos(m,part),p=project(anchor);
+   if(p&&clearLine(cam.position,anchor)){
+     const radius=clamp(380/cam.position.distanceTo(anchor),15,43);
+     const remaining=b.order?1-s.wind:clamp((b.counterUntil-g.t)/2,0,1);
+     ctx.save();
+     ctx.beginPath();ctx.arc(p.x,p.y,radius,-Math.PI*.5,Math.PI*(2*remaining-.5));
+     ctx.strokeStyle='#161326ba';ctx.lineWidth=5;ctx.stroke();
+     ctx.strokeStyle=b.order?'#ff8564':'#ffe273';ctx.lineWidth=2.5;ctx.stroke();
      ctx.restore();
    }
  }

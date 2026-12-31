@@ -297,20 +297,24 @@ function nearest(p,max=50,visibleOnly=false,hero=null){
  for(const m of mobs)if(!m.dead&&(!visibleOnly||!m.cloaked)&&(!hero||(hero===player()||defendAgainst(hero,m))&&canTarget(hero,m))){const l=hero?p.distanceTo(m.p):dist(p,m.p);if(l<max){best=m;max=l}}
  return best;
 }
-function damage(m,amount,kind,h,part){
+// Immediate attacks use the current pilot. Delayed attacks keep the pilot
+// who initiated the cast, even if control has moved to a different hero.
+function damage(m,amount,kind,h,part,pilot=h===player()){
  if(!m||m.dead)return;
  const boosted=h&&h.furyUntil>g.t;
- const n=modifyDamage(m,Math.round(amount*(boosted?1.5:1)),kind,h);
- if(m.type==='boss'){strikeBoss(m,n,kind,h,part);return}
+ const n=modifyDamage(m,Math.round(amount*(boosted?1.5:1)),kind,h,pilot);
+ if(m.type==='boss'){strikeBoss(m,n,kind,h,part,pilot);return}
  m.hp-=n;
- if(h===player()){
+ if(pilot){
    sfx(m.type==='brute'||m.armor>0?'armor':kind==='slash'?'thump':'hit',m.p,1.04,'cue');
    focusImpact(m);feedback.sparks(mid(m),kind==='ice'?0x66dbff:0xffca74);
+   hitUntil=g.t+(m.hp<=0?.26:.16);
+   stats.hits++;
+   byId('hit').dataset.tone=m.hp<=0?'kill':m.freeze>0?'ice':'hit';
  }
- if(h===player()||n>=36)textAt(mid(m),boosted?'◆ '+n:n,boosted?'#ffe980':kind==='ice'?'#85ffff':kind==='sun'?'#ffe377':'#fff5e1');
- if(h===player()){hitUntil=g.t+(m.hp<=0?.26:.16);stats.hits++;byId('hit').dataset.tone=m.hp<=0?'kill':m.freeze>0?'ice':'hit'}
+ if(pilot||n>=36)textAt(mid(m),boosted?'◆ '+n:n,boosted?'#ffe980':kind==='ice'?'#85ffff':kind==='sun'?'#ffe377':'#fff5e1');
  if(m.hp>0)return;
- magic.burst(mid(m),kind,.87);sfx('kill',m.p,h===player()?.84:.52);
+ magic.burst(mid(m),kind,.87);sfx('kill',m.p,pilot?.84:.52);
  feedback.sparks(mid(m),0xff8563,13);
  if(m.dummy){m.hp=m.max;return}
  splitBrood(m);g.gold+=m.hunt?0:m.young?1:m.special||m.type==='brute'?4:2;g.kills++;
@@ -415,8 +419,14 @@ function support(h,dt){
    return;
  }
  if(h.job===3){
-   // Leave the first firing lane clear while the shooter sets up the freeze.
-   if((g.wave===1&&g.elapsed<3.55&&g.sent&&active===0&&m.type==='brute')||(g.wave===2&&g.elapsed<1.57&&m.type==='racer')){h.dir=Math.atan2(m.p.x-h.p.x,h.p.z-m.p.z);return}
+   // Switching to the archer during a manual beam must not make the
+   // swordsman launch the marked enemy above both incoming shots.
+   const openingBeam=g.wave===1&&g.elapsed<3.55&&g.sent&&m.type==='brute'&&
+     (active===0||team[0].charge?.pilot);
+   if(openingBeam||(g.wave===2&&g.elapsed<1.57&&m.type==='racer')){
+     h.dir=Math.atan2(m.p.x-h.p.x,h.p.z-m.p.z);
+     return;
+   }
    bladeAuto(h,m,dt);return
  }
  const p=mid(m);
@@ -602,6 +612,10 @@ function overlay(){
    const l=topView?17:clamp(510/cam.position.distanceTo(p),26,m.type==='boss'?130:68);
    ctx.fillStyle='#191321df';ctx.fillRect(v.x-l/2-1,v.y-1,l+2,6);
    ctx.fillStyle=ice?'#85efff':m.petal>0?'#eb8fff':m.marked?'#ffe288':'#ff6274';ctx.fillRect(v.x-l/2,v.y,l*m.hp/m.max,4);
+   if(episode===5&&m.type==='manta'&&!m.cloaked&&!topView&&(m.beacon&&m.age<3.65||m.silenced>0)){
+     ctx.fillStyle='#ffda65';
+     ctx.fillRect(v.x-l/2,v.y+6,l*clamp(m.exposed/(m.silenced>0?chapter().duration+.65:3.65),0,1),2);
+   }
    if(m.tagged&&!topView){
      // Short teal end caps mark boosted allied hits without adding a new label.
      ctx.fillStyle='#76ffe0';ctx.fillRect(v.x-l/2-4,v.y-1,2,6);ctx.fillRect(v.x+l/2+2,v.y-1,2,6);
@@ -646,7 +660,12 @@ function turn(dx,dy,deferCamera=false){
  if(topView||paused)return;
  if(!dx&&!dy)return;
  if(player().stairTrip)player().stairTrip.manualLook=true;
- feedback.pan(dx,dy);focus=null;yaw+=clamp(dx,-150,150)*sensitivity;pitch=clamp(pitch-dy*sensitivity,-1.12,.69);
+ // A touch delta may span an entire swipe when the browser merges moves.
+ // Reserve the spike guard for relative mouse motion.
+ const horizontal=phoneMode?dx:clamp(dx,-150,150);
+ feedback.pan(dx,dy);focus=null;
+ yaw+=horizontal*sensitivity;
+ pitch=clamp(pitch-dy*sensitivity,-1.12,.69);
  // High-polling mice may deliver dozens of deltas per frame. Apply all
  // deltas immediately, solving the shoulder boom only once before use.
  if(deferCamera){

@@ -47,11 +47,41 @@ function initSortie(){
  byId('grid').onclick=activateGrid;
  byId('mark').onclick=requestFrost;
 }
+function relativeBearing(p){
+ const dx=p.x-player().p.x,dz=p.z-player().p.z;
+ const angle=Math.atan2(dx,-dz)-yaw;
+ const index=(Math.round(angle/(Math.PI/4))%8+8)%8;
+ return ['正前方','右前方','右侧','右后方','身后','左后方','左侧','左前方'][index];
+}
 function openingCue(){
  if(g.elapsed>4.4&&g.elapsed<7.2)return '命中敌人 · 队友对其伤害 +25%';
- if(g.elapsed>=17.5&&g.elapsed<20.4)return '重甲夹击 · 留意侧翼';
+ if(g.elapsed>=17.8&&g.elapsed<19.5)return '南巷来敌  ·  准备回防';
+ if(g.elapsed>=19.5&&g.elapsed<34){
+   const south=mobs.find(m=>m.flanker&&!m.dead&&m.root<=0);
+   if(south){
+     const inGrid=Math.abs(dist(south.p,relay.tower)-8)<=2;
+     if(inGrid&&g.gridAt<=g.t)return phoneMode?'南巷重甲  ·  点路口电网':'南巷重甲  ·  X 截停';
+     if(threatDistance(south)>5)return '南巷重甲  ·  '+relativeBearing(south.p);
+   }
+ }
  if(g.elapsed>7.2&&g.gridAt<=g.t&&mobs.some(m=>!m.dead&&!m.hunt&&Math.abs(dist(m.p,relay.tower)-9)<1.9))return '敌人入网 · X 截停';
  return '';
+}
+function carrierCue(b){
+ const order=b.order;
+ if(!order){
+   if(b.counterUntil>g.t&&!b.m.dead)return '核心破绽  ·  伤害 +25%  '+(b.counterUntil-g.t).toFixed(1)+'s';
+   return '';
+ }
+ const cannonReady=g.gridAt<=g.t;
+ let action;
+ if(order.type==='drone')action='放飞增援  ·  击毁发射巢';
+ else if(order.type==='dash'){
+   if(cannonReady)action=phoneMode?'冲刺  ·  闪避或轨道炮':'冲刺  ·  C 闪避或 X 打断';
+   else action=b.s.phase===1?'冲刺  ·  拆引擎或闪避':'冲刺  ·  横向闪避';
+ }else if(cannonReady)action=phoneMode?'吸能  ·  轨道炮打断':'吸能  ·  X 打断';
+ else action='吸能  ·  冰光打断';
+ return action+'  '+Math.max(0,order.at-g.t).toFixed(1)+'s';
 }
 function missionUI(){
  const training=!!drill||!!dodgePractice,intro=!g.running&&!training,ship=episode===8&&encounter;
@@ -71,13 +101,14 @@ function missionUI(){
  byId('grid').classList.toggle('charging',!cellFull()&&g.gridAt>g.t);
  setText(byId('startTitle'),training?'开战 · '+chapters[practiceOrigin?.episode||episode].name:'开战 · '+chapter().name);
  byId('grid').classList.toggle('live',cellFull());
- const order=ship?.order;
- const urgent=middleWave()?streetOrder():episode===1&&g.running&&!g.ending?openingCue():'';
- byId('orders').hidden=(!order&&!urgent)||topView;
- if(urgent)setText(byId('orders'),touchHint(urgent));
- if(order){
-   setText(byId('orders'),({drone:'侦察机放飞',dash:'冲刺  ·  翻滚或开轨道炮',pulse:'吸能脉冲  ·  冰光打断'})[order.type]+'  '+Math.max(0,order.at-g.t).toFixed(1)+'s');
+ let urgent='';
+ if(g.running&&!g.ending){
+   if(ship)urgent=carrierCue(ship);
+   else if(episode===1)urgent=openingCue();
+   else urgent=streetOrder();
  }
+ byId('orders').hidden=!urgent||topView;
+ if(urgent)setText(byId('orders'),touchHint(urgent));
  if(intro)return;
  const total=(districtRaids[episode]||firstRaid).length;
  const extra=mobs.filter(m=>!m.dead&&m.young&&!m.hunt).length;

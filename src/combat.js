@@ -66,7 +66,7 @@ function frostAim(h,m){
 function toss(h,p,kind,reach,speed,n,pierce,width,ang=0,pilot=h===player()){
  const {a,b}=shotAxis(h,p,reach,ang),length=a.distanceTo(b);
  if(kind==='ice'&&width>.6){
-   sfx('ice',h===player()?null:h.p);
+   sfx('ice',pilot?null:h.p);
    let first=Infinity,target=null;
    for(const m of mobs)if(!m.dead){
      const d=contactDistance(a,b,m,width);
@@ -80,7 +80,7 @@ function toss(h,p,kind,reach,speed,n,pierce,width,ang=0,pilot=h===player()){
  }
  const len=Math.max(.016,length/speed);
  const stop=magic.bolt(a,b,kind,len);
- const trail=kind==='ice'&&width>.6?sfx('flight',a,1,h===player()?'self':'field'):null;
+ const trail=kind==='ice'&&width>.6?sfx('flight',a,1,pilot?'self':'field'):null;
  actives.push({a,b,t:0,len,n,kind,h,left:pierce,width,seen:new Set(),pilot,stop,trail});
 }
 function movingShots(dt){
@@ -109,7 +109,11 @@ function movingShots(dt){
        if(f.width>.6){
          const freezeFor=drill?1+2.5*Math.min(1,dist(f.h.p,m.p)/30):m.type==='boss'?1.34:1.94;
          magic.field(m.p.clone().setY(m.p.y+.05),'ice',2.75,freezeFor);
-         area(m.p,2.75,v=>{if(!drill||v===m){v.freeze=freezeFor;v.assisted=f.pilot}else v.slow=freezeFor;if(v!==m)damage(v,f.n*.53,'ice',f.h)});
+         area(m.p,2.75,v=>{
+           if(!drill||v===m){v.freeze=freezeFor;v.assisted=f.pilot}
+           else v.slow=freezeFor;
+           if(v!==m)damage(v,f.n*.53,'ice',f.h,2,f.pilot);
+         });
          freezeVfx(m,freezeFor);sfx('freeze',m.p,1,'cue');atmosphere.event('freeze',m.p);
          if(g.launched?.m!==m)g.launched={m,hitAt:g.t};
          g.launched.until=g.t+freezeFor;
@@ -117,15 +121,16 @@ function movingShots(dt){
          stats.freezes++;g.iceHit=g.t;
        }
      }
-     damage(m,f.n,f.kind,f.h,hit.part);
+     damage(m,f.n,f.kind,f.h,hit.part,f.pilot);
    }
    if(f.t>=f.len||f.left<=0){f.trail?.stop();f.stop();actives.splice(i,1)}
  }
 }
 function detonate(h){
  const z=h.zone;if(!z)return;
- h.zone=null;z.close();magic.burst(z.p,'seed',2.4);sfx('pulsePop',z.p,h===player()?1:.62,h===player()?'self':'field');
- area(z.p,z.r,m=>{m.marked=5;damage(m,49*z.power,'seed',h)});
+ h.zone=null;z.close();magic.burst(z.p,'seed',2.4);
+ sfx('pulsePop',z.p,z.pilot?1:.62,z.pilot?'self':'field');
+ area(z.p,z.r,m=>{m.marked=5;damage(m,49*z.power,'seed',h,2,z.pilot)});
 }
 function reachPoint(h,p,max){
  const v=h.p.clone().lerp(p,Math.min(1,max/Math.max(.01,dist(h.p,p))));
@@ -142,18 +147,19 @@ function cast(h,j,loc){
  if(h.cds[j]>.001||h.lock>.06)return;
  if(!loc)loc=aim();
  if(j===2&&h.job<3&&loc.grounded===false){if(h.id===active)say('瞄准地面、屋顶或目标');return}
- const p=loc.p.clone(),power=(1+h.ranks[j]*.25)*(h.id===active?1:h.job>=3?.38:.6);
- if(h.id!==active)h.dir=Math.atan2(p.x-h.p.x,h.p.z-p.z);
+ const pilot=h===player();
+ const p=loc.p.clone(),power=(1+h.ranks[j]*.25)*(pilot?1:h.job>=3?.38:.6);
+ if(!pilot)h.dir=Math.atan2(p.x-h.p.x,h.p.z-p.z);
  h.cds[j]=g.running?durations[h.job][j]:j===3?2.8:1.4;
  if(j===2&&h.job>=2)h.jump=null; // Transfer height and landing ownership to the dash.
  release(h,j);
  const tone=h.job===0?['bind','shield','seed','charge'][j]:h.job===1?['triple','fan','sleet',null][j]:['slash','gust','rush','vortex'][j];
- if(tone)sfx(tone,h===player()?null:h.p,h===player()?1:.64);
- if(h.id===active){stats.casts[j]++;if(j===3&&h.job===0)travel=chase=null}
- if(h.job>=3){bladeStrike(h,j,p,power);return true}
+ if(tone)sfx(tone,pilot?null:h.p,pilot?1:.64);
+ if(pilot){stats.casts[j]++;if(j===3&&h.job===0)travel=chase=null}
+ if(h.job>=3){bladeStrike(h,j,p,power,pilot);return true}
  if(h.job===0){
    if(j===0){
-     later(.14,()=>{if(!h.dead)toss(h,p,'bind',24,27,34*power,2,.53)});
+     later(.14,()=>{if(!h.dead)toss(h,p,'bind',24,27,34*power,2,.53,0,pilot)});
    }else if(j===1){
      const {a,b:to}=shotAxis(h,p,15),len=.59;
      shield(h,21*power);magic.bolt(a,to,'shield',len);
@@ -165,29 +171,32 @@ function cast(h,j,loc){
    }else if(j===2){
      const end=reachPoint(h,p,24),fly=Math.max(.14,end.distanceTo(h.p)/30);
      magic.bolt(muzzle(h),end,'seed',fly);h.pendingSeed={trigger:false};
-     later(fly,()=>{h.zone={p:end,r:3.57,power,t:3.4,close:magic.field(end,'seed',3.57,3.4)};if(h.pendingSeed?.trigger)detonate(h);h.pendingSeed=null});
+     later(fly,()=>{
+       h.zone={p:end,r:3.57,power,pilot,t:3.4,close:magic.field(end,'seed',3.57,3.4)};
+       if(h.pendingSeed?.trigger)detonate(h);
+       h.pendingSeed=null;
+     });
    }else{
      const axis=castAxis(h,p);
-     h.charge={...axis,pilot:h===player(),time:timing.charge,power,cancel:magic.charge(axis.origin,axis.lock,timing.charge)};
+     h.charge={...axis,pilot,time:timing.charge,power,cancel:magic.charge(axis.origin,axis.lock,timing.charge)};
    }
  }else if(h.job===1){
-   if(j===0){for(let k=0;k<3;k++)later(.13*k,()=>toss(h,p,'ice',25,32,17*power,1,.37))}
-   if(j===1)for(let k=-2;k<=2;k++)toss(h,p,'ice',22,24,15*power,1,.36,k*.118);
+   if(j===0){for(let k=0;k<3;k++)later(.13*k,()=>toss(h,p,'ice',25,32,17*power,1,.37,0,pilot))}
+   if(j===1)for(let k=-2;k<=2;k++)toss(h,p,'ice',22,24,15*power,1,.36,k*.118,pilot);
    if(j===2){
      const end=reachPoint(h,p,22);magic.field(end,'ice',4,3.5);
-     for(let k=0;k<7;k++)later(.5*k,()=>area(end,4,m=>{m.slow=1;damage(m,5*power,'ice',h)}));
+     for(let k=0;k<7;k++)later(.5*k,()=>area(end,4,m=>{m.slow=1;damage(m,5*power,'ice',h,2,pilot)}));
    }
    if(j===3){
-     const assisted=h!==player();
      // Attribute the shot at trigger time. The player may switch to the
      // gunner during the archer's wind-up and still needs the combo cue.
-     if(!assisted)g.launched=loc.m?{m:loc.m,releaseAt:g.t+timing.draw,until:g.t+timing.draw+35/timing.speed}:null;
+     if(pilot)g.launched=loc.m?{m:loc.m,releaseAt:g.t+timing.draw,until:g.t+timing.draw+35/timing.speed}:null;
      h.lock=timing.draw+.04;
      later(timing.draw,()=>{
        if(h.dead){g.launched=null;return}
-       const target=assisted&&(loc.m||g.launched?.m);
+       const target=!pilot&&(loc.m||g.launched?.m);
        const goal=target&&!target.dead?frostAim(h,target):p;
-       toss(h,goal,'ice',35,timing.speed,44*power,1,.84,0,!assisted);
+       toss(h,goal,'ice',35,timing.speed,44*power,1,.84,0,pilot);
      });
    }
  }
@@ -201,7 +210,7 @@ function beam(h){
  const feed=origin.clone().lerp(lock,Math.min(.36,1.22/Math.max(.2,dist(origin,lock))));
  magic.line(fromHand(h),feed,'spark',.105);
  magic.line(origin,lock,'sun',.37);magic.line(lock,to,'tailbeam',.37);
- atmosphere.event('beam',origin,to);sfx('beam',h===player()?null:h.p);
+ atmosphere.event('beam',origin,to);sfx('beam',pilot?null:h.p);
  if(drill){
    drill.beamAt=g.t;drill.connected=beamVictim(start,to,drill.m)>=0;
    drill.combo=drill.connected&&drill.m.freeze>0;
@@ -212,11 +221,11 @@ function beam(h){
    const ice=m.freeze>0;combo||=ice;
    if(ice){shards.push(m);assisted||=pilot||m.assisted}
    magic.burst(mid(m),'sun',1.05);
-   damage(m,(112+(m.marked>0?26:0)+(ice?40:0))*power,'sun',h,part);m.marked=5;
+   damage(m,(112+(m.marked>0?26:0)+(ice?40:0))*power,'sun',h,part,pilot);m.marked=5;
  }
  if(combo){
    g.combos++;if(assisted)g.assists++;sfx('combo',shards[0].p,1.25);
-   for(const v of shards)iceBurst(v,h);
+   for(const v of shards)iceBurst(v,h,pilot);
    if(!g.ending)say(g.interrupts>previousInterrupts?'冰光打断  ·  攻击解除':'冰光连携  × '+g.combos+'  ·  碎冰折射',2.25)
  }
 }

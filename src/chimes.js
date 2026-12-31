@@ -88,7 +88,7 @@ function installTideFeedback(){
    BracketLeft:'wave',BracketRight:'wave',KeyM:'speaker',Tab:'survey'
  };
  window.addEventListener('keydown',e=>{
-   if(e.repeat||e.isComposing||e.metaKey||e.altKey||e.defaultPrevented)return;
+   if(e.repeat||ignoreGameKey(e))return;
    const c=normalizeKey(e.code),slot=keyboard.codes.indexOf(c);
    if(paused&&captureSlot>=0){
      cue(c==='Escape'||c==='Tab'?'uiClose':availableKey(c,keyboard.mode)&&!e.ctrlKey?'uiMap':'uiNo');

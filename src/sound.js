@@ -331,6 +331,7 @@ function makeTideSound(){
  function balance(next){
    for(const k of tideChannels)if(Number.isFinite(next[k]))levels[k]=clamp(next[k],0,100);
    roomTone?.setLevels(levels);
+   if(!levels.music)score?.stop(.055);
  }
  function setup(){
    master=ctx.createGain();master.gain.value=level;
@@ -403,7 +404,9 @@ function makeTideSound(){
    v.gain.gain.setTargetAtTime(0,t,.009);
    v.source.stop(t+.046);
  }
- function music(frame){if(!disposed&&score&&frame)score.update(frame)}
+ function music(frame){
+   if(!disposed&&score&&frame&&level>0&&levels.music>0)score.update(frame);
+ }
  function reset(){
    score?.stop(.16);
    for(const v of voices)if(!uiVoices.has(v))fade(v);
@@ -490,6 +493,7 @@ function makeTideSound(){
      last.delete('switch@cue');last.delete('uiDial@ui');
    }
    level=clamp(n,0,1);
+   if(!level)score?.stop(.055);
    if(ctx)master.gain.setTargetAtTime(level,ctx.currentTime,.011);
  }
  function sleepAfterTail(){

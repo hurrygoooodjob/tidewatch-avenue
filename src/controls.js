@@ -75,8 +75,13 @@ function listenKey(e){
  if(swapped)codes[taken]=codes[captureSlot];
  codes[captureSlot]=c;setKeys(keyboard.mode,codes,swapped);
 }
+function ignoreGameKey(e){
+ if(e.defaultPrevented||e.isComposing||e.metaKey)return true;
+ // Alt releases the cursor so a player can aim from a skill tile.
+ return e.altKey&&!(e.code==='KeyB'&&primed&&mousePilot());
+}
 function keyDown(e){
- if(e.defaultPrevented||e.isComposing||e.metaKey||e.altKey)return;
+ if(ignoreGameKey(e))return;
  const c=normalizeKey(e.code);
 
  if(paused&&captureSlot>=0){
@@ -98,7 +103,9 @@ function keyDown(e){
  // Do not replay a gameplay command held while peeking at the tactical map.
  if(topView&&c!=='Tab'||g.ending||e.repeat||held[c])return;
  held[c]=true;
- if(c==='KeyB'&&primed&&mousePilot()){cancelSight();say('已取消瞄准',.55);return}
+ if(c==='KeyB'&&primed&&mousePilot()){
+   e.preventDefault();cancelSight();say('已取消瞄准',.55);return;
+ }
  if(c==='KeyL'||c==='KeyK'){startTrip(c==='KeyL');return}
  if(c==='KeyY'){tryHunter();return}
  if(c==='KeyJ'){startJump(true);return}

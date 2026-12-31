@@ -274,7 +274,7 @@ function makeAtmosphere(scene,glow,avenue,street){
   }
 
   // Keep the center of the friendly field open so that targets and warning circles read through it.
-  const grid=new T.Mesh(new T.PlaneGeometry(5,4),new T.ShaderMaterial({
+  const grid=new T.Mesh(new T.RingGeometry(6,10,128),new T.ShaderMaterial({
     uniforms:{clock:{value:0},gain:{value:1}},
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`varying vec2 p;
@@ -282,16 +282,17 @@ function makeAtmosphere(scene,glow,avenue,street){
     fragmentShader:`varying vec2 p;uniform float clock,gain;
       float line(float x,float w){return 1.-smoothstep(w,w+max(.006,fwidth(x)),abs(x));}
       void main(){
-        vec2 d=vec2(2.5,2.)-abs(p);
-        float edge=min(d.x,d.y);
-        vec2 g=abs(fract(p*2.+.5)-.5);
+        float radius=length(p);
+        float edge=2.-abs(radius-8.);
+        float spoke=atan(p.y,p.x)*15.278875;
+        vec2 g=abs(fract(vec2(spoke,radius*2.)+.5)-.5);
         float wire=line(min(g.x,g.y),.009),node=line(length(g),.038);
-        float sweep=fract(clock*.42)*5.-2.5;
-        float tide=line(p.y-sweep,.03)+.28*exp(-abs(p.y-sweep)*8.);
-        float tick=step(.37,fract(2.*(d.x<d.y?p.y:p.x)+clock*.66));
-        float arc=.089+.031*sin(p.x*22.+clock*8.)+.016*sin(56.*p.x+clock*13.);
+        float sweep=radius-6.-fract(clock*.55)*4.;
+        float tide=line(sweep,.03)+.28*exp(-abs(sweep)*8.);
+        float tick=step(.37,fract(spoke+clock*.66));
+        float arc=.089+.031*sin(spoke*6.283+clock*8.)+.016*sin(12.566*spoke+clock*13.);
         float fence=line(edge-.027,.018)+.38*tick*line(edge-.108,.021)+.46*line(edge-arc,.008);
-        float pad=1.-smoothstep(.11,.22,max(d.x,d.y));
+        float pad=line(edge-.22,.037)*tick;
         vec3 c=vec3(.038,.64,.75)*(.061+.24*wire+.34*node+.24*tide);
         c+=vec3(.22,1.,.81)*(.66*fence+.21*exp(-edge*8.)+.37*tide*wire);
         c+=vec3(.51,.92,1.)*pad;

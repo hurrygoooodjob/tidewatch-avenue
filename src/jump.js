@@ -121,18 +121,18 @@ function startJump(link=false){
 }
 function armStrike(h){
  if(h.job<2||!h.jump||h.jump.slam||h.leap||h.dead||h.atk>h.jump.duration-h.jump.age||g.t<h.slamReady)return false;
- h.jump.slam=true;h.atk=h.jump.duration-h.jump.age+.38;
+ h.jump.slam=true;h.jump.slamPilot=h===player();h.atk=h.jump.duration-h.jump.age+.38;
  h.pose=.68;h.skill='A';
  return true;
 }
-function groundStrike(h){
+function groundStrike(h,pilot){
  h.slamReady=g.t+2.4;
  h.pose=1;h.skill='A';stats.shots++;
  const pt=ground(h.p),radius=3.1;
  magic.field(pt,'slash',radius,.48);
  magic.burst(pt,'slash',1.44);
  let hits=0;
- area(pt,radius,m=>{damage(m,29+g.wave*1.25,'slash',h);hits++});
+ area(pt,radius,m=>{damage(m,29+g.wave*1.25,'slash',h,2,pilot);hits++});
  if(h.id===active)say(hits?'落地重击  × '+hits:'落地重击',.72);
 }
 function stepAir(h,dt){
@@ -179,7 +179,7 @@ function settleFeet(h,old){
      sfx('land');
      if(!g.running&&!drill&&!dodgePractice)syncPerchLink(deckAt(p.x,p.z));
    }
-   if(j.slam)groundStrike(h);
+   if(j.slam)groundStrike(h,j.slamPilot);
  }else if(p.y>y+.18){
    h.jump={vy:0,age:0,height:p.y-y,gravity:23,slam:false,duration:Math.sqrt((p.y-y)/11.5)};
  }else p.y=y;

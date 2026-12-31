@@ -21,10 +21,10 @@ function bladeLaneHit(a,b,m,r){
  const t=clamp(((m.p.x-a.x)*d.x+(m.p.z-a.z)*d.z)/(d.x*d.x+d.z*d.z||1),0,1);
  return Math.abs(a.y+t*d.y-m.p.y)<1.38&&clearLine(a.clone().setY(a.y+.82),mid(m));
 }
-function bladeStrike(h,j,p,power){
+function bladeStrike(h,j,p,power,pilot){
  const start=h.p.clone(),strike=(q,s=j)=>melee.play(h.type,s,start,q);
  const endAt=n=>reachPoint(h,p,n),line=n=>bladeEnd(h,p,n);
- const hit=(m,n)=>damage(m,n*power,h.job===5?'seed':'slash',h);
+ const hit=(m,n)=>damage(m,n*power,h.job===5?'seed':'slash',h,2,pilot);
  const lane=(b,r,fn)=>{
    for(const m of mobs)if(!m.dead&&bladeLaneHit(start,b,m,r+(m.type==='boss'?.8:.2)))fn(m);
  };
@@ -37,7 +37,7 @@ function bladeStrike(h,j,p,power){
  const pull=(m,goal,portion)=>{
    if(m.type==='boss'||m.hunt||m.dummy||m.freeze>0)return;
    // A support swordsman keeps the archer's lane clear while the arrow is being drawn or in flight.
-   if(h.id!==active&&(g.ice?.m===m||(g.launched?.m===m&&g.launched.until>g.t)))return;
+   if(!pilot&&(g.ice?.m===m||(g.launched?.m===m&&g.launched.until>g.t)))return;
    const q=m.p.clone().lerp(goal,portion);
    if(Math.abs(surfaceY(q.x,q.z)-surfaceY(m.p.x,m.p.z))>.4)return;
    m.p.x=q.x;m.p.z=q.z;clipAgent(m);

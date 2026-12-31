@@ -4081,17 +4081,33 @@ function makeStreetDevices(scene,glow){
      fragmentShader:'uniform float alpha;varying vec2 v;void main(){gl_FragColor=vec4(1.,.91,.43,alpha*(.14+.86*v.y*v.y));}'
    }));
    pivot.add(beam);beam.position.z=.52;
-   const aim=new V();
+   const aim=new V(),source=new V(x,2.28,z);
+   pivot.rotation.order='YXZ';
    return (t,a)=>{
-     const f=.5+.5*sin(t*1.31+s*.65),tx=-s*(.9+1.7*cos(t*1.77)),tz=-5-12*f;
-     aim.set(tx-x,-2.24,tz-z);beam.scale.z=aim.length()-.52;
-     pivot.rotation.order='YXZ';pivot.rotation.set(Math.atan2(2.24,Math.hypot(aim.x,aim.z)),Math.atan2(aim.x,aim.z),0);
-     beam.material.uniforms.alpha.value=(.083+.203*a)*gain;
-     flare.material.opacity=(.36+.57*a)*gain;
-     halo(tx,.054,tz,1.7,3.78,gold,.31+.51*a);
+     // Each lamp tracks its own half of the pier, with a shared opening pass.
+     let tracked=null,nearest=Infinity;
+     for(const m of mobs){
+       if(m.type!=='manta'||m.dead||m.dummy||m.cloaked)continue;
+       if(!(m.beacon&&m.age<3.65)&&(!a||s*m.p.x<0))continue;
+       const distance=threatDistance(m);
+       if(distance<nearest&&clearLine(source,mid(m))){
+         nearest=distance;
+         tracked=m;
+       }
+     }
+     const f=.5+.5*sin(t*1.31+s*.65);
+     const spot=tracked?mid(tracked):aim.set(-s*(.9+1.7*cos(t*1.77)),.04,-5-12*f);
+     const tx=spot.x,tz=spot.z;
+     aim.subVectors(spot,source);
+     beam.scale.z=Math.max(.01,aim.length()-.52);
+     pivot.rotation.set(Math.atan2(-aim.y,Math.hypot(aim.x,aim.z)),Math.atan2(aim.x,aim.z),0);
+     const light=tracked?1:a;
+     beam.material.uniforms.alpha.value=(.083+.203*light)*gain;
+     flare.material.opacity=(.36+.57*light)*gain;
+     if(!tracked)halo(tx,.054,tz,1.7,3.78,gold,.31+.51*a);
      if(!a)return;
      for(let i=0;i<44;i++){
-       const f=fract(i*.613+t*.27),u=.29+f*1.31,y=2.28-2.21*f,px=x+aim.x*f+u*sin(i*14),pz=z+aim.z*f+u*cos(i*14);
+       const f=fract(i*.613+t*.27),u=.29+f*1.31,y=2.28+aim.y*f,px=x+aim.x*f+u*sin(i*14),pz=z+aim.z*f+u*cos(i*14);
        stroke(px,y,pz,px,y+.05,pz,.026,gold,.8*a);
      }
      for(let k=0;k<3;k++){
@@ -5702,10 +5718,10 @@ function bladeLaneHit(a,b,m,r){
  const t=clamp(((m.p.x-a.x)*d.x+(m.p.z-a.z)*d.z)/(d.x*d.x+d.z*d.z||1),0,1);
  return Math.abs(a.y+t*d.y-m.p.y)<1.38&&clearLine(a.clone().setY(a.y+.82),mid(m));
 }
-function bladeStrike(h,j,p,power){
+function bladeStrike(h,j,p,power,pilot){
  const start=h.p.clone(),strike=(q,s=j)=>melee.play(h.type,s,start,q);
  const endAt=n=>reachPoint(h,p,n),line=n=>bladeEnd(h,p,n);
- const hit=(m,n)=>damage(m,n*power,h.job===5?'seed':'slash',h);
+ const hit=(m,n)=>damage(m,n*power,h.job===5?'seed':'slash',h,2,pilot);
  const lane=(b,r,fn)=>{
    for(const m of mobs)if(!m.dead&&bladeLaneHit(start,b,m,r+(m.type==='boss'?.8:.2)))fn(m);
  };
@@ -5718,7 +5734,7 @@ function bladeStrike(h,j,p,power){
  const pull=(m,goal,portion)=>{
    if(m.type==='boss'||m.hunt||m.dummy||m.freeze>0)return;
    // A support swordsman keeps the archer's lane clear while the arrow is being drawn or in flight.
-   if(h.id!==active&&(g.ice?.m===m||(g.launched?.m===m&&g.launched.until>g.t)))return;
+   if(!pilot&&(g.ice?.m===m||(g.launched?.m===m&&g.launched.until>g.t)))return;
    const q=m.p.clone().lerp(goal,portion);
    if(Math.abs(surfaceY(q.x,q.z)-surfaceY(m.p.x,m.p.z))>.4)return;
    m.p.x=q.x;m.p.z=q.z;clipAgent(m);
@@ -5931,8 +5947,13 @@ function listenKey(e){
  if(swapped)codes[taken]=codes[captureSlot];
  codes[captureSlot]=c;setKeys(keyboard.mode,codes,swapped);
 }
+function ignoreGameKey(e){
+ if(e.defaultPrevented||e.isComposing||e.metaKey)return true;
+ // Alt releases the cursor so a player can aim from a skill tile.
+ return e.altKey&&!(e.code==='KeyB'&&primed&&mousePilot());
+}
 function keyDown(e){
- if(e.defaultPrevented||e.isComposing||e.metaKey||e.altKey)return;
+ if(ignoreGameKey(e))return;
  const c=normalizeKey(e.code);
 
  if(paused&&captureSlot>=0){
@@ -5954,7 +5975,9 @@ function keyDown(e){
  // Do not replay a gameplay command held while peeking at the tactical map.
  if(topView&&c!=='Tab'||g.ending||e.repeat||held[c])return;
  held[c]=true;
- if(c==='KeyB'&&primed&&mousePilot()){cancelSight();say('已取消瞄准',.55);return}
+ if(c==='KeyB'&&primed&&mousePilot()){
+   e.preventDefault();cancelSight();say('已取消瞄准',.55);return;
+ }
  if(c==='KeyL'||c==='KeyK'){startTrip(c==='KeyL');return}
  if(c==='KeyY'){tryHunter();return}
  if(c==='KeyJ'){startJump(true);return}
@@ -6135,18 +6158,18 @@ function startJump(link=false){
 }
 function armStrike(h){
  if(h.job<2||!h.jump||h.jump.slam||h.leap||h.dead||h.atk>h.jump.duration-h.jump.age||g.t<h.slamReady)return false;
- h.jump.slam=true;h.atk=h.jump.duration-h.jump.age+.38;
+ h.jump.slam=true;h.jump.slamPilot=h===player();h.atk=h.jump.duration-h.jump.age+.38;
  h.pose=.68;h.skill='A';
  return true;
 }
-function groundStrike(h){
+function groundStrike(h,pilot){
  h.slamReady=g.t+2.4;
  h.pose=1;h.skill='A';stats.shots++;
  const pt=ground(h.p),radius=3.1;
  magic.field(pt,'slash',radius,.48);
  magic.burst(pt,'slash',1.44);
  let hits=0;
- area(pt,radius,m=>{damage(m,29+g.wave*1.25,'slash',h);hits++});
+ area(pt,radius,m=>{damage(m,29+g.wave*1.25,'slash',h,2,pilot);hits++});
  if(h.id===active)say(hits?'落地重击  × '+hits:'落地重击',.72);
 }
 function stepAir(h,dt){
@@ -6193,7 +6216,7 @@ function settleFeet(h,old){
      sfx('land');
      if(!g.running&&!drill&&!dodgePractice)syncPerchLink(deckAt(p.x,p.z));
    }
-   if(j.slam)groundStrike(h);
+   if(j.slam)groundStrike(h,j.slamPilot);
  }else if(p.y>y+.18){
    h.jump={vy:0,age:0,height:p.y-y,gravity:23,slam:false,duration:Math.sqrt((p.y-y)/11.5)};
  }else p.y=y;
@@ -6569,7 +6592,9 @@ function renderSight(loc){
  box.classList.toggle('unready',!valid&&!h.roll);
  setText(byId('castTitle'),kitNames[h.job][j+1]);
  setText(byId('castInfo'),h.roll?'翻滚结束后出手':note);
- setText(byId('castKeys'),primed.key==='touch'?'松手施放':('松开 '+skillKey(j)+' 施放  ·  '+(mousePilot()?'B':'右键')+' 取消'));
+ const release=primed.key==='touch'?'松手施放':'松开 '+skillKey(j)+' 施放';
+ const cancel=mousePilot()?'B':'右键';
+ setText(byId('castKeys'),phoneMode?release:release+'  ·  '+cancel+' 取消');
 }
 function initTargeting(){
  const pref=byId('instant'),styleKey=phoneMode?'tidewatch.phone.castStyle':'tidewatch.castStyle';
@@ -7132,7 +7157,7 @@ function makeCarrier(glow){
     core.position.z=1.11+.204*reveal;
     dial.rotation.z+=pace*(1.31+reveal*2.5+pulse*2);dial.position.z=reactor.position.z+.117;
     dial.scale.setScalar(reactor.scale.x);
-    pupil.material.color.set(frozen?ice:red);
+    pupil.material.color.set(frozen?ice:state.exposed?0xffd469:red);
     pupil.material.opacity=(frozen?.39:lowFlash?.44:.65)+.19*wind;
     pupil.scale.setScalar(1.56+.24*pressure+reveal*.69+wind*(lowFlash?.41:1.15)+.102*sin(clock*5));
     for(let i=0;i<3;i++){
@@ -7495,7 +7520,7 @@ function makeAtmosphere(scene,glow,avenue,street){
   }
 
   // Keep the center of the friendly field open so that targets and warning circles read through it.
-  const grid=new T.Mesh(new T.PlaneGeometry(5,4),new T.ShaderMaterial({
+  const grid=new T.Mesh(new T.RingGeometry(6,10,128),new T.ShaderMaterial({
     uniforms:{clock:{value:0},gain:{value:1}},
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`varying vec2 p;
@@ -7503,16 +7528,17 @@ function makeAtmosphere(scene,glow,avenue,street){
     fragmentShader:`varying vec2 p;uniform float clock,gain;
       float line(float x,float w){return 1.-smoothstep(w,w+max(.006,fwidth(x)),abs(x));}
       void main(){
-        vec2 d=vec2(2.5,2.)-abs(p);
-        float edge=min(d.x,d.y);
-        vec2 g=abs(fract(p*2.+.5)-.5);
+        float radius=length(p);
+        float edge=2.-abs(radius-8.);
+        float spoke=atan(p.y,p.x)*15.278875;
+        vec2 g=abs(fract(vec2(spoke,radius*2.)+.5)-.5);
         float wire=line(min(g.x,g.y),.009),node=line(length(g),.038);
-        float sweep=fract(clock*.42)*5.-2.5;
-        float tide=line(p.y-sweep,.03)+.28*exp(-abs(p.y-sweep)*8.);
-        float tick=step(.37,fract(2.*(d.x<d.y?p.y:p.x)+clock*.66));
-        float arc=.089+.031*sin(p.x*22.+clock*8.)+.016*sin(56.*p.x+clock*13.);
+        float sweep=radius-6.-fract(clock*.55)*4.;
+        float tide=line(sweep,.03)+.28*exp(-abs(sweep)*8.);
+        float tick=step(.37,fract(spoke+clock*.66));
+        float arc=.089+.031*sin(spoke*6.283+clock*8.)+.016*sin(12.566*spoke+clock*13.);
         float fence=line(edge-.027,.018)+.38*tick*line(edge-.108,.021)+.46*line(edge-arc,.008);
-        float pad=1.-smoothstep(.11,.22,max(d.x,d.y));
+        float pad=line(edge-.22,.037)*tick;
         vec3 c=vec3(.038,.64,.75)*(.061+.24*wire+.34*node+.24*tide);
         c+=vec3(.22,1.,.81)*(.66*fence+.21*exp(-edge*8.)+.37*tide*wire);
         c+=vec3(.51,.92,1.)*pad;
@@ -7981,7 +8007,8 @@ function measureBattle(){
    else if(clearedAt!==null&&t-clearedAt>1.8)stage=0;
    else if(level>.62||closest<4.8){stage=2;hold=t+2.65}
    else if(!stage||stage===2&&level<.39&&t>=hold)stage=1;
-   return {wave,stage,level};
+   const phaseTime=phase?Math.max(0,t-carrier.phaseAt):0;
+   return {wave,stage,level,phaseTime};
  }
  return {sample,reset};
 }
@@ -8077,7 +8104,18 @@ function makeCityScore(ctx,bus){
    }else if(boss&&stage>0){
      // The first horn only ever plays on launch. A wing break and core
      // overload take precedence even if the previous phrase is unfinished.
-     at+=arrival?.14:.035;fadeTime=arrival?.028:.068;
+     const elapsed=wanted.phaseTime||0;
+     if(elapsed>.25){
+       // The battle continues while decoding. Late audio joins the current
+       // phrase instead of replaying a launch several seconds after takeoff.
+       const loopStart=marks[stage],loopEnd=marks[stage+1];
+       offset+=elapsed;
+       if(offset>=loopEnd)offset=loopStart+(offset-loopStart)%(loopEnd-loopStart);
+       fadeTime=.11;
+     }else{
+       at+=arrival?.055:.035;
+       fadeTime=arrival?.028:.068;
+     }
    }else if(voice&&voice.wave===wave&&voice.stage>0&&stage>0){
      const beat=marks[1]/32;
      const phase=(at-voice.start+voice.offset)%beat;
@@ -8469,6 +8507,7 @@ function makeTideSound(){
  function balance(next){
    for(const k of tideChannels)if(Number.isFinite(next[k]))levels[k]=clamp(next[k],0,100);
    roomTone?.setLevels(levels);
+   if(!levels.music)score?.stop(.055);
  }
  function setup(){
    master=ctx.createGain();master.gain.value=level;
@@ -8541,7 +8580,9 @@ function makeTideSound(){
    v.gain.gain.setTargetAtTime(0,t,.009);
    v.source.stop(t+.046);
  }
- function music(frame){if(!disposed&&score&&frame)score.update(frame)}
+ function music(frame){
+   if(!disposed&&score&&frame&&level>0&&levels.music>0)score.update(frame);
+ }
  function reset(){
    score?.stop(.16);
    for(const v of voices)if(!uiVoices.has(v))fade(v);
@@ -8628,6 +8669,7 @@ function makeTideSound(){
      last.delete('switch@cue');last.delete('uiDial@ui');
    }
    level=clamp(n,0,1);
+   if(!level)score?.stop(.055);
    if(ctx)master.gain.setTargetAtTime(level,ctx.currentTime,.011);
  }
  function sleepAfterTail(){
@@ -8785,7 +8827,7 @@ function installTideFeedback(){
    BracketLeft:'wave',BracketRight:'wave',KeyM:'speaker',Tab:'survey'
  };
  window.addEventListener('keydown',e=>{
-   if(e.repeat||e.isComposing||e.metaKey||e.altKey||e.defaultPrevented)return;
+   if(e.repeat||ignoreGameKey(e))return;
    const c=normalizeKey(e.code),slot=keyboard.codes.indexOf(c);
    if(paused&&captureSlot>=0){
      cue(c==='Escape'||c==='Tab'?'uiClose':availableKey(c,keyboard.mode)&&!e.ctrlKey?'uiMap':'uiNo');
@@ -8846,7 +8888,7 @@ const chapters=[null,
  {name:'极速封锁',type:'racer',enemy:'疾轮机',tool:'升降路障',tip:'疾轮机加速时，按 X 升起环形路障',ranks:[1,0,0,0],gold:4,tint:'#ffce69',duration:5,cool:12,sound:'barrier'},
  {name:'卵舱危机',type:'hive',enemy:'孵化蟹',tool:'消防水幕',tip:'先按 X 冲洗卵舱，再击破孵化蟹',ranks:[1,0,0,1],gold:6,tint:'#83f4b0',duration:5,cool:13,sound:'hydrant'},
  {name:'重盾压境',type:'bastion',enemy:'盾甲龟',tool:'电磁脉冲',tip:'等盾阵汇合，按 X 同时击穿多面重盾',ranks:[1,0,1,1],gold:8,tint:'#80caff',duration:4,cool:14,sound:'emp'},
- {name:'雾中猎影',type:'manta',enemy:'幻影鳐',tool:'探照灯',tip:'按 X 照出隐形飞鳐，队友会一起集火',ranks:[1,1,1,1],gold:10,tint:'#f3a0ff',duration:6,cool:14,sound:'searchlight'},
+ {name:'雾中猎影',type:'manta',enemy:'幻影鳐',tool:'探照灯',tip:'灯塔照出首只飞鳐  ·  先集火金色目标',ranks:[1,1,1,1],gold:10,tint:'#f3a0ff',duration:7,cool:14,sound:'searchlight'},
  {name:'高空截击',type:'mortar',enemy:'迫击蛛',tool:'防空炮',tip:'炮击倒计时时按 X，防空炮会同时打击空中护卫',ranks:[1,1,1,2],gold:12,tint:'#ff956a',duration:7,cool:11.5,sound:'flak'},
  {name:'断链风暴',type:'warden',enemy:'织网使',tool:'高压过载',tip:'紫色修复链出现后，按 X 断链并集火核心',ranks:[2,1,1,2],gold:15,tint:'#ddadff',duration:5,cool:15,sound:'overload'},
  {name:'母机决战',type:'boss',enemy:'重装母机',tool:'轨道炮',tip:'先拆两翼，按 X 打断冲刺或核心吸能',ranks:[2,1,2,2],gold:18,tint:'#ffb57f'}
@@ -8871,7 +8913,7 @@ const formations={
  2:[[0,'rrb'],[5.1,'rwr'],[10.4,'wrrb'],[15.4,'rrB'],[20.4,'rwrB'],[23.6,'rrw']],
  3:[[0,'hbb'],[4.8,'whw'],[9.4,'hhr'],[14.65,'rhrb'],[20,'hwrh'],[21.85,'r']],
  4:[[0,'sww'],[4.2,'ssb'],[9.8,'rsh'],[15,'swsw'],[20.4,'srsh'],[23.4,'ss']],
- 5:[[0,'mbm'],[4.2,'wmrm'],[9.3,'mhs'],[14.4,'mmrB'],[19.8,'srmm'],[25.1,'mwm']],
+ 5:[[0,'mb'],[3.9,'mwm'],[6.8,'rm'],[11.2,'mhs'],[16.8,'mmrB'],[22.4,'srmm'],[28,'mwm']],
  6:[[0,'awb'],[4,'rmah'],[9.2,'asrw'],[14.1,'amm'],[19.8,'saaw'],[26.4,'mwra']],
  7:[[0,'ksw'],[4.4,'krhm'],[9.2,'ksa'],[14.5,'mrkw'],[19.1,'kams'],[24.6,'skrm'],[28.6,'khw']]
 };
@@ -8887,8 +8929,9 @@ for(const [wave,rows] of Object.entries(formations)){
      const z=sprint?-5.85-j*.52:i?-13.1-j*2.14+(i%3)*.66:j?-10.9-j*2.06:-6.35;
      const hp=spec?spec.hp*(1+.031*(w-spec.wave)):({bug:64,wolf:89,brute:185})[type]*(1+.05*w);
      // The pier offers a short approach over open water, with more time in the beam.
-     const armor=w===5&&type==='manta'?1.2:1;
-     list.push([time+j*(sprint?.34:i?.52:.76),type,x,z,Math.round(hp*armor)]);
+     const armor=w===5&&type==='manta'?1.16:1;
+     const lead=w===5&&i===0&&j===0;
+     list.push([time+j*(sprint?.34:i?.52:.76),type,lead?1.5:x,lead?-7.65:z,Math.round(hp*armor)]);
    });
  });
  districtRaids[w]=list;
@@ -8905,7 +8948,8 @@ function setupSpecial(m){
 const wPreviewZ=[0,0,-5.85,-6.35,-5.45,-5.9,-6.35,-5.8];
 function previewStreet(){
  const {type}=chapter();
- const lead=spawn(type,0,wPreviewZ[episode],true);
+ const [, ,x,z]=districtRaids[episode][0];
+ const lead=spawn(type,x,episode===5?z:wPreviewZ[episode],true);
  if(type==='mortar')lead.cast=.6;
  previewFlanks();
  if(episode===7){spawn('bastion',-1.76,-9.2,true);repairLink(lead,true)}
@@ -8926,11 +8970,11 @@ function breakArmor(m){
  m.armor=0;feedback.sparks(mid(m),0x9cf9fb,13);
  sfx('break',m.p,.65);textAt(mid(m),'破甲','#b1fbff');m.root=Math.max(.48,m.root);
 }
-function modifyDamage(m,n,kind,h){
+function modifyDamage(m,n,kind,h,pilot=h===player()){
  if(m.dummy||kind==='device'||m.type==='boss')return n;
  // The pilot paints a target for the squad, including with area attacks.
  // Only hits from the two supporting heroes get the extra damage.
- if(h===player())m.tagged=true;
+ if(pilot)m.tagged=true;
  else if(h)n*=supportPower[episode]*(m.tagged?1.25:1);
  if(!middleWave())return Math.max(1,Math.round(n));
  if(m.armor>0){
@@ -8940,7 +8984,7 @@ function modifyDamage(m,n,kind,h){
  }
  if(m.cover>g.t&&kind!=='sun')n*=.75;
  if(m.cloaked){
-   if(h===player()||kind==='ice'||kind==='sun'){m.cloaked=false;m.exposed=1.08}
+   if(pilot||kind==='ice'||kind==='sun'){m.cloaked=false;m.exposed=1.08}
    else n*=.48;
  }
  if(m.type==='manta'&&m.silenced>0)n*=1.35;
@@ -9054,7 +9098,16 @@ function streetTool(dt){
      case 4:
        breakArmor(m);m.root=Math.max(m.root,1.13);amount=41;break;
      case 5:
-       m.silenced=g.gridUntil-g.t;m.cloaked=false;m.exposed=m.silenced+.65;m.slow=3.4;amount=m.type==='manta'?57:19;break;
+       m.silenced=g.gridUntil-g.t;
+       m.cloaked=false;
+       m.exposed=m.silenced+.65;
+       m.slow=3.4;
+       if(m.type==='manta'){
+         magic.burst(mid(m),'spark',.8);
+         m.tagged=true;
+         amount=57;
+       }else amount=19;
+       break;
      case 6:amount=115;break;
      case 7:
        m.silenced=g.gridUntil-g.t;m.cover=0;m.linked=false;m.root=Math.max(m.root,.86);
@@ -9072,8 +9125,17 @@ function streetOrder(){
  if(g.rockets.length)return '炮弹来袭  ·  '+(episode===6&&g.gridAt<=g.t?'按 X 拦截':'中继站告急')+'  '+Math.max(0,g.rockets[0].duration-g.rockets[0].time).toFixed(1)+'s';
  const charging=mobs.find(m=>m.cast>0&&!m.dead);
  if(charging)return '迫击蛛蓄力  ·  '+(episode===6&&g.gridAt<=g.t?'X 防空拦截':'优先击毁')+'  '+((1-charging.cast)*2.55).toFixed(1)+'s';
+ if(episode===5){
+   const rays=mobs.filter(m=>m.type==='manta'&&!m.dead&&!m.dummy);
+   if(cellFull()&&rays.length)return '已照出 '+rays.length+' 只飞鳐  ·  集火';
+   const hidden=rays.find(m=>m.cloaked);
+   if(!hidden)return '';
+   const side=relativeBearing(hidden.p);
+   if(g.gridAt<=g.t)return side+'隐形飞鳐  ·  '+(phoneMode?'点探照灯':'按 X 照明');
+   return side+'隐形飞鳐  ·  开火显形';
+ }
  if(g.gridAt>g.t||!mobs.some(m=>!m.dead&&m.special?.wave===episode))return '';
- const prompt=['','','疾轮冲刺  ·  X 升路障','卵舱未封  ·  X 开水幕','重盾来袭  ·  X 破甲','飞鳐隐身  ·  X 照明','','修复链  ·  X 过载'];
+ const prompt=['','','疾轮冲刺  ·  X 升路障','卵舱未封  ·  X 开水幕','重盾来袭  ·  X 破甲','','','修复链  ·  X 过载'];
  const ready=mobs.some(m=>!m.dead&&[false,false,m.boost>0,m.hatch&&!m.sealed&&dist(m.p,relay.tower)<=18.3,m.armor>0,m.cloaked,false,m.linked][episode]);
  return ready?prompt[episode]:'';
 }
@@ -9084,6 +9146,7 @@ function enemyStatus(m){
  if(m.armor>0)return '重盾';
  if(m.sealed&&m.hatch)return '封舱';
  if(m.cloaked)return '隐形';
+ if(episode===5&&m.type==='manta'&&m.exposed>0)return '显形';
  if(m.cast>0)return '炮击';
  if(m.linked)return '修复';
  if(m.cover>g.t)return '守护';
@@ -9099,14 +9162,16 @@ const systemAudio=makeTideSound();
 const sfx=(name,p=null,n=1,channel=null)=>systemAudio.play(name,p,n,channel);
 const shipNames=['冲刺引擎','发射巢','核心'];
 const shipPhase=['','空中压制','迫降反扑','核心过载'];
+const wingHealth=200;
 const firstRaid=[
  [0,'brute',0,-8.7,218],[1.12,'bug',-.84,-15,60],[1.47,'bug',.95,-18,62],
  [4.7,'wolf',-1.72,-14,94],[5.3,'wisp',1.38,-16,100],[6.3,'brute',.6,-19,196],
  [8,'wolf',1.59,-17,99],[10.8,'bug',-.52,-12,82],
  [13.9,'brute',-.36,-14,245],[14.4,'brute',.73,-18,215],[15,'wolf',1.92,-20,88],
  [16.2,'wisp',-1.55,-17,105],[18.7,'wolf',-1.74,-21,107],
- // Final crossfire arrives just as the second grid becomes available.
- [19.5,'brute',-.7,-12,195],[20.1,'wolf',1.25,-16,92],[20.7,'brute',1.1,-14,194],[21.6,'wolf',-1.16,-16,97]
+ // The last push splits between the south entrance and the west arcade.
+ [19.5,'brute',-.7,-12,195],[20.1,'wolf',1.25,-16,92],[20.7,'brute',1.1,-14,194],[21.6,'wolf',-1.16,-16,97],
+ [22.5,'wolf',-.42,-14,98],[23.4,'brute',.48,-12,174]
 ];
 const cellFull=()=>g.gridUntil>g.t;
 function newSession(wave,carry=null){
@@ -9183,10 +9248,14 @@ function createBoss(dummy){
  const m=spawn('boss',0,-8.25,dummy);
  m.hp=m.max=2660;
  const s={phase:1,left:1,right:1,health:1,flash:[0,0,0],frozen:false,wind:0,dash:0,attack:'',land:0,dead:false,lowFlash};
- encounter={m,s,arms:[200,200],born:g.t,phaseAt:g.t,next:g.t+2.9,cycle:0,last:g.t,order:null,rush:null,stun:0,
-   aux:g.t+3.9,seq:0,count:[0,0,0],signal:0};
+ encounter={m,s,arms:[wingHealth,wingHealth],born:g.t,phaseAt:g.t,next:g.t+2.9,cycle:0,last:g.t,order:null,rush:null,stun:0,
+   aux:g.t+3.9,seq:0,count:[0,0,0],counterUntil:0};
  m.body.reset();m.body.update(g.t,0,s);m.body.root.updateMatrixWorld(true);
- if(!dummy){sfx('boss',m.p);atmosphere.event('boss',m.p);say('击毁两翼  ·  阻止冲刺与增援',2.8)}
+ if(!dummy){
+   sfx('boss',m.p);
+   atmosphere.event('boss',m.p);
+   say('拆引擎阻止冲刺  ·  拆发射巢截断增援',2.8);
+ }
  return m;
 }
 function partPos(m,i){
@@ -9218,8 +9287,14 @@ function cancelAttack(b,delay){
  for(let i=windups.length-1;i>=0;i--)if(windups[i].m===m)windups.splice(i,1);
  m.wind=null;
 }
-function strikeBoss(m,n,kind,h,part){
- const b=encounter,s=b.s,manual=h===player(),cold=m.freeze>0,combining=cold&&kind==='sun';
+function exposeCore(b){
+ if(b.s.phase===1)return;
+ b.counterUntil=g.t+2;
+ magic.burst(partPos(b.m,2),'spark',1.6);
+ sfx('perfect',null,.82);
+}
+function strikeBoss(m,n,kind,h,part,manual=h===player()){
+ const b=encounter,s=b.s,cold=m.freeze>0,combining=cold&&kind==='sun';
  if(s.phase===2&&s.land<1){
    if(manual){textAt(partPos(m,2),'迫降防护','#a6e4ff');sfx('armor',null,.6)}
    return;
@@ -9236,6 +9311,7 @@ function strikeBoss(m,n,kind,h,part){
  }else{
    idx=2;if(!manual)amount*=s.phase===3?.30:.46;
    if(s.phase===3)amount*=1.18;
+   if(manual&&g.t<b.counterUntil)amount*=1.25;
    // Close strikes risk the carrier's dash and cannot pick out either wing.
    if(manual&&kind==='slash')amount*=1.13;
  }
@@ -9251,10 +9327,17 @@ function strikeBoss(m,n,kind,h,part){
  }
  if(m.dummy)return;
  if(combining&&b.order){
-   cancelAttack(b,3.45);b.stun=1.15;g.interrupts++;sfx("perfect");say('冰光打断  ·  攻击解除',1.6);
+   cancelAttack(b,3.45);
+   b.stun=1.15;
+   g.interrupts++;
+   if(s.phase===1)sfx('perfect');
+   else exposeCore(b);
+   say('冰光打断  ·  攻击解除',1.6);
  }
  if(s.phase===1){
-   b.arms[idx]=Math.max(0,b.arms[idx]-amount);s.left=b.arms[0]/200;s.right=b.arms[1]/200;
+   b.arms[idx]=Math.max(0,b.arms[idx]-amount);
+   s.left=b.arms[0]/wingHealth;
+   s.right=b.arms[1]/wingHealth;
    if(!b.arms[idx]){
      if(manual){hitUntil=g.t+.24;byId('hit').dataset.tone='kill'}
      const p=partPos(m,idx);
@@ -9313,7 +9396,7 @@ function activateGrid(){
    sfx(c.sound,null,1,'field');say(c.tool+'  ·  已启动 '+c.duration+' 秒');
    streetTool(0);return;
  }
- g.gridUntil=g.t+5;g.gridAt=g.t+17;atmosphere.event('grid',new V());
+ g.gridUntil=g.t+5;g.gridAt=g.t+17;atmosphere.event('grid',relay.tower);
  sfx('grid',new V());say('环形电网  ·  五秒截停',1.4);
 }
 function tickGrid(){
@@ -9322,7 +9405,11 @@ function tickGrid(){
  for(const m of mobs){
    if(m.dead||m.dummy||m.type==='boss'||Math.abs(dist(m.p,relay.tower)-8)>2||m.p.y-terrainY(episode,m.p.x,m.p.z)>1||m.trapped===g.gridUsed)continue;
    m.trapped=g.gridUsed;g.deviceHits++;m.root=2.25;m.slow=3.2;
-   magic.field(ground(m.p),'shield',1.1,1.78);damage(m,73,'tower');sfx('hit',m.p,.6)
+   magic.field(ground(m.p),'shield',1.1,1.78);damage(m,73,'tower');sfx('hit',m.p,.6);
+   if(m.flanker){
+     magic.line(relay.tower,mid(m),'tower',.25);
+     say('电网截住南巷重甲  ·  趁现在集火',1.35);
+   }
  }
 }
 function addHunters(b){
@@ -9338,7 +9425,7 @@ function signalAttack(b){
  const {s,m}=b;
  let type=s.phase===1?(s.right&&(!s.left||!(b.cycle++%2))?'drone':'dash'):s.phase===2?'dash':'pulse';
  const part=type==='drone'?1:s.phase===1?0:2;
- const duration=type==='drone'?1.7:type==='dash'?1.55:2.8;
+ const duration=type==='drone'?1.7:type==='dash'?1.55:3.1;
  b.order={part,type,start:g.t,at:g.t+duration,duration,pos:ground(player().p)};
  s.attack=type;sfx('alarm',m.p,.9);
  if(type==='dash'){
@@ -9382,6 +9469,7 @@ function tickCarrier(dt){
  const b=encounter;if(!b||b.m.dead||b.m.dummy)return;
  const {m,s}=b,age=g.t-b.phaseAt;
  b.stun=Math.max(0,b.stun-dt);
+ s.exposed=g.t<b.counterUntil;
  if(s.phase===2&&s.land<1){
    s.land=clamp(age/1.15,0,1);m.p.lerpVectors(b.landFrom,new V(0,0,-5.2),s.land);
    if(s.land>=1){
@@ -9424,7 +9512,18 @@ function planWave(dt){
  while(g.sent<list.length&&list[g.sent][0]<=g.elapsed){
    const [time,type,x,z,hp]=list[g.sent++];
    const health=time>=4?Math.round(hp*reinforcementVitality[episode]):hp;
-   deploy(type,x,z,health,elevatedOrder(episode,g.sent));
+   const m=deploy(type,x,z,health,elevatedOrder(episode,g.sent));
+   if(episode===1&&time>=19.5&&m.approach.sector===4&&type==='brute'){
+     m.flanker=true;
+     sfx('incoming',m.p,.85);
+     magic.field(ground(m.p),'claw',1.48,1.1);
+   }
+   if(episode===5&&g.sent===1){
+     // A lighthouse pass reveals the first ray before the player uses X.
+     m.exposed=3.65;
+     m.cloaked=false;
+     m.beacon=true;
+   }
  }
  if(middleWave())streetTool(dt);else tickGrid();
  if(!g.end&&g.sent===list.length&&!g.rockets.length&&!mobs.some(m=>!m.dead&&!m.hunt))celebrate();
@@ -9468,13 +9567,13 @@ function castAxis(h,p){
  const lock=start.clone().lerp(to,Math.min(1,start.distanceTo(p)/Math.max(.001,start.distanceTo(to))));
  return {start,to,lock,origin:start.clone()};
 }
-function iceBurst(m,h){
+function iceBurst(m,h,pilot){
  const center=mid(m);feedback.sparks(center,0x91f7ff,19);
  let jumped=0;
  for(const v of mobs){
    if(v===m||v.dead||jumped>=3||Math.abs(m.p.y-v.p.y)>1.45||m.p.distanceTo(v.p)>5.25||!clearLine(center,mid(v)))continue;
    jumped++;magic.line(center,mid(v),'ice',.22);
-   damage(v,24+g.wave,'ice',h);v.slow=1.05;
+   damage(v,24+g.wave,'ice',h,2,pilot);v.slow=1.05;
  }
 }
 function makeFeedback(){
@@ -9550,12 +9649,13 @@ function syncFrost(target,mark){
  if(go&&!mark.noted){sfx('prime',team[1].p);mark.noted=true}
  const priming=primed?.j===3,action=priming?'松开 ':pressCast?'按 ':'轻按 ';
  const axis=castAxis(h,target.p),hasLine=beamVictim(axis.start,axis.to,m)>=0;
- const text=late?'冻结将结束':!hasLine?'对准冰晶标记':go?action+combatKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+combatKey(3);
+ const blocked=!hasLine&&sillBlocksShot(h,m);
+ const text=late?'冻结将结束':blocked?'靠近窗沿':!hasLine?'对准冰晶标记':go?action+combatKey(3):priming?'保持瞄准':pressCast?'等待冷冻弹':'按住 '+combatKey(3);
  cue.classList.toggle('ready',go&&hasLine);cue.classList.toggle('late',late);
  setText(byId('frostLabel'),text);
  const gap=clamp((eta-.9)*.85,0,1);
  cue.style.setProperty('--gap',(gap*42).toFixed(1)+'px');
- if(g.running&&!hasLine){setText(byId('call'),'沿冰晶标记调整准星');byId('call').hidden=false}
+ if(g.running&&!hasLine){setText(byId('call'),blocked?'窗沿挡住射线  ·  靠近窗口':'沿冰晶标记调整准星');byId('call').hidden=false}
  else if(g.running&&go){setText(byId('call'),'冷冻弹已锁定  ·  现在'+action+combatKey(3));byId('call').hidden=false}
 }
 function drawBoss(target){
@@ -9575,7 +9675,23 @@ function drawBoss(target){
        ctx.beginPath();ctx.moveTo(r*.55,-r);ctx.lineTo(r,-r);ctx.lineTo(r,-r*.55);ctx.stroke();ctx.rotate(Math.PI/2)
      }
      if(!hot||r>28)label(shipNames[i],0,-r-13,tone,width<590?11:14);
-     ctx.fillStyle='#120f21';ctx.fillRect(-r,-r-9,r*2,5);ctx.fillStyle=tone;ctx.fillRect(1-r,-r-8,(2*r-2)*b.arms[i]/162,3);
+     const integrity=i===0?s.left:s.right;
+     ctx.fillStyle='#120f21';ctx.fillRect(-r,-r-9,r*2,5);
+     ctx.fillStyle=tone;ctx.fillRect(1-r,-r-8,(2*r-2)*integrity,3);
+     ctx.restore();
+   }
+ }
+ // Keep the warning on the charging part, including in a shoulder view.
+ if(g.running&&(b.order||s.exposed)){
+   const part=b.order?.part??2;
+   const anchor=partPos(m,part),p=project(anchor);
+   if(p&&clearLine(cam.position,anchor)){
+     const radius=clamp(380/cam.position.distanceTo(anchor),15,43);
+     const remaining=b.order?1-s.wind:clamp((b.counterUntil-g.t)/2,0,1);
+     ctx.save();
+     ctx.beginPath();ctx.arc(p.x,p.y,radius,-Math.PI*.5,Math.PI*(2*remaining-.5));
+     ctx.strokeStyle='#161326ba';ctx.lineWidth=5;ctx.stroke();
+     ctx.strokeStyle=b.order?'#ff8564':'#ffe273';ctx.lineWidth=2.5;ctx.stroke();
      ctx.restore();
    }
  }
@@ -9641,11 +9757,41 @@ function initSortie(){
  byId('grid').onclick=activateGrid;
  byId('mark').onclick=requestFrost;
 }
+function relativeBearing(p){
+ const dx=p.x-player().p.x,dz=p.z-player().p.z;
+ const angle=Math.atan2(dx,-dz)-yaw;
+ const index=(Math.round(angle/(Math.PI/4))%8+8)%8;
+ return ['正前方','右前方','右侧','右后方','身后','左后方','左侧','左前方'][index];
+}
 function openingCue(){
  if(g.elapsed>4.4&&g.elapsed<7.2)return '命中敌人 · 队友对其伤害 +25%';
- if(g.elapsed>=17.5&&g.elapsed<20.4)return '重甲夹击 · 留意侧翼';
+ if(g.elapsed>=17.8&&g.elapsed<19.5)return '南巷来敌  ·  准备回防';
+ if(g.elapsed>=19.5&&g.elapsed<34){
+   const south=mobs.find(m=>m.flanker&&!m.dead&&m.root<=0);
+   if(south){
+     const inGrid=Math.abs(dist(south.p,relay.tower)-8)<=2;
+     if(inGrid&&g.gridAt<=g.t)return phoneMode?'南巷重甲  ·  点路口电网':'南巷重甲  ·  X 截停';
+     if(threatDistance(south)>5)return '南巷重甲  ·  '+relativeBearing(south.p);
+   }
+ }
  if(g.elapsed>7.2&&g.gridAt<=g.t&&mobs.some(m=>!m.dead&&!m.hunt&&Math.abs(dist(m.p,relay.tower)-9)<1.9))return '敌人入网 · X 截停';
  return '';
+}
+function carrierCue(b){
+ const order=b.order;
+ if(!order){
+   if(b.counterUntil>g.t&&!b.m.dead)return '核心破绽  ·  伤害 +25%  '+(b.counterUntil-g.t).toFixed(1)+'s';
+   return '';
+ }
+ const cannonReady=g.gridAt<=g.t;
+ let action;
+ if(order.type==='drone')action='放飞增援  ·  击毁发射巢';
+ else if(order.type==='dash'){
+   if(cannonReady)action=phoneMode?'冲刺  ·  闪避或轨道炮':'冲刺  ·  C 闪避或 X 打断';
+   else action=b.s.phase===1?'冲刺  ·  拆引擎或闪避':'冲刺  ·  横向闪避';
+ }else if(cannonReady)action=phoneMode?'吸能  ·  轨道炮打断':'吸能  ·  X 打断';
+ else action='吸能  ·  冰光打断';
+ return action+'  '+Math.max(0,order.at-g.t).toFixed(1)+'s';
 }
 function missionUI(){
  const training=!!drill||!!dodgePractice,intro=!g.running&&!training,ship=episode===8&&encounter;
@@ -9665,13 +9811,14 @@ function missionUI(){
  byId('grid').classList.toggle('charging',!cellFull()&&g.gridAt>g.t);
  setText(byId('startTitle'),training?'开战 · '+chapters[practiceOrigin?.episode||episode].name:'开战 · '+chapter().name);
  byId('grid').classList.toggle('live',cellFull());
- const order=ship?.order;
- const urgent=middleWave()?streetOrder():episode===1&&g.running&&!g.ending?openingCue():'';
- byId('orders').hidden=(!order&&!urgent)||topView;
- if(urgent)setText(byId('orders'),touchHint(urgent));
- if(order){
-   setText(byId('orders'),({drone:'侦察机放飞',dash:'冲刺  ·  翻滚或开轨道炮',pulse:'吸能脉冲  ·  冰光打断'})[order.type]+'  '+Math.max(0,order.at-g.t).toFixed(1)+'s');
+ let urgent='';
+ if(g.running&&!g.ending){
+   if(ship)urgent=carrierCue(ship);
+   else if(episode===1)urgent=openingCue();
+   else urgent=streetOrder();
  }
+ byId('orders').hidden=!urgent||topView;
+ if(urgent)setText(byId('orders'),touchHint(urgent));
  if(intro)return;
  const total=(districtRaids[episode]||firstRaid).length;
  const extra=mobs.filter(m=>!m.dead&&m.young&&!m.hunt).length;
@@ -11747,7 +11894,10 @@ function orbitalFire(){
  if(b.s.phase===2&&b.s.land<1){say('等待母机迫降  ·  离子炮待命');return}
  const interrupted=!!(b.order||b.rush),pos=mid(b.m);
  g.gridUsed++;g.gridUntil=g.t+1.15;g.gridAt=g.t+16;
- if(interrupted)cancelAttack(b,3.7);
+ if(interrupted){
+   cancelAttack(b,3.7);
+   exposeCore(b);
+ }
  b.stun=Math.max(b.stun,interrupted?1.28:.6);
  for(const s of [-1,1]){
    const mount=new V(s*10.5*2.86,2.49*1.84-1.78,2-12.5*1.78);
@@ -15773,7 +15923,27 @@ function doorPoint(r,offset=0){
  return p;
 }
 function landingSpot(r,i){
- return r.at(0,r.levels[i],i===1&&r.flights.length===2?r.D/2-1.88:0);
+ // Stand within the clear landing in front of both staircases. The
+ // lower firing line must clear the sill at a downward angle too.
+ const windowLanding=i===1&&r.flights.length===2;
+ return r.at(0,r.levels[i],windowLanding?r.D/2-.68:0);
+}
+function sillBlocksShot(h,m){
+ const r=roomAt(h.p);
+ if(!r||r.flights.length!==2||Math.abs(h.p.y-r.levels[1])>.04)return false;
+ const from=chest(h),target=mid(m);
+ if(target.y>=from.y)return false;
+ const fraction=roomClip(r,from,target,1);
+ if(fraction>=1||!clearLine(eyePos(),target))return false;
+ // Only identify the player's own sill. Targets behind a partition,
+ // a window post or another building need a different line of fire.
+ const hit=from.lerp(target,fraction),{u,v}=r.local(hit);
+ return r.windows.some(win=>{
+   if(win.i!==1||hit.y>win.lo+.001)return false;
+   const side=win.face==='left'||win.face==='right';
+   const sign=win.face==='front'||win.face==='right'?1:-1;
+   return Math.abs(side?v:u)<win.half&&sign*(side?u:v)>=(side?r.W:r.D)*.5-.181;
+ });
 }
 function doorRoom(h){
  const d=deckAt(h.p.x,h.p.z);
@@ -15794,7 +15964,11 @@ function turnOut(r,h){
    if(!canTarget(h,m))continue;
    const q=r.local(m.p);
    if(q.v<r.D/2)continue;
-   const cost=Math.abs(q.u)+dist(h.p,m.p)*.09-(m.rangeDummy?100:0);
+   // Use the real opening formation as the preview target when it is
+   // visible through this window. Keep the practice fallback for side lanes.
+   const lead=!g.running&&m===mobs[0]&&m.dummy&&m.type!=='boss'&&
+     q.v-r.local(h.p).v>dist(h.p,m.p)*.5&&clearLine(eyePos(),mid(m));
+   const cost=Math.abs(q.u)+dist(h.p,m.p)*.09-(lead?200:m.rangeDummy?100:0);
    if(cost<score){chosen=m;score=cost}
  }
  pointAt(chosen?mid(chosen):target);cameraAt();
@@ -16406,7 +16580,7 @@ function initSurvey(){
 // Script each formation by compass bearing (0 north, 2 east, 4 south,
 // 6 west). r = roof runner, a = flyer. Reuse exactly these paths on Tab.
 const entryScripts=[null,
- '0 7 1 r7 a1 2 r1 4 6 3 r5 a5 r3 0 r1 6 3',
+ '0 7 1 r7 a1 2 r1 4 6 3 r5 a5 r3 4 r1 6 3 5 4',
  '0 6 a1 2 r7 3 r1 4 6 a5 2 7 0 6 r3 4 2 1 5 r7',
  '0 a7 2 r7 5 r1 4 3 6 7 2 1 a3 0 4 r5 6 r2',
  '0 r1 r7 6 2 a5 r3 4 1 5 2 7 a3 6 r5 4 0 3 7',
@@ -16621,7 +16795,7 @@ function frostAim(h,m){
 function toss(h,p,kind,reach,speed,n,pierce,width,ang=0,pilot=h===player()){
  const {a,b}=shotAxis(h,p,reach,ang),length=a.distanceTo(b);
  if(kind==='ice'&&width>.6){
-   sfx('ice',h===player()?null:h.p);
+   sfx('ice',pilot?null:h.p);
    let first=Infinity,target=null;
    for(const m of mobs)if(!m.dead){
      const d=contactDistance(a,b,m,width);
@@ -16635,7 +16809,7 @@ function toss(h,p,kind,reach,speed,n,pierce,width,ang=0,pilot=h===player()){
  }
  const len=Math.max(.016,length/speed);
  const stop=magic.bolt(a,b,kind,len);
- const trail=kind==='ice'&&width>.6?sfx('flight',a,1,h===player()?'self':'field'):null;
+ const trail=kind==='ice'&&width>.6?sfx('flight',a,1,pilot?'self':'field'):null;
  actives.push({a,b,t:0,len,n,kind,h,left:pierce,width,seen:new Set(),pilot,stop,trail});
 }
 function movingShots(dt){
@@ -16664,7 +16838,11 @@ function movingShots(dt){
        if(f.width>.6){
          const freezeFor=drill?1+2.5*Math.min(1,dist(f.h.p,m.p)/30):m.type==='boss'?1.34:1.94;
          magic.field(m.p.clone().setY(m.p.y+.05),'ice',2.75,freezeFor);
-         area(m.p,2.75,v=>{if(!drill||v===m){v.freeze=freezeFor;v.assisted=f.pilot}else v.slow=freezeFor;if(v!==m)damage(v,f.n*.53,'ice',f.h)});
+         area(m.p,2.75,v=>{
+           if(!drill||v===m){v.freeze=freezeFor;v.assisted=f.pilot}
+           else v.slow=freezeFor;
+           if(v!==m)damage(v,f.n*.53,'ice',f.h,2,f.pilot);
+         });
          freezeVfx(m,freezeFor);sfx('freeze',m.p,1,'cue');atmosphere.event('freeze',m.p);
          if(g.launched?.m!==m)g.launched={m,hitAt:g.t};
          g.launched.until=g.t+freezeFor;
@@ -16672,15 +16850,16 @@ function movingShots(dt){
          stats.freezes++;g.iceHit=g.t;
        }
      }
-     damage(m,f.n,f.kind,f.h,hit.part);
+     damage(m,f.n,f.kind,f.h,hit.part,f.pilot);
    }
    if(f.t>=f.len||f.left<=0){f.trail?.stop();f.stop();actives.splice(i,1)}
  }
 }
 function detonate(h){
  const z=h.zone;if(!z)return;
- h.zone=null;z.close();magic.burst(z.p,'seed',2.4);sfx('pulsePop',z.p,h===player()?1:.62,h===player()?'self':'field');
- area(z.p,z.r,m=>{m.marked=5;damage(m,49*z.power,'seed',h)});
+ h.zone=null;z.close();magic.burst(z.p,'seed',2.4);
+ sfx('pulsePop',z.p,z.pilot?1:.62,z.pilot?'self':'field');
+ area(z.p,z.r,m=>{m.marked=5;damage(m,49*z.power,'seed',h,2,z.pilot)});
 }
 function reachPoint(h,p,max){
  const v=h.p.clone().lerp(p,Math.min(1,max/Math.max(.01,dist(h.p,p))));
@@ -16697,18 +16876,19 @@ function cast(h,j,loc){
  if(h.cds[j]>.001||h.lock>.06)return;
  if(!loc)loc=aim();
  if(j===2&&h.job<3&&loc.grounded===false){if(h.id===active)say('瞄准地面、屋顶或目标');return}
- const p=loc.p.clone(),power=(1+h.ranks[j]*.25)*(h.id===active?1:h.job>=3?.38:.6);
- if(h.id!==active)h.dir=Math.atan2(p.x-h.p.x,h.p.z-p.z);
+ const pilot=h===player();
+ const p=loc.p.clone(),power=(1+h.ranks[j]*.25)*(pilot?1:h.job>=3?.38:.6);
+ if(!pilot)h.dir=Math.atan2(p.x-h.p.x,h.p.z-p.z);
  h.cds[j]=g.running?durations[h.job][j]:j===3?2.8:1.4;
  if(j===2&&h.job>=2)h.jump=null; // Transfer height and landing ownership to the dash.
  release(h,j);
  const tone=h.job===0?['bind','shield','seed','charge'][j]:h.job===1?['triple','fan','sleet',null][j]:['slash','gust','rush','vortex'][j];
- if(tone)sfx(tone,h===player()?null:h.p,h===player()?1:.64);
- if(h.id===active){stats.casts[j]++;if(j===3&&h.job===0)travel=chase=null}
- if(h.job>=3){bladeStrike(h,j,p,power);return true}
+ if(tone)sfx(tone,pilot?null:h.p,pilot?1:.64);
+ if(pilot){stats.casts[j]++;if(j===3&&h.job===0)travel=chase=null}
+ if(h.job>=3){bladeStrike(h,j,p,power,pilot);return true}
  if(h.job===0){
    if(j===0){
-     later(.14,()=>{if(!h.dead)toss(h,p,'bind',24,27,34*power,2,.53)});
+     later(.14,()=>{if(!h.dead)toss(h,p,'bind',24,27,34*power,2,.53,0,pilot)});
    }else if(j===1){
      const {a,b:to}=shotAxis(h,p,15),len=.59;
      shield(h,21*power);magic.bolt(a,to,'shield',len);
@@ -16720,29 +16900,32 @@ function cast(h,j,loc){
    }else if(j===2){
      const end=reachPoint(h,p,24),fly=Math.max(.14,end.distanceTo(h.p)/30);
      magic.bolt(muzzle(h),end,'seed',fly);h.pendingSeed={trigger:false};
-     later(fly,()=>{h.zone={p:end,r:3.57,power,t:3.4,close:magic.field(end,'seed',3.57,3.4)};if(h.pendingSeed?.trigger)detonate(h);h.pendingSeed=null});
+     later(fly,()=>{
+       h.zone={p:end,r:3.57,power,pilot,t:3.4,close:magic.field(end,'seed',3.57,3.4)};
+       if(h.pendingSeed?.trigger)detonate(h);
+       h.pendingSeed=null;
+     });
    }else{
      const axis=castAxis(h,p);
-     h.charge={...axis,pilot:h===player(),time:timing.charge,power,cancel:magic.charge(axis.origin,axis.lock,timing.charge)};
+     h.charge={...axis,pilot,time:timing.charge,power,cancel:magic.charge(axis.origin,axis.lock,timing.charge)};
    }
  }else if(h.job===1){
-   if(j===0){for(let k=0;k<3;k++)later(.13*k,()=>toss(h,p,'ice',25,32,17*power,1,.37))}
-   if(j===1)for(let k=-2;k<=2;k++)toss(h,p,'ice',22,24,15*power,1,.36,k*.118);
+   if(j===0){for(let k=0;k<3;k++)later(.13*k,()=>toss(h,p,'ice',25,32,17*power,1,.37,0,pilot))}
+   if(j===1)for(let k=-2;k<=2;k++)toss(h,p,'ice',22,24,15*power,1,.36,k*.118,pilot);
    if(j===2){
      const end=reachPoint(h,p,22);magic.field(end,'ice',4,3.5);
-     for(let k=0;k<7;k++)later(.5*k,()=>area(end,4,m=>{m.slow=1;damage(m,5*power,'ice',h)}));
+     for(let k=0;k<7;k++)later(.5*k,()=>area(end,4,m=>{m.slow=1;damage(m,5*power,'ice',h,2,pilot)}));
    }
    if(j===3){
-     const assisted=h!==player();
      // Attribute the shot at trigger time. The player may switch to the
      // gunner during the archer's wind-up and still needs the combo cue.
-     if(!assisted)g.launched=loc.m?{m:loc.m,releaseAt:g.t+timing.draw,until:g.t+timing.draw+35/timing.speed}:null;
+     if(pilot)g.launched=loc.m?{m:loc.m,releaseAt:g.t+timing.draw,until:g.t+timing.draw+35/timing.speed}:null;
      h.lock=timing.draw+.04;
      later(timing.draw,()=>{
        if(h.dead){g.launched=null;return}
-       const target=assisted&&(loc.m||g.launched?.m);
+       const target=!pilot&&(loc.m||g.launched?.m);
        const goal=target&&!target.dead?frostAim(h,target):p;
-       toss(h,goal,'ice',35,timing.speed,44*power,1,.84,0,!assisted);
+       toss(h,goal,'ice',35,timing.speed,44*power,1,.84,0,pilot);
      });
    }
  }
@@ -16756,7 +16939,7 @@ function beam(h){
  const feed=origin.clone().lerp(lock,Math.min(.36,1.22/Math.max(.2,dist(origin,lock))));
  magic.line(fromHand(h),feed,'spark',.105);
  magic.line(origin,lock,'sun',.37);magic.line(lock,to,'tailbeam',.37);
- atmosphere.event('beam',origin,to);sfx('beam',h===player()?null:h.p);
+ atmosphere.event('beam',origin,to);sfx('beam',pilot?null:h.p);
  if(drill){
    drill.beamAt=g.t;drill.connected=beamVictim(start,to,drill.m)>=0;
    drill.combo=drill.connected&&drill.m.freeze>0;
@@ -16767,11 +16950,11 @@ function beam(h){
    const ice=m.freeze>0;combo||=ice;
    if(ice){shards.push(m);assisted||=pilot||m.assisted}
    magic.burst(mid(m),'sun',1.05);
-   damage(m,(112+(m.marked>0?26:0)+(ice?40:0))*power,'sun',h,part);m.marked=5;
+   damage(m,(112+(m.marked>0?26:0)+(ice?40:0))*power,'sun',h,part,pilot);m.marked=5;
  }
  if(combo){
    g.combos++;if(assisted)g.assists++;sfx('combo',shards[0].p,1.25);
-   for(const v of shards)iceBurst(v,h);
+   for(const v of shards)iceBurst(v,h,pilot);
    if(!g.ending)say(g.interrupts>previousInterrupts?'冰光打断  ·  攻击解除':'冰光连携  × '+g.combos+'  ·  碎冰折射',2.25)
  }
 }
@@ -17884,20 +18067,24 @@ function nearest(p,max=50,visibleOnly=false,hero=null){
  for(const m of mobs)if(!m.dead&&(!visibleOnly||!m.cloaked)&&(!hero||(hero===player()||defendAgainst(hero,m))&&canTarget(hero,m))){const l=hero?p.distanceTo(m.p):dist(p,m.p);if(l<max){best=m;max=l}}
  return best;
 }
-function damage(m,amount,kind,h,part){
+// Immediate attacks use the current pilot. Delayed attacks keep the pilot
+// who initiated the cast, even if control has moved to a different hero.
+function damage(m,amount,kind,h,part,pilot=h===player()){
  if(!m||m.dead)return;
  const boosted=h&&h.furyUntil>g.t;
- const n=modifyDamage(m,Math.round(amount*(boosted?1.5:1)),kind,h);
- if(m.type==='boss'){strikeBoss(m,n,kind,h,part);return}
+ const n=modifyDamage(m,Math.round(amount*(boosted?1.5:1)),kind,h,pilot);
+ if(m.type==='boss'){strikeBoss(m,n,kind,h,part,pilot);return}
  m.hp-=n;
- if(h===player()){
+ if(pilot){
    sfx(m.type==='brute'||m.armor>0?'armor':kind==='slash'?'thump':'hit',m.p,1.04,'cue');
    focusImpact(m);feedback.sparks(mid(m),kind==='ice'?0x66dbff:0xffca74);
+   hitUntil=g.t+(m.hp<=0?.26:.16);
+   stats.hits++;
+   byId('hit').dataset.tone=m.hp<=0?'kill':m.freeze>0?'ice':'hit';
  }
- if(h===player()||n>=36)textAt(mid(m),boosted?'◆ '+n:n,boosted?'#ffe980':kind==='ice'?'#85ffff':kind==='sun'?'#ffe377':'#fff5e1');
- if(h===player()){hitUntil=g.t+(m.hp<=0?.26:.16);stats.hits++;byId('hit').dataset.tone=m.hp<=0?'kill':m.freeze>0?'ice':'hit'}
+ if(pilot||n>=36)textAt(mid(m),boosted?'◆ '+n:n,boosted?'#ffe980':kind==='ice'?'#85ffff':kind==='sun'?'#ffe377':'#fff5e1');
  if(m.hp>0)return;
- magic.burst(mid(m),kind,.87);sfx('kill',m.p,h===player()?.84:.52);
+ magic.burst(mid(m),kind,.87);sfx('kill',m.p,pilot?.84:.52);
  feedback.sparks(mid(m),0xff8563,13);
  if(m.dummy){m.hp=m.max;return}
  splitBrood(m);g.gold+=m.hunt?0:m.young?1:m.special||m.type==='brute'?4:2;g.kills++;
@@ -18002,8 +18189,14 @@ function support(h,dt){
    return;
  }
  if(h.job===3){
-   // Leave the first firing lane clear while the shooter sets up the freeze.
-   if((g.wave===1&&g.elapsed<3.55&&g.sent&&active===0&&m.type==='brute')||(g.wave===2&&g.elapsed<1.57&&m.type==='racer')){h.dir=Math.atan2(m.p.x-h.p.x,h.p.z-m.p.z);return}
+   // Switching to the archer during a manual beam must not make the
+   // swordsman launch the marked enemy above both incoming shots.
+   const openingBeam=g.wave===1&&g.elapsed<3.55&&g.sent&&m.type==='brute'&&
+     (active===0||team[0].charge?.pilot);
+   if(openingBeam||(g.wave===2&&g.elapsed<1.57&&m.type==='racer')){
+     h.dir=Math.atan2(m.p.x-h.p.x,h.p.z-m.p.z);
+     return;
+   }
    bladeAuto(h,m,dt);return
  }
  const p=mid(m);
@@ -18189,6 +18382,10 @@ function overlay(){
    const l=topView?17:clamp(510/cam.position.distanceTo(p),26,m.type==='boss'?130:68);
    ctx.fillStyle='#191321df';ctx.fillRect(v.x-l/2-1,v.y-1,l+2,6);
    ctx.fillStyle=ice?'#85efff':m.petal>0?'#eb8fff':m.marked?'#ffe288':'#ff6274';ctx.fillRect(v.x-l/2,v.y,l*m.hp/m.max,4);
+   if(episode===5&&m.type==='manta'&&!m.cloaked&&!topView&&(m.beacon&&m.age<3.65||m.silenced>0)){
+     ctx.fillStyle='#ffda65';
+     ctx.fillRect(v.x-l/2,v.y+6,l*clamp(m.exposed/(m.silenced>0?chapter().duration+.65:3.65),0,1),2);
+   }
    if(m.tagged&&!topView){
      // Short teal end caps mark boosted allied hits without adding a new label.
      ctx.fillStyle='#76ffe0';ctx.fillRect(v.x-l/2-4,v.y-1,2,6);ctx.fillRect(v.x+l/2+2,v.y-1,2,6);
@@ -18233,7 +18430,12 @@ function turn(dx,dy,deferCamera=false){
  if(topView||paused)return;
  if(!dx&&!dy)return;
  if(player().stairTrip)player().stairTrip.manualLook=true;
- feedback.pan(dx,dy);focus=null;yaw+=clamp(dx,-150,150)*sensitivity;pitch=clamp(pitch-dy*sensitivity,-1.12,.69);
+ // A touch delta may span an entire swipe when the browser merges moves.
+ // Reserve the spike guard for relative mouse motion.
+ const horizontal=phoneMode?dx:clamp(dx,-150,150);
+ feedback.pan(dx,dy);focus=null;
+ yaw+=horizontal*sensitivity;
+ pitch=clamp(pitch-dy*sensitivity,-1.12,.69);
  // High-polling mice may deliver dozens of deltas per frame. Apply all
  // deltas immediately, solving the shoulder boom only once before use.
  if(deferCamera){

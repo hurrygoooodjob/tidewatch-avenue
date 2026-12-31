@@ -116,7 +116,10 @@ function orbitalFire(){
  if(b.s.phase===2&&b.s.land<1){say('等待母机迫降  ·  离子炮待命');return}
  const interrupted=!!(b.order||b.rush),pos=mid(b.m);
  g.gridUsed++;g.gridUntil=g.t+1.15;g.gridAt=g.t+16;
- if(interrupted)cancelAttack(b,3.7);
+ if(interrupted){
+   cancelAttack(b,3.7);
+   exposeCore(b);
+ }
  b.stun=Math.max(b.stun,interrupted?1.28:.6);
  for(const s of [-1,1]){
    const mount=new V(s*10.5*2.86,2.49*1.84-1.78,2-12.5*1.78);

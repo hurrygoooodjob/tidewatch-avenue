@@ -5,14 +5,16 @@ const systemAudio=makeTideSound();
 const sfx=(name,p=null,n=1,channel=null)=>systemAudio.play(name,p,n,channel);
 const shipNames=['冲刺引擎','发射巢','核心'];
 const shipPhase=['','空中压制','迫降反扑','核心过载'];
+const wingHealth=200;
 const firstRaid=[
  [0,'brute',0,-8.7,218],[1.12,'bug',-.84,-15,60],[1.47,'bug',.95,-18,62],
  [4.7,'wolf',-1.72,-14,94],[5.3,'wisp',1.38,-16,100],[6.3,'brute',.6,-19,196],
  [8,'wolf',1.59,-17,99],[10.8,'bug',-.52,-12,82],
  [13.9,'brute',-.36,-14,245],[14.4,'brute',.73,-18,215],[15,'wolf',1.92,-20,88],
  [16.2,'wisp',-1.55,-17,105],[18.7,'wolf',-1.74,-21,107],
- // Final crossfire arrives just as the second grid becomes available.
- [19.5,'brute',-.7,-12,195],[20.1,'wolf',1.25,-16,92],[20.7,'brute',1.1,-14,194],[21.6,'wolf',-1.16,-16,97]
+ // The last push splits between the south entrance and the west arcade.
+ [19.5,'brute',-.7,-12,195],[20.1,'wolf',1.25,-16,92],[20.7,'brute',1.1,-14,194],[21.6,'wolf',-1.16,-16,97],
+ [22.5,'wolf',-.42,-14,98],[23.4,'brute',.48,-12,174]
 ];
 const cellFull=()=>g.gridUntil>g.t;
 function newSession(wave,carry=null){
@@ -89,10 +91,14 @@ function createBoss(dummy){
  const m=spawn('boss',0,-8.25,dummy);
  m.hp=m.max=2660;
  const s={phase:1,left:1,right:1,health:1,flash:[0,0,0],frozen:false,wind:0,dash:0,attack:'',land:0,dead:false,lowFlash};
- encounter={m,s,arms:[200,200],born:g.t,phaseAt:g.t,next:g.t+2.9,cycle:0,last:g.t,order:null,rush:null,stun:0,
-   aux:g.t+3.9,seq:0,count:[0,0,0],signal:0};
+ encounter={m,s,arms:[wingHealth,wingHealth],born:g.t,phaseAt:g.t,next:g.t+2.9,cycle:0,last:g.t,order:null,rush:null,stun:0,
+   aux:g.t+3.9,seq:0,count:[0,0,0],counterUntil:0};
  m.body.reset();m.body.update(g.t,0,s);m.body.root.updateMatrixWorld(true);
- if(!dummy){sfx('boss',m.p);atmosphere.event('boss',m.p);say('击毁两翼  ·  阻止冲刺与增援',2.8)}
+ if(!dummy){
+   sfx('boss',m.p);
+   atmosphere.event('boss',m.p);
+   say('拆引擎阻止冲刺  ·  拆发射巢截断增援',2.8);
+ }
  return m;
 }
 function partPos(m,i){
@@ -124,8 +130,14 @@ function cancelAttack(b,delay){
  for(let i=windups.length-1;i>=0;i--)if(windups[i].m===m)windups.splice(i,1);
  m.wind=null;
 }
-function strikeBoss(m,n,kind,h,part){
- const b=encounter,s=b.s,manual=h===player(),cold=m.freeze>0,combining=cold&&kind==='sun';
+function exposeCore(b){
+ if(b.s.phase===1)return;
+ b.counterUntil=g.t+2;
+ magic.burst(partPos(b.m,2),'spark',1.6);
+ sfx('perfect',null,.82);
+}
+function strikeBoss(m,n,kind,h,part,manual=h===player()){
+ const b=encounter,s=b.s,cold=m.freeze>0,combining=cold&&kind==='sun';
  if(s.phase===2&&s.land<1){
    if(manual){textAt(partPos(m,2),'迫降防护','#a6e4ff');sfx('armor',null,.6)}
    return;
@@ -142,6 +154,7 @@ function strikeBoss(m,n,kind,h,part){
  }else{
    idx=2;if(!manual)amount*=s.phase===3?.30:.46;
    if(s.phase===3)amount*=1.18;
+   if(manual&&g.t<b.counterUntil)amount*=1.25;
    // Close strikes risk the carrier's dash and cannot pick out either wing.
    if(manual&&kind==='slash')amount*=1.13;
  }
@@ -157,10 +170,17 @@ function strikeBoss(m,n,kind,h,part){
  }
  if(m.dummy)return;
  if(combining&&b.order){
-   cancelAttack(b,3.45);b.stun=1.15;g.interrupts++;sfx("perfect");say('冰光打断  ·  攻击解除',1.6);
+   cancelAttack(b,3.45);
+   b.stun=1.15;
+   g.interrupts++;
+   if(s.phase===1)sfx('perfect');
+   else exposeCore(b);
+   say('冰光打断  ·  攻击解除',1.6);
  }
  if(s.phase===1){
-   b.arms[idx]=Math.max(0,b.arms[idx]-amount);s.left=b.arms[0]/200;s.right=b.arms[1]/200;
+   b.arms[idx]=Math.max(0,b.arms[idx]-amount);
+   s.left=b.arms[0]/wingHealth;
+   s.right=b.arms[1]/wingHealth;
    if(!b.arms[idx]){
      if(manual){hitUntil=g.t+.24;byId('hit').dataset.tone='kill'}
      const p=partPos(m,idx);
@@ -219,7 +239,7 @@ function activateGrid(){
    sfx(c.sound,null,1,'field');say(c.tool+'  ·  已启动 '+c.duration+' 秒');
    streetTool(0);return;
  }
- g.gridUntil=g.t+5;g.gridAt=g.t+17;atmosphere.event('grid',new V());
+ g.gridUntil=g.t+5;g.gridAt=g.t+17;atmosphere.event('grid',relay.tower);
  sfx('grid',new V());say('环形电网  ·  五秒截停',1.4);
 }
 function tickGrid(){
@@ -228,7 +248,11 @@ function tickGrid(){
  for(const m of mobs){
    if(m.dead||m.dummy||m.type==='boss'||Math.abs(dist(m.p,relay.tower)-8)>2||m.p.y-terrainY(episode,m.p.x,m.p.z)>1||m.trapped===g.gridUsed)continue;
    m.trapped=g.gridUsed;g.deviceHits++;m.root=2.25;m.slow=3.2;
-   magic.field(ground(m.p),'shield',1.1,1.78);damage(m,73,'tower');sfx('hit',m.p,.6)
+   magic.field(ground(m.p),'shield',1.1,1.78);damage(m,73,'tower');sfx('hit',m.p,.6);
+   if(m.flanker){
+     magic.line(relay.tower,mid(m),'tower',.25);
+     say('电网截住南巷重甲  ·  趁现在集火',1.35);
+   }
  }
 }
 function addHunters(b){
@@ -244,7 +268,7 @@ function signalAttack(b){
  const {s,m}=b;
  let type=s.phase===1?(s.right&&(!s.left||!(b.cycle++%2))?'drone':'dash'):s.phase===2?'dash':'pulse';
  const part=type==='drone'?1:s.phase===1?0:2;
- const duration=type==='drone'?1.7:type==='dash'?1.55:2.8;
+ const duration=type==='drone'?1.7:type==='dash'?1.55:3.1;
  b.order={part,type,start:g.t,at:g.t+duration,duration,pos:ground(player().p)};
  s.attack=type;sfx('alarm',m.p,.9);
  if(type==='dash'){
@@ -288,6 +312,7 @@ function tickCarrier(dt){
  const b=encounter;if(!b||b.m.dead||b.m.dummy)return;
  const {m,s}=b,age=g.t-b.phaseAt;
  b.stun=Math.max(0,b.stun-dt);
+ s.exposed=g.t<b.counterUntil;
  if(s.phase===2&&s.land<1){
    s.land=clamp(age/1.15,0,1);m.p.lerpVectors(b.landFrom,new V(0,0,-5.2),s.land);
    if(s.land>=1){
@@ -330,7 +355,18 @@ function planWave(dt){
  while(g.sent<list.length&&list[g.sent][0]<=g.elapsed){
    const [time,type,x,z,hp]=list[g.sent++];
    const health=time>=4?Math.round(hp*reinforcementVitality[episode]):hp;
-   deploy(type,x,z,health,elevatedOrder(episode,g.sent));
+   const m=deploy(type,x,z,health,elevatedOrder(episode,g.sent));
+   if(episode===1&&time>=19.5&&m.approach.sector===4&&type==='brute'){
+     m.flanker=true;
+     sfx('incoming',m.p,.85);
+     magic.field(ground(m.p),'claw',1.48,1.1);
+   }
+   if(episode===5&&g.sent===1){
+     // A lighthouse pass reveals the first ray before the player uses X.
+     m.exposed=3.65;
+     m.cloaked=false;
+     m.beacon=true;
+   }
  }
  if(middleWave())streetTool(dt);else tickGrid();
  if(!g.end&&g.sent===list.length&&!g.rockets.length&&!mobs.some(m=>!m.dead&&!m.hunt))celebrate();

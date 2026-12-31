@@ -39,7 +39,8 @@ function measureBattle(){
    else if(clearedAt!==null&&t-clearedAt>1.8)stage=0;
    else if(level>.62||closest<4.8){stage=2;hold=t+2.65}
    else if(!stage||stage===2&&level<.39&&t>=hold)stage=1;
-   return {wave,stage,level};
+   const phaseTime=phase?Math.max(0,t-carrier.phaseAt):0;
+   return {wave,stage,level,phaseTime};
  }
  return {sample,reset};
 }
@@ -135,7 +136,18 @@ function makeCityScore(ctx,bus){
    }else if(boss&&stage>0){
      // The first horn only ever plays on launch. A wing break and core
      // overload take precedence even if the previous phrase is unfinished.
-     at+=arrival?.14:.035;fadeTime=arrival?.028:.068;
+     const elapsed=wanted.phaseTime||0;
+     if(elapsed>.25){
+       // The battle continues while decoding. Late audio joins the current
+       // phrase instead of replaying a launch several seconds after takeoff.
+       const loopStart=marks[stage],loopEnd=marks[stage+1];
+       offset+=elapsed;
+       if(offset>=loopEnd)offset=loopStart+(offset-loopStart)%(loopEnd-loopStart);
+       fadeTime=.11;
+     }else{
+       at+=arrival?.055:.035;
+       fadeTime=arrival?.028:.068;
+     }
    }else if(voice&&voice.wave===wave&&voice.stage>0&&stage>0){
      const beat=marks[1]/32;
      const phase=(at-voice.start+voice.offset)%beat;

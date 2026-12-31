@@ -328,7 +328,7 @@ function makeCarrier(glow){
     core.position.z=1.11+.204*reveal;
     dial.rotation.z+=pace*(1.31+reveal*2.5+pulse*2);dial.position.z=reactor.position.z+.117;
     dial.scale.setScalar(reactor.scale.x);
-    pupil.material.color.set(frozen?ice:red);
+    pupil.material.color.set(frozen?ice:state.exposed?0xffd469:red);
     pupil.material.opacity=(frozen?.39:lowFlash?.44:.65)+.19*wind;
     pupil.scale.setScalar(1.56+.24*pressure+reveal*.69+wind*(lowFlash?.41:1.15)+.102*sin(clock*5));
     for(let i=0;i<3;i++){

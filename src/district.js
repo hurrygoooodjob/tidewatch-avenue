@@ -4,7 +4,7 @@ const chapters=[null,
  {name:'极速封锁',type:'racer',enemy:'疾轮机',tool:'升降路障',tip:'疾轮机加速时，按 X 升起环形路障',ranks:[1,0,0,0],gold:4,tint:'#ffce69',duration:5,cool:12,sound:'barrier'},
  {name:'卵舱危机',type:'hive',enemy:'孵化蟹',tool:'消防水幕',tip:'先按 X 冲洗卵舱，再击破孵化蟹',ranks:[1,0,0,1],gold:6,tint:'#83f4b0',duration:5,cool:13,sound:'hydrant'},
  {name:'重盾压境',type:'bastion',enemy:'盾甲龟',tool:'电磁脉冲',tip:'等盾阵汇合，按 X 同时击穿多面重盾',ranks:[1,0,1,1],gold:8,tint:'#80caff',duration:4,cool:14,sound:'emp'},
- {name:'雾中猎影',type:'manta',enemy:'幻影鳐',tool:'探照灯',tip:'按 X 照出隐形飞鳐，队友会一起集火',ranks:[1,1,1,1],gold:10,tint:'#f3a0ff',duration:6,cool:14,sound:'searchlight'},
+ {name:'雾中猎影',type:'manta',enemy:'幻影鳐',tool:'探照灯',tip:'灯塔照出首只飞鳐  ·  先集火金色目标',ranks:[1,1,1,1],gold:10,tint:'#f3a0ff',duration:7,cool:14,sound:'searchlight'},
  {name:'高空截击',type:'mortar',enemy:'迫击蛛',tool:'防空炮',tip:'炮击倒计时时按 X，防空炮会同时打击空中护卫',ranks:[1,1,1,2],gold:12,tint:'#ff956a',duration:7,cool:11.5,sound:'flak'},
  {name:'断链风暴',type:'warden',enemy:'织网使',tool:'高压过载',tip:'紫色修复链出现后，按 X 断链并集火核心',ranks:[2,1,1,2],gold:15,tint:'#ddadff',duration:5,cool:15,sound:'overload'},
  {name:'母机决战',type:'boss',enemy:'重装母机',tool:'轨道炮',tip:'先拆两翼，按 X 打断冲刺或核心吸能',ranks:[2,1,2,2],gold:18,tint:'#ffb57f'}
@@ -29,7 +29,7 @@ const formations={
  2:[[0,'rrb'],[5.1,'rwr'],[10.4,'wrrb'],[15.4,'rrB'],[20.4,'rwrB'],[23.6,'rrw']],
  3:[[0,'hbb'],[4.8,'whw'],[9.4,'hhr'],[14.65,'rhrb'],[20,'hwrh'],[21.85,'r']],
  4:[[0,'sww'],[4.2,'ssb'],[9.8,'rsh'],[15,'swsw'],[20.4,'srsh'],[23.4,'ss']],
- 5:[[0,'mbm'],[4.2,'wmrm'],[9.3,'mhs'],[14.4,'mmrB'],[19.8,'srmm'],[25.1,'mwm']],
+ 5:[[0,'mb'],[3.9,'mwm'],[6.8,'rm'],[11.2,'mhs'],[16.8,'mmrB'],[22.4,'srmm'],[28,'mwm']],
  6:[[0,'awb'],[4,'rmah'],[9.2,'asrw'],[14.1,'amm'],[19.8,'saaw'],[26.4,'mwra']],
  7:[[0,'ksw'],[4.4,'krhm'],[9.2,'ksa'],[14.5,'mrkw'],[19.1,'kams'],[24.6,'skrm'],[28.6,'khw']]
 };
@@ -45,8 +45,9 @@ for(const [wave,rows] of Object.entries(formations)){
      const z=sprint?-5.85-j*.52:i?-13.1-j*2.14+(i%3)*.66:j?-10.9-j*2.06:-6.35;
      const hp=spec?spec.hp*(1+.031*(w-spec.wave)):({bug:64,wolf:89,brute:185})[type]*(1+.05*w);
      // The pier offers a short approach over open water, with more time in the beam.
-     const armor=w===5&&type==='manta'?1.2:1;
-     list.push([time+j*(sprint?.34:i?.52:.76),type,x,z,Math.round(hp*armor)]);
+     const armor=w===5&&type==='manta'?1.16:1;
+     const lead=w===5&&i===0&&j===0;
+     list.push([time+j*(sprint?.34:i?.52:.76),type,lead?1.5:x,lead?-7.65:z,Math.round(hp*armor)]);
    });
  });
  districtRaids[w]=list;
@@ -63,7 +64,8 @@ function setupSpecial(m){
 const wPreviewZ=[0,0,-5.85,-6.35,-5.45,-5.9,-6.35,-5.8];
 function previewStreet(){
  const {type}=chapter();
- const lead=spawn(type,0,wPreviewZ[episode],true);
+ const [, ,x,z]=districtRaids[episode][0];
+ const lead=spawn(type,x,episode===5?z:wPreviewZ[episode],true);
  if(type==='mortar')lead.cast=.6;
  previewFlanks();
  if(episode===7){spawn('bastion',-1.76,-9.2,true);repairLink(lead,true)}
@@ -84,11 +86,11 @@ function breakArmor(m){
  m.armor=0;feedback.sparks(mid(m),0x9cf9fb,13);
  sfx('break',m.p,.65);textAt(mid(m),'破甲','#b1fbff');m.root=Math.max(.48,m.root);
 }
-function modifyDamage(m,n,kind,h){
+function modifyDamage(m,n,kind,h,pilot=h===player()){
  if(m.dummy||kind==='device'||m.type==='boss')return n;
  // The pilot paints a target for the squad, including with area attacks.
  // Only hits from the two supporting heroes get the extra damage.
- if(h===player())m.tagged=true;
+ if(pilot)m.tagged=true;
  else if(h)n*=supportPower[episode]*(m.tagged?1.25:1);
  if(!middleWave())return Math.max(1,Math.round(n));
  if(m.armor>0){
@@ -98,7 +100,7 @@ function modifyDamage(m,n,kind,h){
  }
  if(m.cover>g.t&&kind!=='sun')n*=.75;
  if(m.cloaked){
-   if(h===player()||kind==='ice'||kind==='sun'){m.cloaked=false;m.exposed=1.08}
+   if(pilot||kind==='ice'||kind==='sun'){m.cloaked=false;m.exposed=1.08}
    else n*=.48;
  }
  if(m.type==='manta'&&m.silenced>0)n*=1.35;
@@ -212,7 +214,16 @@ function streetTool(dt){
      case 4:
        breakArmor(m);m.root=Math.max(m.root,1.13);amount=41;break;
      case 5:
-       m.silenced=g.gridUntil-g.t;m.cloaked=false;m.exposed=m.silenced+.65;m.slow=3.4;amount=m.type==='manta'?57:19;break;
+       m.silenced=g.gridUntil-g.t;
+       m.cloaked=false;
+       m.exposed=m.silenced+.65;
+       m.slow=3.4;
+       if(m.type==='manta'){
+         magic.burst(mid(m),'spark',.8);
+         m.tagged=true;
+         amount=57;
+       }else amount=19;
+       break;
      case 6:amount=115;break;
      case 7:
        m.silenced=g.gridUntil-g.t;m.cover=0;m.linked=false;m.root=Math.max(m.root,.86);
@@ -230,8 +241,17 @@ function streetOrder(){
  if(g.rockets.length)return '炮弹来袭  ·  '+(episode===6&&g.gridAt<=g.t?'按 X 拦截':'中继站告急')+'  '+Math.max(0,g.rockets[0].duration-g.rockets[0].time).toFixed(1)+'s';
  const charging=mobs.find(m=>m.cast>0&&!m.dead);
  if(charging)return '迫击蛛蓄力  ·  '+(episode===6&&g.gridAt<=g.t?'X 防空拦截':'优先击毁')+'  '+((1-charging.cast)*2.55).toFixed(1)+'s';
+ if(episode===5){
+   const rays=mobs.filter(m=>m.type==='manta'&&!m.dead&&!m.dummy);
+   if(cellFull()&&rays.length)return '已照出 '+rays.length+' 只飞鳐  ·  集火';
+   const hidden=rays.find(m=>m.cloaked);
+   if(!hidden)return '';
+   const side=relativeBearing(hidden.p);
+   if(g.gridAt<=g.t)return side+'隐形飞鳐  ·  '+(phoneMode?'点探照灯':'按 X 照明');
+   return side+'隐形飞鳐  ·  开火显形';
+ }
  if(g.gridAt>g.t||!mobs.some(m=>!m.dead&&m.special?.wave===episode))return '';
- const prompt=['','','疾轮冲刺  ·  X 升路障','卵舱未封  ·  X 开水幕','重盾来袭  ·  X 破甲','飞鳐隐身  ·  X 照明','','修复链  ·  X 过载'];
+ const prompt=['','','疾轮冲刺  ·  X 升路障','卵舱未封  ·  X 开水幕','重盾来袭  ·  X 破甲','','','修复链  ·  X 过载'];
  const ready=mobs.some(m=>!m.dead&&[false,false,m.boost>0,m.hatch&&!m.sealed&&dist(m.p,relay.tower)<=18.3,m.armor>0,m.cloaked,false,m.linked][episode]);
  return ready?prompt[episode]:'';
 }
@@ -242,6 +262,7 @@ function enemyStatus(m){
  if(m.armor>0)return '重盾';
  if(m.sealed&&m.hatch)return '封舱';
  if(m.cloaked)return '隐形';
+ if(episode===5&&m.type==='manta'&&m.exposed>0)return '显形';
  if(m.cast>0)return '炮击';
  if(m.linked)return '修复';
  if(m.cover>g.t)return '守护';
